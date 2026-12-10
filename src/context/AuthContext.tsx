@@ -74,13 +74,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err: unknown) {
+      console.error('Google Sign-In failed:', err);
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
       const msg = err instanceof Error ? err.message : 'Unable to sign in with Google.';
-      if (msg.includes('popup-closed-by-user')) {
+      const combined = `${code} ${msg}`;
+
+      if (combined.includes('unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setAuthError(
+          `This domain (${host}) is not authorized for Firebase Google Sign-In. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (combined.includes('operation-not-allowed')) {
+        setAuthError(
+          'Google Sign-In is not enabled in Firebase Authentication. Enable the Google provider in Firebase Console.'
+        );
+      } else if (combined.includes('popup-closed-by-user') || combined.includes('cancelled-popup-request')) {
         setAuthError('Sign-in popup was closed before completing.');
-      } else if (msg.includes('popup-blocked')) {
+      } else if (combined.includes('popup-blocked')) {
         setAuthError('Popup was blocked by the browser. Please allow popups for this site and try again.');
+      } else if (combined.includes('network-request-failed')) {
+        setAuthError('Network error while connecting to Google Sign-In. Please check your connection and try again.');
       } else {
-        setAuthError('Could not complete Google Sign-In. Please try again.');
+        const detail = code || msg;
+        setAuthError(
+          `Could not complete Google Sign-In (${detail}). Please try again.`
+        );
       }
       throw err;
     } finally {
