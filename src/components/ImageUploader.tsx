@@ -69,13 +69,13 @@ export function ImageUploader({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <label className="text-sm font-medium text-[#111315]">{label}</label>
-        <div className="flex items-center gap-1 bg-neutral-100 p-0.5 rounded-lg text-xs">
+        <label className="text-sm font-medium text-[#432818]">{label}</label>
+        <div className="flex items-center gap-1 bg-[#FFF8F0] border border-[#7F5539]/25 p-0.5 rounded-lg text-xs">
           <button
             type="button"
             onClick={() => setMode('upload')}
-            className={`px-2 py-1 rounded-md font-medium transition-colors ${
-              mode === 'upload' ? 'bg-white text-[#111315] shadow-xs' : 'text-neutral-600 hover:text-[#111315]'
+            className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+              mode === 'upload' ? 'bg-[#7F5539] text-white shadow-xs' : 'text-[#6C4832] hover:text-[#432818]'
             }`}
           >
             Upload
@@ -83,8 +83,8 @@ export function ImageUploader({
           <button
             type="button"
             onClick={() => setMode('url')}
-            className={`px-2 py-1 rounded-md font-medium transition-colors ${
-              mode === 'url' ? 'bg-white text-[#111315] shadow-xs' : 'text-neutral-600 hover:text-[#111315]'
+            className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+              mode === 'url' ? 'bg-[#7F5539] text-white shadow-xs' : 'text-[#6C4832] hover:text-[#432818]'
             }`}
           >
             URL
@@ -92,8 +92,8 @@ export function ImageUploader({
           <button
             type="button"
             onClick={() => setMode('gallery')}
-            className={`px-2 py-1 rounded-md font-medium transition-colors ${
-              mode === 'gallery' ? 'bg-white text-[#111315] shadow-xs' : 'text-neutral-600 hover:text-[#111315]'
+            className={`px-2 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+              mode === 'gallery' ? 'bg-[#7F5539] text-white shadow-xs' : 'text-[#6C4832] hover:text-[#432818]'
             }`}
           >
             Library
@@ -102,7 +102,7 @@ export function ImageUploader({
       </div>
 
       {hasValidPreview && (
-        <div className={`relative w-full ${aspectClass} max-h-48 rounded-xl overflow-hidden border border-neutral-200 bg-neutral-100`}>
+        <div className={`relative w-full ${aspectClass} max-h-48 rounded-xl overflow-hidden border border-[#7F5539]/25 bg-[#FFF8F0]`}>
           <img
             src={value}
             alt={label}
@@ -115,7 +115,7 @@ export function ImageUploader({
               onChange('');
               setUrlInput('');
             }}
-            className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/65 text-white hover:bg-black/80 transition-colors"
+            className="absolute top-2 right-2 p-1.5 rounded-lg bg-[#432818]/85 text-white hover:bg-[#432818] transition-colors cursor-pointer"
             aria-label={`Remove ${label}`}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -136,31 +136,31 @@ export function ImageUploader({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-neutral-300 text-sm text-neutral-700 hover:border-[#0F6E52] hover:bg-neutral-50 transition-colors disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-[#7F5539]/35 bg-[#FFF8F0] text-sm text-[#432818] hover:border-[#7F5539] hover:bg-[#F5E8DA] transition-colors disabled:opacity-60 cursor-pointer"
           >
-            <Upload className="w-4 h-4 text-neutral-500" />
+            <Upload className="w-4 h-4 text-[#7F5539]" />
             <span>{busy ? 'Optimizing image...' : hasValidPreview ? 'Replace image' : 'Choose image file'}</span>
           </button>
-          <p className="text-xs text-neutral-500 mt-1.5">{helperText}</p>
+          <p className="text-xs text-[#6C4832] mt-1.5">{helperText}</p>
         </div>
       )}
 
       {mode === 'url' && (
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Link2 className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Link2 className="w-4 h-4 text-[#6C4832] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="url"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://example.com/photo.jpg"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/60 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <button
             type="button"
             onClick={applyUrl}
-            className="px-3.5 py-2 rounded-lg bg-[#111315] text-white text-sm font-medium hover:bg-neutral-800 transition-colors whitespace-nowrap"
+            className="px-3.5 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] transition-colors whitespace-nowrap cursor-pointer"
           >
             Apply
           </button>
@@ -177,8 +177,8 @@ export function ImageUploader({
                 onChange(item.url);
                 setError(null);
               }}
-              className={`group relative aspect-[4/3] rounded-lg overflow-hidden border transition-all ${
-                value === item.url ? 'border-[#0F6E52] ring-2 ring-[#0F6E52]/25' : 'border-neutral-200 hover:border-neutral-400'
+              className={`group relative aspect-[4/3] rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                value === item.url ? 'border-[#7F5539] ring-2 ring-[#7F5539]/30' : 'border-[#7F5539]/25 hover:border-[#7F5539]'
               }`}
             >
               <img
@@ -199,7 +199,7 @@ export function ImageUploader({
         </div>
       )}
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-700">{error}</p>}
     </div>
   );
 }

@@ -72,6 +72,7 @@ import {
   getTodayDateKey,
   normalizeCurrencySymbol,
   slugify,
+  validateAdultBirthDate,
 } from './validation';
 
 function toDate(val: unknown): Date | undefined {
@@ -93,14 +94,32 @@ export async function syncUserProfile(params: {
   email: string;
   displayName: string;
   photoURL?: string | null;
+  dateOfBirth?: string;
 }): Promise<UserProfile> {
   const path = `users/${params.uid}`;
+  const submittedDob = params.dateOfBirth?.trim();
+  let validatedSubmittedDob: string | undefined;
+
+  if (submittedDob) {
+    const check = validateAdultBirthDate(submittedDob);
+    if (!check.valid) {
+      throw new Error('AGE_VERIFICATION_REQUIRED');
+    }
+    if (!check.isAdult) {
+      throw new Error('MINOR_ACCOUNT_BLOCKED');
+    }
+    validatedSubmittedDob = submittedDob;
+  }
+
   try {
     const ref = doc(db, 'users', params.uid);
     const snap = await getDoc(ref);
     const isBootstrapAdmin = params.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
     if (!snap.exists()) {
+      if (!validatedSubmittedDob) {
+        throw new Error('AGE_VERIFICATION_REQUIRED');
+      }
       const role = isBootstrapAdmin ? 'admin' : 'owner';
       const payload = stripUndefined({
         uid: params.uid,
@@ -108,6 +127,8 @@ export async function syncUserProfile(params: {
         displayName: params.displayName || params.email.split('@')[0],
         photoURL: params.photoURL || '',
         role,
+        dateOfBirth: validatedSubmittedDob,
+        ageVerified: true,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -118,6 +139,8 @@ export async function syncUserProfile(params: {
         displayName: params.displayName || params.email.split('@')[0],
         photoURL: params.photoURL || '',
         role,
+        dateOfBirth: validatedSubmittedDob,
+        ageVerified: true,
       };
     }
 
@@ -125,18 +148,48 @@ export async function syncUserProfile(params: {
     const currentRole = isBootstrapAdmin ? 'admin' : (data.role as 'owner' | 'admin') || 'owner';
     const nextDisplayName = params.displayName || data.displayName || params.email.split('@')[0];
     const nextPhoto = params.photoURL || data.photoURL || '';
+    const storedDob = typeof data.dateOfBirth === 'string' && data.dateOfBirth.trim() ? data.dateOfBirth.trim() : undefined;
 
-    if (
-      data.email !== params.email ||
-      data.displayName !== nextDisplayName ||
-      data.photoURL !== nextPhoto
-    ) {
-      await updateDoc(ref, {
+    if (storedDob) {
+      const storedCheck = validateAdultBirthDate(storedDob);
+      if (!storedCheck.valid || !storedCheck.isAdult || data.ageVerified === false) {
+        throw new Error('MINOR_ACCOUNT_BLOCKED');
+      }
+    }
+
+    const effectiveDob = storedDob || validatedSubmittedDob;
+    if (!effectiveDob) {
+      return {
+        uid: params.uid,
         email: params.email,
         displayName: nextDisplayName,
         photoURL: nextPhoto,
-        updatedAt: serverTimestamp(),
-      });
+        role: currentRole,
+        ageVerified: false,
+        createdAt: toDate(data.createdAt),
+        updatedAt: toDate(data.updatedAt),
+      };
+    }
+
+    const needsProfileUpdate =
+      data.email !== params.email ||
+      data.displayName !== nextDisplayName ||
+      data.photoURL !== nextPhoto ||
+      (!storedDob && Boolean(effectiveDob)) ||
+      data.ageVerified !== true;
+
+    if (needsProfileUpdate) {
+      await updateDoc(
+        ref,
+        stripUndefined({
+          email: params.email,
+          displayName: nextDisplayName,
+          photoURL: nextPhoto,
+          dateOfBirth: storedDob ? undefined : effectiveDob,
+          ageVerified: true,
+          updatedAt: serverTimestamp(),
+        })
+      );
     }
 
     return {
@@ -145,10 +198,18 @@ export async function syncUserProfile(params: {
       displayName: nextDisplayName,
       photoURL: nextPhoto,
       role: currentRole,
+      dateOfBirth: effectiveDob,
+      ageVerified: true,
       createdAt: toDate(data.createdAt),
       updatedAt: toDate(data.updatedAt),
     };
   } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.message === 'MINOR_ACCOUNT_BLOCKED' || error.message === 'AGE_VERIFICATION_REQUIRED')
+    ) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
@@ -1424,6 +1485,8 @@ export async function getAdminPlatformSnapshot(): Promise<{
         displayName: String(data.displayName ?? ''),
         photoURL: data.photoURL ? String(data.photoURL) : '',
         role: (data.role as 'owner' | 'admin') ?? 'owner',
+        dateOfBirth: data.dateOfBirth ? String(data.dateOfBirth) : undefined,
+        ageVerified: typeof data.ageVerified === 'boolean' ? data.ageVerified : undefined,
         createdAt: toDate(data.createdAt),
         updatedAt: toDate(data.updatedAt),
       };

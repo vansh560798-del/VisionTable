@@ -303,15 +303,15 @@ export function ManageLinksTab({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111315]">Manage Links</h1>
-          <p className="text-sm text-neutral-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-[#432818]">Manage Links</h1>
+          <p className="text-sm text-[#6C4832] mt-0.5">
             Drag cards to reorder. Changes appear instantly on your live NFC URL.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openCreate()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640] transition-colors whitespace-nowrap self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Add Link</span>
@@ -325,7 +325,7 @@ export function ManageLinksTab({
             key={type}
             type="button"
             onClick={() => openCreate(type)}
-            className="px-3 py-1.5 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-700 hover:border-neutral-400 hover:text-[#111315] transition-colors whitespace-nowrap shrink-0"
+            className="px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-xs font-medium text-[#6C4832] hover:border-[#7F5539]/60 hover:text-[#432818] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             + {LINK_TYPE_META[type].label}
           </button>
@@ -334,15 +334,15 @@ export function ManageLinksTab({
 
       {/* Link Cards List */}
       {sorted.length === 0 ? (
-        <div className="bg-white border border-neutral-200 rounded-xl p-12 text-center">
-          <p className="text-base font-semibold text-[#111315]">No link cards yet</p>
-          <p className="text-sm text-neutral-500 mt-1 mb-5">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-12 text-center">
+          <p className="text-base font-semibold text-[#432818]">No link cards yet</p>
+          <p className="text-sm text-[#6C4832] mt-1 mb-5">
             Add cards for your digital menu, Google Reviews, UPI payment QR, WhatsApp, or any URL.
           </p>
           <button
             type="button"
             onClick={() => openCreate('menu')}
-            className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640]"
+            className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] cursor-pointer"
           >
             Add your first link
           </button>
@@ -357,20 +357,20 @@ export function ManageLinksTab({
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDropOn(link.id)}
               onDragEnd={() => setDragId(null)}
-              className={`bg-white border rounded-xl p-3.5 sm:p-4 flex items-center gap-3 transition-all ${
+              className={`bg-[#E6CCB2] border rounded-xl p-3.5 sm:p-4 flex items-center gap-3 transition-all ${
                 dragId === link.id
-                  ? 'border-[#0F6E52] opacity-60'
-                  : 'border-neutral-200 hover:border-neutral-300'
+                  ? 'border-[#7F5539] opacity-60'
+                  : 'border-[#7F5539]/25 hover:border-[#7F5539]/45'
               } ${!link.enabled ? 'opacity-65' : ''}`}
             >
               <div
-                className="text-neutral-400 hover:text-neutral-700 cursor-grab active:cursor-grabbing p-1 hidden sm:block"
+                className="text-[#6C4832] hover:text-[#432818] cursor-grab active:cursor-grabbing p-1 hidden sm:block"
                 title="Drag to reorder"
               >
                 <GripVertical className="w-4 h-4" />
               </div>
 
-              <div className="w-10 h-10 rounded-xl bg-neutral-100 text-[#0F6E52] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#FFF8F0] border border-[#7F5539]/25 text-[#7F5539] flex items-center justify-center shrink-0">
                 <LinkIcon
                   name={link.icon}
                   customIconUrl={link.customIconUrl}
@@ -380,9 +380,9 @@ export function ManageLinksTab({
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="font-semibold text-sm text-[#111315] truncate">{link.title}</p>
+                  <p className="font-semibold text-sm text-[#432818] truncate">{link.title}</p>
                 </div>
-                <p className="text-xs text-neutral-500 truncate mt-0.5">
+                <p className="text-xs text-[#6C4832] truncate mt-0.5">
                   {LINK_TYPE_META[link.type]?.label ?? link.type}
                   {' · '}
                   {link.cardStyle}
@@ -395,7 +395,7 @@ export function ManageLinksTab({
                   type="button"
                   onClick={() => moveIndex(idx, -1)}
                   disabled={idx === 0}
-                  className="p-2 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 disabled:opacity-30"
+                  className="p-2 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] disabled:opacity-30 cursor-pointer"
                   aria-label="Move up"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
@@ -404,7 +404,7 @@ export function ManageLinksTab({
                   type="button"
                   onClick={() => moveIndex(idx, 1)}
                   disabled={idx === sorted.length - 1}
-                  className="p-2 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 disabled:opacity-30"
+                  className="p-2 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] disabled:opacity-30 cursor-pointer"
                   aria-label="Move down"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
@@ -412,20 +412,20 @@ export function ManageLinksTab({
                 <button
                   type="button"
                   onClick={() => toggleEnabled(link)}
-                  className="p-2 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100"
+                  className="p-2 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] cursor-pointer"
                   aria-label={link.enabled ? 'Disable link' : 'Enable link'}
                   title={link.enabled ? 'Visible on public page' : 'Hidden'}
                 >
                   {link.enabled ? (
-                    <Eye className="w-4 h-4 text-[#0F6E52]" />
+                    <Eye className="w-4 h-4 text-[#7F5539]" />
                   ) : (
-                    <EyeOff className="w-4 h-4 text-neutral-400" />
+                    <EyeOff className="w-4 h-4 text-[#6C4832]/65" />
                   )}
                 </button>
                 <button
                   type="button"
                   onClick={() => openEdit(link)}
-                  className="p-2 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100"
+                  className="p-2 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] cursor-pointer"
                   aria-label="Edit link"
                 >
                   <Pencil className="w-4 h-4" />
@@ -433,7 +433,7 @@ export function ManageLinksTab({
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(link)}
-                  className="p-2 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50"
+                  className="p-2 rounded-lg text-[#6C4832] hover:text-red-800 hover:bg-red-700/12 cursor-pointer"
                   aria-label="Delete link"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -447,19 +447,19 @@ export function ManageLinksTab({
       {/* Add / Edit Link Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#432818]/45 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white border border-neutral-200 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
+          <div className="bg-[#E6CCB2] border border-[#7F5539]/30 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-semibold text-[#111315]">
+              <h2 className="text-lg font-semibold text-[#432818]">
                 {form.id ? 'Edit link card' : 'Add link card'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700"
+                className="p-1 rounded-lg text-[#6C4832] hover:text-[#432818]"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -468,11 +468,11 @@ export function ManageLinksTab({
 
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">Link type</label>
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">Link type</label>
                 <select
                   value={form.type}
                   onChange={(e) => handleTypeChange(e.target.value as LinkType)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                 >
                   {VISIBLE_LINK_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -484,7 +484,7 @@ export function ManageLinksTab({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-sm font-medium text-[#111315] mb-1.5">Title</label>
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">Title</label>
                   <input
                     type="text"
                     maxLength={80}
@@ -492,11 +492,11 @@ export function ManageLinksTab({
                     value={form.title}
                     onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                     placeholder="View Digital Menu"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">
                     Card style
                   </label>
                   <select
@@ -504,7 +504,7 @@ export function ManageLinksTab({
                     onChange={(e) =>
                       setForm((p) => ({ ...p, cardStyle: e.target.value as LinkCardStyle }))
                     }
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   >
                     <option value="default">Default (follows theme)</option>
                     <option value="featured">Featured (brand accent fill)</option>
@@ -515,8 +515,8 @@ export function ManageLinksTab({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">
-                  Subtitle <span className="text-neutral-400 font-normal">(optional)</span>
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
+                  Subtitle <span className="text-[#6C4832] font-normal">(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -524,13 +524,13 @@ export function ManageLinksTab({
                   value={form.subtitle}
                   onChange={(e) => setForm((p) => ({ ...p, subtitle: e.target.value }))}
                   placeholder="Short supporting line under the title"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
 
               {!LINK_TYPE_META[form.type].internalAction && (
                 <div>
-                  <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">
                     {form.type === 'call'
                       ? 'Phone number'
                       : form.type === 'whatsapp'
@@ -544,22 +544,22 @@ export function ManageLinksTab({
                     value={form.url}
                     onChange={(e) => setForm((p) => ({ ...p, url: e.target.value }))}
                     placeholder={LINK_TYPE_META[form.type].placeholderUrl}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               )}
 
               {form.type === 'pay_online' && (
-                <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 space-y-3">
+                <div className="rounded-xl border border-[#7F5539]/25 bg-[#FFF8F0] p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-[#111315]">Your payment QR code</p>
+                    <p className="text-xs font-semibold text-[#432818]">Your payment QR code</p>
                     <button
                       type="button"
                       onClick={() => {
                         setModalOpen(false);
                         onOpenPaymentTab();
                       }}
-                      className="text-xs font-medium text-[#0F6E52] hover:underline"
+                      className="text-xs font-medium text-[#7F5539] hover:underline cursor-pointer"
                     >
                       Open full QR settings
                     </button>
@@ -573,7 +573,7 @@ export function ManageLinksTab({
                     helperText="Upload your Google Pay, PhonePe, Paytm, or bank QR image."
                   />
                   <div>
-                    <label className="block text-xs font-medium text-neutral-700 mb-1">
+                    <label className="block text-xs font-medium text-[#6C4832] mb-1">
                       UPI ID (optional)
                     </label>
                     <input
@@ -582,7 +582,7 @@ export function ManageLinksTab({
                       value={inlineUpiId}
                       onChange={(e) => setInlineUpiId(e.target.value)}
                       placeholder="yourcafe@okaxis"
-                      className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                      className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                     />
                   </div>
                 </div>
@@ -590,7 +590,7 @@ export function ManageLinksTab({
 
               {form.type === 'whatsapp' && (
                 <div>
-                  <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">
                     Pre-filled WhatsApp message
                   </label>
                   <textarea
@@ -599,14 +599,14 @@ export function ManageLinksTab({
                     value={form.prefillMessage}
                     onChange={(e) => setForm((p) => ({ ...p, prefillMessage: e.target.value }))}
                     placeholder="Hi! I would like to place a takeaway order..."
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               )}
 
               {/* Icon Picker */}
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">Icon</label>
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">Icon</label>
                 <div className="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
                   {ICON_OPTIONS.map((opt) => {
                     const Icon = opt.Component;
@@ -617,10 +617,10 @@ export function ManageLinksTab({
                         type="button"
                         onClick={() => setForm((p) => ({ ...p, icon: opt.id, customIconUrl: '' }))}
                         title={opt.label}
-                        className={`h-10 rounded-lg border flex items-center justify-center transition-colors ${
+                        className={`h-10 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#0F6E52] bg-[#0F6E52]/10 text-[#0F6E52]'
-                            : 'border-neutral-200 text-neutral-600 hover:border-neutral-400'
+                            ? 'border-[#7F5539] bg-[#7F5539]/15 text-[#7F5539]'
+                            : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:text-[#432818] hover:border-[#7F5539]/50'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -639,30 +639,30 @@ export function ManageLinksTab({
                 helperText="Overrides the predefined icon above."
               />
 
-              <label className="flex items-center gap-2.5 text-sm text-neutral-700 pt-1">
+              <label className="flex items-center gap-2.5 text-sm text-[#6C4832] pt-1">
                 <input
                   type="checkbox"
                   checked={form.enabled}
                   onChange={(e) => setForm((p) => ({ ...p, enabled: e.target.checked }))}
-                  className="rounded border-neutral-300 text-[#0F6E52] focus:ring-[#0F6E52]"
+                  className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
                 />
                 <span>Show this link card on the public restaurant page</span>
               </label>
 
-              {formError && <p className="text-xs text-red-600">{formError}</p>}
+              {formError && <p className="text-xs text-red-800 font-medium">{formError}</p>}
 
-              <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-neutral-100">
+              <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-[#7F5539]/25">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
+                  className="px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-sm font-medium text-[#6C4832] hover:text-[#432818] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640] disabled:opacity-60"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : form.id ? 'Save changes' : 'Add link'}
                 </button>

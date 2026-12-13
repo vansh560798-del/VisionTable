@@ -6,6 +6,8 @@ export interface UserProfile {
   displayName: string;
   photoURL?: string;
   role: UserRole;
+  dateOfBirth?: string; // YYYY-MM-DD
+  ageVerified?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }

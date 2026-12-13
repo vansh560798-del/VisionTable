@@ -148,25 +148,25 @@ export function SettingsTab({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#111315]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#432818]">
           Settings &amp; Waiter Access
         </h1>
-        <p className="text-sm text-neutral-500 mt-0.5">
+        <p className="text-sm text-[#6C4832] mt-0.5">
           Manage floor waiter accounts, page visibility, subscription plan, and venue lifecycle.
         </p>
       </div>
 
       {/* Waiters & Floor Staff Console Access */}
-      <section className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#7F5539]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#0F6E52]" />
-              <h2 className="text-base font-semibold text-[#111315]">
+              <Users className="w-4 h-4 text-[#7F5539]" />
+              <h2 className="text-base font-semibold text-[#432818]">
                 Waiters &amp; Floor Staff
               </h2>
             </div>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className="text-xs text-[#6C4832] mt-0.5">
               Waiters get a focused floor console (/waiter) for calls, kitchen orders, table status,
               and payment verification—without access to owner billing, menu edits, or settings.
             </p>
@@ -175,18 +175,18 @@ export function SettingsTab({
             <button
               type="button"
               onClick={() => void handleCopyWaiterPortalLink()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] cursor-pointer whitespace-nowrap"
             >
               {copiedWaiterLink ? (
-                <Check className="w-3.5 h-3.5 text-[#0F6E52]" />
+                <Check className="w-3.5 h-3.5 text-[#7F5539]" />
               ) : (
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 text-[#6C4832]" />
               )}
               <span>{copiedWaiterLink ? 'Copied Login Link' : 'Copy Waiter Link'}</span>
             </button>
             <Link
               to="/waiter"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111315] text-white text-xs font-semibold hover:bg-neutral-800 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] whitespace-nowrap"
             >
               <span>Open Waiter View</span>
               <ExternalLink className="w-3 h-3" />
@@ -197,10 +197,10 @@ export function SettingsTab({
         {/* Invite Form */}
         <form
           onSubmit={handleAddWaiter}
-          className="p-5 bg-neutral-50 border-b border-neutral-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
+          className="p-5 bg-[#FFF8F0]/60 border-b border-[#7F5539]/25 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
         >
           <div className="sm:col-span-4">
-            <label className="block text-xs font-medium text-neutral-700 mb-1">Waiter name</label>
+            <label className="block text-xs font-medium text-[#432818] mb-1">Waiter name</label>
             <input
               type="text"
               required
@@ -208,11 +208,11 @@ export function SettingsTab({
               value={waiterName}
               onChange={(e) => setWaiterName(e.target.value)}
               placeholder="e.g. Rohan Sharma"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white text-[#111315] focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div className="sm:col-span-5">
-            <label className="block text-xs font-medium text-neutral-700 mb-1">
+            <label className="block text-xs font-medium text-[#432818] mb-1">
               Waiter Google email
             </label>
             <input
@@ -222,14 +222,14 @@ export function SettingsTab({
               value={waiterEmail}
               onChange={(e) => setWaiterEmail(e.target.value)}
               placeholder="waiter@gmail.com"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white text-[#111315] focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div className="sm:col-span-3">
             <button
               type="submit"
               disabled={addingWaiter}
-              className="w-full py-2 px-4 rounded-lg bg-[#0F6E52] text-white text-sm font-semibold hover:bg-[#0B5640] disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 px-4 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>{addingWaiter ? 'Adding...' : 'Add Waiter'}</span>
@@ -238,9 +238,9 @@ export function SettingsTab({
         </form>
 
         {/* Assigned Waiters List */}
-        <div className="divide-y divide-neutral-100">
+        <div className="divide-y divide-[#7F5539]/20">
           {staffAssignments.length === 0 ? (
-            <div className="px-6 py-7 text-center text-xs text-neutral-500">
+            <div className="px-6 py-7 text-center text-xs text-[#6C4832]">
               No waiters added yet. Add a waiter&rsquo;s Google email above and share the Waiter
               Link so they can sign in straight to their floor console.
             </div>
@@ -252,25 +252,25 @@ export function SettingsTab({
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-[#111315] truncate">{staff.staffName}</p>
+                    <p className="font-semibold text-[#432818] truncate">{staff.staffName}</p>
                     <span
                       className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
                         staff.staffUid
-                          ? 'bg-emerald-50 text-[#0F6E52] border-emerald-200'
-                          : 'bg-neutral-100 text-neutral-600 border-neutral-200'
+                          ? 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/35'
+                          : 'bg-[#FFF8F0] text-[#6C4832] border-[#7F5539]/25'
                       }`}
                     >
                       {staff.staffUid ? 'Active on Waiter Console' : 'Invited · Awaiting Sign-In'}
                     </span>
                   </div>
-                  <p className="text-xs text-neutral-500 truncate mt-0.5">{staff.staffEmail}</p>
+                  <p className="text-xs text-[#6C4832] truncate mt-0.5">{staff.staffEmail}</p>
                 </div>
 
                 <button
                   type="button"
                   disabled={removingId === staff.id}
                   onClick={() => void handleRemoveWaiter(staff)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 self-start sm:self-auto cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-700/30 bg-red-700/12 text-xs font-medium text-red-800 hover:bg-red-700/20 disabled:opacity-50 self-start sm:self-auto cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{removingId === staff.id ? 'Removing...' : 'Revoke'}</span>
@@ -282,53 +282,53 @@ export function SettingsTab({
       </section>
 
       {/* Subscription Plan */}
-      <section className="bg-white border border-neutral-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-neutral-500">Current subscription</p>
-          <h2 className="text-lg font-semibold text-[#111315] mt-0.5">
+          <p className="text-xs font-medium text-[#6C4832]">Current subscription</p>
+          <h2 className="text-lg font-semibold text-[#432818] mt-0.5">
             {plan.name} ·{' '}
-            <span className="font-mono tabular-nums">
+            <span className="font-mono tabular-nums text-[#7F5539]">
               ₹{(subscription?.monthlyPrice ?? plan.price).toLocaleString('en-IN')}/mo
             </span>
           </h2>
-          <p className="text-xs text-neutral-500 mt-1">
+          <p className="text-xs text-[#6C4832] mt-1">
             Status:{' '}
-            <span className="capitalize font-semibold text-[#111315]">
+            <span className="capitalize font-semibold text-[#432818]">
               {subscription?.status ?? 'trial'}
             </span>{' '}
             · Up to{' '}
-            <span className="font-mono tabular-nums">
+            <span className="font-mono tabular-nums text-[#432818]">
               {subscription?.nfcCardLimit ?? plan.nfcCardLimit}
             </span>{' '}
             NFC/QR cards
           </p>
         </div>
-        <p className="text-xs text-neutral-500 max-w-xs">
+        <p className="text-xs text-[#6C4832] max-w-xs">
           Plan upgrades and card quota adjustments are managed by your platform administrator.
         </p>
       </section>
 
       {/* Owner & Team Members */}
-      <section className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-neutral-200">
-          <h2 className="text-base font-semibold text-[#111315]">
+      <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#7F5539]/25">
+          <h2 className="text-base font-semibold text-[#432818]">
             Venue Owner &amp; Active Records
           </h2>
-          <p className="text-xs text-neutral-500">Authorized accounts for {restaurant.name}</p>
+          <p className="text-xs text-[#6C4832]">Authorized accounts for {restaurant.name}</p>
         </div>
-        <div className="divide-y divide-neutral-100">
+        <div className="divide-y divide-[#7F5539]/20">
           {members.length === 0 ? (
-            <div className="px-6 py-4 text-sm text-neutral-600">
+            <div className="px-6 py-4 text-sm text-[#6C4832]">
               Owner: {restaurant.ownerEmail || 'Current authenticated user'}
             </div>
           ) : (
             members.map((m) => (
               <div key={m.id} className="px-6 py-3.5 flex items-center justify-between text-sm">
                 <div>
-                  <p className="font-medium text-[#111315]">{m.name}</p>
-                  <p className="text-xs text-neutral-500">{m.email}</p>
+                  <p className="font-medium text-[#432818]">{m.name}</p>
+                  <p className="text-xs text-[#6C4832]">{m.email}</p>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-md border border-neutral-200 bg-neutral-50 text-xs font-medium capitalize text-neutral-700">
+                <span className="px-2.5 py-0.5 rounded-md border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium capitalize text-[#432818]">
                   {m.role === 'staff' ? 'Waiter' : m.role}
                 </span>
               </div>
@@ -338,10 +338,10 @@ export function SettingsTab({
       </section>
 
       {/* Page Status */}
-      <section className="bg-white border border-neutral-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-[#111315]">Public page visibility</h2>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <h2 className="text-base font-semibold text-[#432818]">Public page visibility</h2>
+          <p className="text-xs text-[#6C4832] mt-0.5">
             {restaurant.isActive
               ? 'Your NFC hub is currently live and accessible to guests.'
               : 'Your NFC hub is paused. Guests tapping cards will see a maintenance notice.'}
@@ -351,7 +351,7 @@ export function SettingsTab({
           type="button"
           onClick={handleToggleActive}
           disabled={toggling}
-          className="px-4 py-2 rounded-lg border border-neutral-200 bg-white text-sm font-medium text-[#111315] hover:bg-neutral-50 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+          className="px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-sm font-medium text-[#432818] hover:bg-[#F5E8DA] whitespace-nowrap self-start sm:self-auto cursor-pointer"
         >
           {toggling
             ? 'Updating...'
@@ -362,10 +362,10 @@ export function SettingsTab({
       </section>
 
       {/* Danger Zone */}
-      <section className="bg-white border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="bg-[#E6CCB2] border border-red-700/35 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-red-700">Delete restaurant hub</h2>
-          <p className="text-xs text-red-600 mt-0.5">
+          <h2 className="text-base font-semibold text-red-800">Delete restaurant hub</h2>
+          <p className="text-xs text-red-900/80 mt-0.5">
             Permanently remove this restaurant profile and release the{' '}
             <span className="font-mono">/r/{restaurant.slug}</span> slug.
           </p>
@@ -373,7 +373,7 @@ export function SettingsTab({
         <button
           type="button"
           onClick={() => setConfirmDelete(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-700 text-white text-sm font-semibold hover:bg-red-800 whitespace-nowrap self-start sm:self-auto cursor-pointer"
         >
           <Trash2 className="w-4 h-4" />
           <span>Delete restaurant</span>

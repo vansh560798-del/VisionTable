@@ -121,6 +121,24 @@ export function getPublicRestaurantUrl(
   return url.toString();
 }
 
+export function getContrastTextColor(hexColor?: string): '#09090B' | '#FFFFFF' {
+  if (!hexColor) return '#FFFFFF';
+  const clean = hexColor.replace('#', '').trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return '#FFFFFF';
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.58 ? '#09090B' : '#FFFFFF';
+}
+
 export async function generateQrDataUrl(
   content: string,
   options?: { width?: number; dark?: string; light?: string }
@@ -130,7 +148,7 @@ export async function generateQrDataUrl(
     margin: 2,
     errorCorrectionLevel: 'M',
     color: {
-      dark: options?.dark ?? '#111315',
+      dark: options?.dark ?? '#432818',
       light: options?.light ?? '#FFFFFF',
     },
   });
@@ -280,3 +298,102 @@ export function formatCurrency(amount: number, symbol = '₹'): string {
   });
   return `${safeSymbol}${formatted}`;
 }
+
+export const MIN_SIGNIN_AGE = 18;
+export const MAX_SIGNIN_AGE = 120;
+export const DOB_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+export interface AgeValidationResult {
+  valid: boolean;
+  isAdult: boolean;
+  age: number | null;
+  error?: string;
+}
+
+export function calculateExactAge(dob: string, referenceDate = new Date()): number | null {
+  const trimmed = dob.trim();
+  if (!DOB_REGEX.test(trimmed)) return null;
+
+  const [yStr, mStr, dStr] = trimmed.split('-');
+  const birthYear = Number(yStr);
+  const birthMonth = Number(mStr);
+  const birthDay = Number(dStr);
+
+  if (
+    !Number.isInteger(birthYear) ||
+    !Number.isInteger(birthMonth) ||
+    !Number.isInteger(birthDay) ||
+    birthMonth < 1 ||
+    birthMonth > 12 ||
+    birthDay < 1 ||
+    birthDay > 31
+  ) {
+    return null;
+  }
+
+  // Verify calendar date validity (e.g. reject Feb 30)
+  const parsed = new Date(birthYear, birthMonth - 1, birthDay);
+  if (
+    parsed.getFullYear() !== birthYear ||
+    parsed.getMonth() !== birthMonth - 1 ||
+    parsed.getDate() !== birthDay
+  ) {
+    return null;
+  }
+
+  const refYear = referenceDate.getFullYear();
+  const refMonth = referenceDate.getMonth() + 1;
+  const refDay = referenceDate.getDate();
+
+  let age = refYear - birthYear;
+  if (refMonth < birthMonth || (refMonth === birthMonth && refDay < birthDay)) {
+    age -= 1;
+  }
+
+  if (age < 0 || age > MAX_SIGNIN_AGE) {
+    return null;
+  }
+
+  return age;
+}
+
+export function validateAdultBirthDate(
+  dob: string,
+  minAge = MIN_SIGNIN_AGE
+): AgeValidationResult {
+  const trimmed = dob.trim();
+  if (!trimmed) {
+    return {
+      valid: false,
+      isAdult: false,
+      age: null,
+      error: `Please enter your date of birth to confirm you are ${minAge} or older before signing in.`,
+    };
+  }
+
+  const age = calculateExactAge(trimmed);
+  if (age === null) {
+    return {
+      valid: false,
+      isAdult: false,
+      age: null,
+      error: 'Please enter a valid date of birth.',
+    };
+  }
+
+  if (age < minAge) {
+    return {
+      valid: true,
+      isAdult: false,
+      age,
+      error: `Access denied: You are ${age} years old. Minors under ${minAge} are not permitted to sign in.`,
+    };
+  }
+
+  return {
+    valid: true,
+    isAdult: true,
+    age,
+  };
+}
+

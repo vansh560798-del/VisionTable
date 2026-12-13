@@ -336,8 +336,8 @@ export function DigitalMenuTab({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111315]">Digital Menu</h1>
-          <p className="text-sm text-neutral-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-[#432818]">Digital Menu</h1>
+          <p className="text-sm text-[#6C4832] mt-0.5">
             {sortedCategories.length} categories · {menuItems.length} dishes
           </p>
         </div>
@@ -345,15 +345,15 @@ export function DigitalMenuTab({
           <button
             type="button"
             onClick={openNewCategory}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-neutral-200 bg-white text-sm font-medium text-[#111315] hover:bg-neutral-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-sm font-medium text-[#432818] hover:bg-[#DEC0A3] whitespace-nowrap cursor-pointer"
           >
-            <FolderPlus className="w-4 h-4 text-neutral-500" />
+            <FolderPlus className="w-4 h-4 text-[#7F5539]" />
             <span>Add Category</span>
           </button>
           <button
             type="button"
             onClick={openNewItem}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640] whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Dish</span>
@@ -362,18 +362,18 @@ export function DigitalMenuTab({
       </div>
 
       {/* Category Filter Strip */}
-      <div className="bg-white border border-neutral-200 rounded-xl p-4">
+      <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h2 className="text-xs font-semibold text-neutral-500">Categories</h2>
+          <h2 className="text-xs font-semibold text-[#6C4832]">Categories</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCatId('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
               selectedCatId === 'all'
-                ? 'bg-[#111315] text-white'
-                : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                ? 'bg-[#7F5539] text-white font-semibold'
+                : 'bg-[#FFF8F0] border border-[#7F5539]/25 text-[#6C4832] hover:text-[#432818]'
             }`}
           >
             All ({menuItems.length})
@@ -385,21 +385,23 @@ export function DigitalMenuTab({
               <div
                 key={cat.id}
                 className={`inline-flex items-center rounded-lg border text-xs font-medium overflow-hidden ${
-                  active ? 'border-[#111315] bg-[#111315] text-white' : 'border-neutral-200 bg-white text-neutral-700'
+                  active
+                    ? 'border-[#7F5539] bg-[#7F5539] text-white'
+                    : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setSelectedCatId(cat.id)}
-                  className="px-3 py-1.5 hover:opacity-85 whitespace-nowrap"
+                  className="px-3 py-1.5 hover:opacity-85 whitespace-nowrap cursor-pointer"
                 >
                   {cat.name} ({count})
                 </button>
                 <button
                   type="button"
                   onClick={() => openEditCategory(cat)}
-                  className={`px-1.5 py-1.5 border-l ${
-                    active ? 'border-white/20 hover:bg-white/10' : 'border-neutral-200 hover:bg-neutral-100'
+                  className={`px-1.5 py-1.5 border-l cursor-pointer ${
+                    active ? 'border-white/25 hover:bg-black/10' : 'border-[#7F5539]/25 text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]/50'
                   }`}
                   aria-label={`Edit ${cat.name}`}
                 >
@@ -408,8 +410,8 @@ export function DigitalMenuTab({
                 <button
                   type="button"
                   onClick={() => setDeleteCat(cat)}
-                  className={`px-1.5 py-1.5 border-l ${
-                    active ? 'border-white/20 hover:bg-white/10' : 'border-neutral-200 hover:bg-red-50 hover:text-red-600'
+                  className={`px-1.5 py-1.5 border-l cursor-pointer ${
+                    active ? 'border-white/25 hover:bg-black/10' : 'border-[#7F5539]/25 text-[#6C4832] hover:text-red-800 hover:bg-red-700/12'
                   }`}
                   aria-label={`Delete ${cat.name}`}
                 >
@@ -423,32 +425,32 @@ export function DigitalMenuTab({
 
       {/* Menu Items List */}
       {visibleItems.length === 0 ? (
-        <div className="bg-white border border-neutral-200 rounded-xl p-12 text-center">
-          <p className="text-base font-semibold text-[#111315]">No menu items in this view</p>
-          <p className="text-sm text-neutral-500 mt-1 mb-5">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-12 text-center">
+          <p className="text-base font-semibold text-[#432818]">No menu items in this view</p>
+          <p className="text-sm text-[#6C4832] mt-1 mb-5">
             Add dishes with photos, descriptions, prices, and vegetarian/non-vegetarian labels.
           </p>
           <button
             type="button"
             onClick={openNewItem}
-            className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640]"
+            className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] cursor-pointer"
           >
             Add first dish
           </button>
         </div>
       ) : (
-        <div className="bg-white border border-neutral-200 rounded-xl divide-y divide-neutral-100 overflow-hidden">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl divide-y divide-[#7F5539]/20 overflow-hidden">
           {visibleItems.map((item, idx) => {
             const cat = categories.find((c) => c.id === item.categoryId);
             return (
               <div
                 key={item.id}
-                className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-50/70 transition-colors ${
+                className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#DEC0A3]/60 transition-colors ${
                   !item.available ? 'opacity-60' : ''
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-neutral-100 border border-neutral-200 shrink-0 flex items-center justify-center text-[11px] text-neutral-400">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-[#FFF8F0] border border-[#7F5539]/25 shrink-0 flex items-center justify-center text-[11px] text-[#6C4832]">
                     {isValidImageSrc(item.imageUrl) ? (
                       <img
                         src={item.imageUrl}
@@ -465,18 +467,18 @@ export function DigitalMenuTab({
                     <div className="flex items-center gap-2">
                       <span
                         className={`inline-flex items-center justify-center w-3.5 h-3.5 rounded-[3px] border shrink-0 ${
-                          item.dietary === 'non-veg' ? 'border-red-600' : 'border-emerald-700'
+                          item.dietary === 'non-veg' ? 'border-red-700' : 'border-emerald-700'
                         }`}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            item.dietary === 'non-veg' ? 'bg-red-600' : 'bg-emerald-700'
+                            item.dietary === 'non-veg' ? 'bg-red-700' : 'bg-emerald-700'
                           }`}
                         />
                       </span>
-                      <p className="font-semibold text-sm text-[#111315] truncate">{item.name}</p>
+                      <p className="font-semibold text-sm text-[#432818] truncate">{item.name}</p>
                     </div>
-                    <p className="text-xs text-neutral-500 mt-0.5 truncate">
+                    <p className="text-xs text-[#6C4832] mt-0.5 truncate">
                       {cat?.name || 'Uncategorized'} ·{' '}
                       {item.dietary === 'veg'
                         ? 'Vegetarian'
@@ -490,7 +492,7 @@ export function DigitalMenuTab({
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-[62px] sm:pl-0">
-                  <div className="text-sm font-mono font-semibold tabular-nums text-[#111315] shrink-0">
+                  <div className="text-sm font-mono font-semibold tabular-nums text-[#7F5539] shrink-0">
                     {formatCurrency(item.price, currency)}
                   </div>
 
@@ -498,10 +500,10 @@ export function DigitalMenuTab({
                     <button
                       type="button"
                       onClick={() => toggleItemAvailable(item)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors whitespace-nowrap ${
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
                         item.available
-                          ? 'border-emerald-200 text-[#0F6E52] hover:bg-emerald-50'
-                          : 'border-neutral-200 text-neutral-500 hover:bg-neutral-100'
+                          ? 'border-[#7F5539]/35 text-[#7F5539] bg-[#7F5539]/12 hover:bg-[#7F5539]/20'
+                          : 'border-[#7F5539]/25 text-[#6C4832] bg-[#FFF8F0] hover:text-[#432818]'
                       }`}
                     >
                       {item.available ? 'In stock' : 'Sold out'}
@@ -510,7 +512,7 @@ export function DigitalMenuTab({
                       type="button"
                       onClick={() => moveItem(item, -1)}
                       disabled={idx === 0}
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 disabled:opacity-30 hidden sm:inline-flex"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] disabled:opacity-30 hidden sm:inline-flex cursor-pointer"
                       aria-label="Move item up"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -519,7 +521,7 @@ export function DigitalMenuTab({
                       type="button"
                       onClick={() => moveItem(item, 1)}
                       disabled={idx === visibleItems.length - 1}
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 disabled:opacity-30 hidden sm:inline-flex"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] disabled:opacity-30 hidden sm:inline-flex cursor-pointer"
                       aria-label="Move item down"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
@@ -527,7 +529,7 @@ export function DigitalMenuTab({
                     <button
                       type="button"
                       onClick={() => openEditItem(item)}
-                      className="p-1.5 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#FFF8F0] cursor-pointer"
                       aria-label={`Edit ${item.name}`}
                     >
                       <Pencil className="w-4 h-4" />
@@ -535,7 +537,7 @@ export function DigitalMenuTab({
                     <button
                       type="button"
                       onClick={() => setDeleteItem(item)}
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-red-800 hover:bg-red-700/12 cursor-pointer"
                       aria-label={`Delete ${item.name}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -551,13 +553,13 @@ export function DigitalMenuTab({
       {/* Optional PDF Menu Link */}
       <form
         onSubmit={handleSavePdf}
-        className="bg-white border border-neutral-200 rounded-xl p-5 space-y-3"
+        className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5 space-y-3"
       >
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-neutral-500" />
-          <h2 className="text-sm font-semibold text-[#111315]">Alternative PDF Menu</h2>
+          <FileText className="w-4 h-4 text-[#7F5539]" />
+          <h2 className="text-sm font-semibold text-[#432818]">Alternative PDF Menu</h2>
         </div>
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-[#6C4832]">
           Attach a hosted PDF link (Google Drive, Dropbox, or your website). A PDF button will appear
           in the digital menu header for guests who prefer a downloadable file.
         </p>
@@ -568,7 +570,7 @@ export function DigitalMenuTab({
             value={pdfName}
             onChange={(e) => setPdfName(e.target.value)}
             placeholder="Autumn Menu 2026.pdf"
-            className="px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+            className="px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
           />
           <input
             type="url"
@@ -576,14 +578,14 @@ export function DigitalMenuTab({
             value={pdfUrl}
             onChange={(e) => setPdfUrl(e.target.value)}
             placeholder="https://example.com/menu.pdf"
-            className="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+            className="sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
           />
         </div>
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={savingPdf}
-            className="px-4 py-2 rounded-lg bg-[#111315] text-white text-xs font-medium hover:bg-neutral-800 disabled:opacity-60"
+            className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
           >
             {savingPdf ? 'Saving...' : 'Save PDF link'}
           </button>
@@ -592,23 +594,23 @@ export function DigitalMenuTab({
 
       {/* Category Modal */}
       {catModal && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-          <div className="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#432818]/45 backdrop-blur-[2px]">
+          <div className="bg-[#E6CCB2] border border-[#7F5539]/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#111315]">
+              <h2 className="text-lg font-semibold text-[#432818]">
                 {catForm.id ? 'Edit category' : 'New category'}
               </h2>
               <button
                 type="button"
                 onClick={() => setCatModal(false)}
-                className="p-1 text-neutral-400 hover:text-neutral-700"
+                className="p-1 text-[#6C4832] hover:text-[#432818]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveCategory} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">Name</label>
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">Name</label>
                 <input
                   type="text"
                   required
@@ -616,11 +618,11 @@ export function DigitalMenuTab({
                   value={catForm.name}
                   onChange={(e) => setCatForm((p) => ({ ...p, name: e.target.value }))}
                   placeholder="Starters & Small Plates"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
                   Description (optional)
                 </label>
                 <input
@@ -629,31 +631,31 @@ export function DigitalMenuTab({
                   value={catForm.description}
                   onChange={(e) => setCatForm((p) => ({ ...p, description: e.target.value }))}
                   placeholder="Served daily from 12:00 PM"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
-              <label className="flex items-center gap-2 text-sm text-neutral-700">
+              <label className="flex items-center gap-2 text-sm text-[#6C4832]">
                 <input
                   type="checkbox"
                   checked={catForm.isActive}
                   onChange={(e) => setCatForm((p) => ({ ...p, isActive: e.target.checked }))}
-                  className="rounded border-neutral-300"
+                  className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
                 />
                 <span>Visible on public menu</span>
               </label>
-              {formError && <p className="text-xs text-red-600">{formError}</p>}
+              {formError && <p className="text-xs text-red-800 font-medium">{formError}</p>}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setCatModal(false)}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium text-neutral-700"
+                  className="px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-sm font-medium text-[#6C4832] hover:text-[#432818]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingCat}
-                  className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640]"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] cursor-pointer"
                 >
                   {savingCat ? 'Saving...' : 'Save category'}
                 </button>
@@ -665,16 +667,16 @@ export function DigitalMenuTab({
 
       {/* Dish Item Modal */}
       {itemModal && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-          <div className="bg-white border border-neutral-200 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
+        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#432818]/45 backdrop-blur-[2px]">
+          <div className="bg-[#E6CCB2] border border-[#7F5539]/30 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#111315]">
+              <h2 className="text-lg font-semibold text-[#432818]">
                 {itemForm.id ? 'Edit dish' : 'Add menu item'}
               </h2>
               <button
                 type="button"
                 onClick={() => setItemModal(false)}
-                className="p-1 text-neutral-400 hover:text-neutral-700"
+                className="p-1 text-[#6C4832] hover:text-[#432818]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -682,12 +684,12 @@ export function DigitalMenuTab({
             <form onSubmit={handleSaveItem} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-sm font-medium text-[#111315] mb-1.5">Category</label>
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">Category</label>
                   <select
                     required
                     value={itemForm.categoryId}
                     onChange={(e) => setItemForm((p) => ({ ...p, categoryId: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   >
                     {sortedCategories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -697,7 +699,7 @@ export function DigitalMenuTab({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">
                     Price ({currency})
                   </label>
                   <input
@@ -708,13 +710,13 @@ export function DigitalMenuTab({
                     value={itemForm.price}
                     onChange={(e) => setItemForm((p) => ({ ...p, price: e.target.value }))}
                     placeholder="450"
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">Dish name</label>
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">Dish name</label>
                 <input
                   type="text"
                   required
@@ -722,12 +724,12 @@ export function DigitalMenuTab({
                   value={itemForm.name}
                   onChange={(e) => setItemForm((p) => ({ ...p, name: e.target.value }))}
                   placeholder="Black Truffle Tagliatelle"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -736,12 +738,12 @@ export function DigitalMenuTab({
                   value={itemForm.description}
                   onChange={(e) => setItemForm((p) => ({ ...p, description: e.target.value }))}
                   placeholder="Key ingredients, preparation notes, or allergens"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[#111315] mb-1.5">
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
                   Dietary label
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -750,10 +752,10 @@ export function DigitalMenuTab({
                       key={d}
                       type="button"
                       onClick={() => setItemForm((p) => ({ ...p, dietary: d }))}
-                      className={`py-2 px-3 rounded-lg border text-xs font-medium transition-colors ${
+                      className={`py-2 px-3 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                         itemForm.dietary === d
-                          ? 'border-[#0F6E52] bg-[#0F6E52]/10 text-[#0F6E52]'
-                          : 'border-neutral-200 text-neutral-600 hover:border-neutral-400'
+                          ? 'border-[#7F5539] bg-[#7F5539]/15 text-[#7F5539]'
+                          : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:text-[#432818]'
                       }`}
                     >
                       {d === 'veg' ? 'Vegetarian' : d === 'vegan' ? 'Vegan' : 'Non-Veg'}
@@ -772,40 +774,40 @@ export function DigitalMenuTab({
               />
 
               <div className="flex flex-wrap gap-5 pt-1">
-                <label className="flex items-center gap-2 text-sm text-neutral-700">
+                <label className="flex items-center gap-2 text-sm text-[#6C4832]">
                   <input
                     type="checkbox"
                     checked={itemForm.available}
                     onChange={(e) => setItemForm((p) => ({ ...p, available: e.target.checked }))}
-                    className="rounded border-neutral-300"
+                    className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
                   />
                   <span>Available now</span>
                 </label>
-                <label className="flex items-center gap-2 text-sm text-neutral-700">
+                <label className="flex items-center gap-2 text-sm text-[#6C4832]">
                   <input
                     type="checkbox"
                     checked={itemForm.featured}
                     onChange={(e) => setItemForm((p) => ({ ...p, featured: e.target.checked }))}
-                    className="rounded border-neutral-300"
+                    className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
                   />
                   <span>Chef signature</span>
                 </label>
               </div>
 
-              {formError && <p className="text-xs text-red-600">{formError}</p>}
+              {formError && <p className="text-xs text-red-800 font-medium">{formError}</p>}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-neutral-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#7F5539]/25">
                 <button
                   type="button"
                   onClick={() => setItemModal(false)}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium text-neutral-700"
+                  className="px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-sm font-medium text-[#6C4832] hover:text-[#432818]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingItem}
-                  className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640]"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] cursor-pointer"
                 >
                   {savingItem ? 'Saving...' : itemForm.id ? 'Save dish' : 'Add dish'}
                 </button>

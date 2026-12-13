@@ -127,53 +127,53 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111315]">My Restaurant Page</h1>
-          <p className="text-sm text-neutral-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-[#432818]">My Restaurant Page</h1>
+          <p className="text-sm text-[#6C4832] mt-0.5">
             Update business details, public URL, hours, contact info, and social links.
           </p>
         </div>
         <Link
           to={`/r/${encodeURIComponent(restaurant.slug)}`}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-neutral-200 bg-white text-sm font-medium text-[#111315] hover:bg-neutral-50 self-start sm:self-auto whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-sm font-medium text-[#432818] hover:bg-[#DEC0A3] self-start sm:self-auto whitespace-nowrap"
         >
           <span>View live page</span>
-          <ExternalLink className="w-3.5 h-3.5 text-neutral-500" />
+          <ExternalLink className="w-3.5 h-3.5 text-[#7F5539]" />
         </Link>
       </div>
 
       {/* Permanent URL Banner */}
-      <div className="bg-white border border-neutral-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-neutral-500">Permanent NFC public URL</p>
-          <p className="text-sm font-mono text-[#111315] truncate mt-0.5">{publicUrl}</p>
+          <p className="text-xs font-medium text-[#6C4832]">Permanent NFC public URL</p>
+          <p className="text-sm font-mono text-[#432818] truncate mt-0.5">{publicUrl}</p>
         </div>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-neutral-200 text-xs font-medium text-[#111315] hover:bg-neutral-50 shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] shrink-0 self-start sm:self-auto cursor-pointer"
         >
-          {copied ? <Check className="w-3.5 h-3.5 text-[#0F6E52]" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? <Check className="w-3.5 h-3.5 text-[#7F5539]" /> : <Copy className="w-3.5 h-3.5 text-[#6C4832]" />}
           <span>{copied ? 'Copied URL' : 'Copy URL'}</span>
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white border border-neutral-200 rounded-xl p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-6 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Restaurant name</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Restaurant name</label>
             <input
               type="text"
               required
               maxLength={120}
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">URL slug</label>
-            <div className="flex items-center rounded-lg border border-neutral-200 focus-within:border-[#0F6E52] overflow-hidden">
-              <span className="px-2.5 py-2 bg-neutral-50 border-r border-neutral-200 text-xs font-mono text-neutral-500">
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">URL slug</label>
+            <div className="flex items-center rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] focus-within:border-[#7F5539] overflow-hidden">
+              <span className="px-2.5 py-2 bg-[#E6CCB2]/50 border-r border-[#7F5539]/25 text-xs font-mono text-[#6C4832]">
                 /r/
               </span>
               <input
@@ -182,10 +182,10 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
                 maxLength={80}
                 value={form.slug}
                 onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value.toLowerCase() }))}
-                className="flex-1 px-2.5 py-2 text-sm font-mono focus:outline-none"
+                className="flex-1 px-2.5 py-2 text-sm font-mono bg-transparent text-[#432818] focus:outline-none"
               />
             </div>
-            <p className="text-[11px] text-neutral-500 mt-1">
+            <p className="text-[11px] text-[#6C4832] mt-1">
               Note: keep your slug fixed once printed on NFC cards so tags keep routing here.
             </p>
           </div>
@@ -193,34 +193,34 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Tagline</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Tagline</label>
             <input
               type="text"
               maxLength={160}
               value={form.tagline}
               onChange={(e) => setForm((p) => ({ ...p, tagline: e.target.value }))}
               placeholder="All-Day Bistro & Espresso Bar"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label className="block text-sm font-medium text-[#111315] mb-1.5">Cuisine type</label>
+              <label className="block text-sm font-medium text-[#432818] mb-1.5">Cuisine type</label>
               <input
                 type="text"
                 maxLength={80}
                 value={form.cuisineType}
                 onChange={(e) => setForm((p) => ({ ...p, cuisineType: e.target.value }))}
                 placeholder="Cafe & Bistro"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-[#111315] mb-1.5">Currency</label>
+              <label className="block text-sm font-medium text-[#432818] mb-1.5">Currency</label>
               <select
                 value={form.currencySymbol}
                 onChange={(e) => setForm((p) => ({ ...p, currencySymbol: e.target.value }))}
-                className="w-full px-2.5 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                className="w-full px-2.5 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
               >
                 <option value="₹">₹ INR</option>
                 <option value="€">€ EUR</option>
@@ -232,81 +232,81 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#111315] mb-1.5">Short description</label>
+          <label className="block text-sm font-medium text-[#432818] mb-1.5">Short description</label>
           <textarea
             rows={3}
             maxLength={600}
             value={form.description}
             onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
             placeholder="Tell guests what makes your kitchen special..."
-            className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-neutral-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#7F5539]/25">
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Street address</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Street address</label>
             <input
               type="text"
               maxLength={300}
               value={form.address}
               onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
               placeholder="214 Keizersgracht, Canal District"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Opening hours</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Opening hours</label>
             <input
               type="text"
               maxLength={200}
               value={form.openingHours}
               onChange={(e) => setForm((p) => ({ ...p, openingHours: e.target.value }))}
               placeholder="Daily · 8:00 AM – 10:30 PM"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Phone number</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Phone number</label>
             <input
               type="tel"
               maxLength={40}
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
               placeholder="+1 (212) 555-0194"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Contact email</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Contact email</label>
             <input
               type="email"
               maxLength={254}
               value={form.contactEmail}
               onChange={(e) => setForm((p) => ({ ...p, contactEmail: e.target.value }))}
               placeholder="hello@yourrestaurant.com"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-neutral-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#7F5539]/25">
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">Instagram URL</label>
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">Instagram URL</label>
             <input
               type="url"
               maxLength={500}
               value={form.instagramUrl}
               onChange={(e) => setForm((p) => ({ ...p, instagramUrl: e.target.value }))}
               placeholder="https://instagram.com/yourrestaurant"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">
               WhatsApp number
             </label>
             <input
@@ -315,11 +315,11 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
               value={form.whatsappNumber}
               onChange={(e) => setForm((p) => ({ ...p, whatsappNumber: e.target.value }))}
               placeholder="+12125550194"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">
               Google Maps URL
             </label>
             <input
@@ -328,28 +328,28 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
               value={form.googleMapsUrl}
               onChange={(e) => setForm((p) => ({ ...p, googleMapsUrl: e.target.value }))}
               placeholder="https://maps.google.com/?q=..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
         </div>
 
-        <label className="flex items-center gap-2.5 text-sm text-neutral-700 pt-2">
+        <label className="flex items-center gap-2.5 text-sm text-[#432818] pt-2 cursor-pointer">
           <input
             type="checkbox"
             checked={form.isActive}
             onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
-            className="rounded border-neutral-300 text-[#0F6E52] focus:ring-[#0F6E52]"
+            className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
           />
           <span>Public page is active and visible to customers</span>
         </label>
 
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-xs text-red-800 font-medium">{error}</p>}
 
-        <div className="pt-4 border-t border-neutral-100 flex justify-end">
+        <div className="pt-4 border-t border-[#7F5539]/25 flex justify-end">
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2.5 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640] transition-colors disabled:opacity-60"
+            className="px-5 py-2.5 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] transition-colors disabled:opacity-60 cursor-pointer"
           >
             {saving ? 'Saving changes...' : 'Save profile'}
           </button>

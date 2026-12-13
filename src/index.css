@@ -1,26 +1,42 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --background: #FFF8F0;
+  --surface: #E6CCB2;
+  --primary: #7F5539;
+  --text: #432818;
+  --button-text: #FFFFFF;
+}
+
 @theme {
   --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-serif-editorial: "Cormorant Garamond", Georgia, serif;
   --font-serif-classic: "Playfair Display", Georgia, serif;
   --font-serif-warm: "Fraunces", Georgia, serif;
-  --color-emerald-brand: #0F6E52;
-  --color-ink: #111315;
-  --color-canvas: #F7F8F7;
+  --color-emerald-brand: #7F5539;
+  --color-luxury-gold: #7F5539;
+  --color-luxury-bg: #FFF8F0;
+  --color-luxury-surface: #E6CCB2;
+  --color-luxury-muted: #6C4832;
+  --color-luxury-text: #432818;
+  --color-ink: #432818;
+  --color-canvas: #FFF8F0;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    color-scheme: light;
     scroll-behavior: smooth;
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
+    background-color: var(--background);
+    color: var(--text);
     overflow-x: clip;
   }
 

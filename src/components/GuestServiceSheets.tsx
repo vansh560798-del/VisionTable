@@ -37,6 +37,7 @@ import {
   downloadDataUrl,
   formatCurrency,
   generateQrDataUrl,
+  getContrastTextColor,
   isValidImageSrc,
   normalizeCurrencySymbol,
 } from '../lib/validation';
@@ -71,6 +72,7 @@ interface TablePromptModalProps {
   initialTable: string;
   restaurantName: string;
   primaryColor: string;
+  isDark?: boolean;
   navigatingToMenu: boolean;
   onConfirm: (tableNumber: string) => void;
   onClose: () => void;
@@ -81,12 +83,14 @@ export function TablePromptModal({
   initialTable,
   restaurantName,
   primaryColor,
+  isDark = false,
   navigatingToMenu,
   onConfirm,
   onClose,
 }: TablePromptModalProps) {
   const [value, setValue] = useState(initialTable || '');
   const [error, setError] = useState('');
+  const primaryTextColor = getContrastTextColor(primaryColor);
 
   useEffect(() => {
     if (open) {
@@ -109,23 +113,29 @@ export function TablePromptModal({
 
   return (
     <div
-      className="fixed inset-0 z-[72] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-4"
+      className={`fixed inset-0 z-[72] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="table-prompt-title"
       onClick={onClose}
     >
       <div
-        className="bg-white text-[#111315] border border-neutral-200 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
+        className={`border w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
+          isDark
+            ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
+            : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'}`} />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 id="table-prompt-title" className="text-lg font-semibold">
               What is your table number?
             </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
               {navigatingToMenu
                 ? `Enter your table at ${restaurantName} to order dishes or call a waiter.`
                 : `Update your current table at ${restaurantName}.`}
@@ -134,7 +144,11 @@ export function TablePromptModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0"
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
+              isDark
+                ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+            }`}
             aria-label="Close table prompt"
           >
             <X className="w-4 h-4" />
@@ -143,7 +157,9 @@ export function TablePromptModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <p className="text-xs font-medium text-neutral-600 mb-2">Quick select table</p>
+            <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              Quick select table
+            </p>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
               {QUICK_TABLES.map((num) => {
                 const selected = value.trim() === num;
@@ -155,11 +171,17 @@ export function TablePromptModal({
                       setValue(num);
                       setError('');
                     }}
-                    style={selected ? { backgroundColor: primaryColor, borderColor: primaryColor } : undefined}
+                    style={
+                      selected
+                        ? { backgroundColor: primaryColor, borderColor: primaryColor, color: primaryTextColor }
+                        : undefined
+                    }
                     className={`min-h-[44px] rounded-xl border text-sm font-semibold tabular-nums transition-colors cursor-pointer ${
                       selected
-                        ? 'text-white'
-                        : 'border-neutral-200 bg-neutral-50 text-[#111315] hover:bg-neutral-100'
+                        ? ''
+                        : isDark
+                        ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
+                        : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
                     }`}
                   >
                     {num}
@@ -170,7 +192,10 @@ export function TablePromptModal({
           </div>
 
           <div>
-            <label htmlFor="custom-table-input" className="block text-xs font-medium text-neutral-600 mb-1.5">
+            <label
+              htmlFor="custom-table-input"
+              className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+            >
               Or enter table / booth name
             </label>
             <input
@@ -183,16 +208,20 @@ export function TablePromptModal({
                 setError('');
               }}
               placeholder="e.g. 14, Patio 2, Counter"
-              className="w-full min-h-[44px] px-3.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+              className={`w-full min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none ${
+                isDark
+                  ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                  : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+              }`}
             />
-            {error && <p className="text-xs text-red-600 mt-1.5">{error}</p>}
+            {error && <p className={`text-xs mt-1.5 ${isDark ? 'text-red-400' : 'text-red-700'}`}>{error}</p>}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 pt-1">
             <button
               type="submit"
-              style={{ backgroundColor: primaryColor }}
-              className="flex-1 min-h-[46px] px-4 rounded-xl text-white text-sm font-semibold hover:opacity-95 transition-opacity cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="flex-1 min-h-[46px] px-4 rounded-xl text-sm font-semibold hover:opacity-95 transition-opacity cursor-pointer"
             >
               {navigatingToMenu ? 'Confirm & Open Menu' : 'Save Table Number'}
             </button>
@@ -200,7 +229,11 @@ export function TablePromptModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] px-4 rounded-xl border border-neutral-200 text-xs font-medium text-neutral-600 hover:bg-neutral-50 cursor-pointer"
+                className={`min-h-[44px] px-4 rounded-xl border text-xs font-medium cursor-pointer ${
+                  isDark
+                    ? 'border-zinc-700 bg-[#09090B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-900'
+                    : 'border-[#7F5539]/30 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                }`}
               >
                 Browse only
               </button>
@@ -247,6 +280,8 @@ export function CallWaiterModal({
   if (!open) return null;
 
   const primaryColor = restaurant.theme.primaryColor;
+  const primaryTextColor = getContrastTextColor(primaryColor);
+  const isDark = restaurant.theme.mode === 'dark';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -274,22 +309,28 @@ export function CallWaiterModal({
 
   return (
     <div
-      className="fixed inset-0 z-[74] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-4"
+      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="call-waiter-title"
       onClick={onClose}
     >
       <div
-        className="bg-white text-[#111315] border border-neutral-200 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
+        className={`border w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
+          isDark
+            ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
+            : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'}`} />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+              style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}
             >
               <BellRing className="w-5 h-5" />
             </div>
@@ -297,7 +338,7 @@ export function CallWaiterModal({
               <h3 id="call-waiter-title" className="text-lg font-semibold">
                 Call Waiter to Table
               </h3>
-              <p className="text-xs text-neutral-500">
+              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                 Notify {restaurant.name} staff immediately
               </p>
             </div>
@@ -305,7 +346,11 @@ export function CallWaiterModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0"
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
+              isDark
+                ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+            }`}
             aria-label="Close call waiter modal"
           >
             <X className="w-4 h-4" />
@@ -316,24 +361,27 @@ export function CallWaiterModal({
           <div className="py-4 text-center space-y-4">
             <div
               className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center"
-              style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+              style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}
             >
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div>
-              <h4 className="text-base font-semibold text-[#111315]">
+              <h4 className={`text-base font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
                 Waiter notified for Table #{sentCall.tableNumber}
               </h4>
-              <p className="text-xs text-neutral-600 mt-1">
-                Request: <span className="font-medium text-[#111315]">{sentCall.reason}</span>
+              <p className={`text-xs mt-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                Request:{' '}
+                <span className={`font-medium ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+                  {sentCall.reason}
+                </span>
                 {sentCall.note ? ` · "${sentCall.note}"` : ''}
               </p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              style={{ backgroundColor: primaryColor }}
-              className="w-full min-h-[46px] rounded-xl text-white text-sm font-semibold hover:opacity-95 cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="w-full min-h-[46px] rounded-xl text-sm font-semibold hover:opacity-95 cursor-pointer"
             >
               Done
             </button>
@@ -341,7 +389,10 @@ export function CallWaiterModal({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="waiter-table-input" className="block text-xs font-medium text-neutral-600 mb-1.5">
+              <label
+                htmlFor="waiter-table-input"
+                className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+              >
                 Your Table Number
               </label>
               <div className="flex items-center gap-2 mb-2 overflow-x-auto no-scrollbar pb-0.5">
@@ -355,11 +406,17 @@ export function CallWaiterModal({
                         setTableNumber(num);
                         setError('');
                       }}
-                      style={active ? { backgroundColor: primaryColor, borderColor: primaryColor } : undefined}
+                      style={
+                        active
+                          ? { backgroundColor: primaryColor, borderColor: primaryColor, color: primaryTextColor }
+                          : undefined
+                      }
                       className={`min-w-[40px] min-h-[40px] rounded-xl border text-xs font-semibold tabular-nums shrink-0 cursor-pointer ${
                         active
-                          ? 'text-white'
-                          : 'border-neutral-200 bg-neutral-50 text-[#111315] hover:bg-neutral-100'
+                          ? ''
+                          : isDark
+                          ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
+                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
                       }`}
                     >
                       {num}
@@ -377,12 +434,18 @@ export function CallWaiterModal({
                   setError('');
                 }}
                 placeholder="Enter table number (e.g. 4)"
-                className="w-full min-h-[44px] px-3.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                className={`w-full min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none ${
+                  isDark
+                    ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                }`}
               />
             </div>
 
             <div>
-              <p className="text-xs font-medium text-neutral-600 mb-2">What do you need?</p>
+              <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                What do you need?
+              </p>
               <div className="grid grid-cols-2 gap-2">
                 {WAITER_REASONS.map((r) => {
                   const active = reason === r;
@@ -395,7 +458,7 @@ export function CallWaiterModal({
                         active
                           ? {
                               borderColor: primaryColor,
-                              backgroundColor: `${primaryColor}12`,
+                              backgroundColor: `${primaryColor}18`,
                               color: primaryColor,
                             }
                           : undefined
@@ -403,7 +466,9 @@ export function CallWaiterModal({
                       className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-medium text-left transition-colors cursor-pointer ${
                         active
                           ? ''
-                          : 'border-neutral-200 text-neutral-700 hover:bg-neutral-50'
+                          : isDark
+                          ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
+                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
                       }`}
                     >
                       {r}
@@ -414,7 +479,10 @@ export function CallWaiterModal({
             </div>
 
             <div>
-              <label htmlFor="waiter-note-input" className="block text-xs font-medium text-neutral-600 mb-1.5">
+              <label
+                htmlFor="waiter-note-input"
+                className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+              >
                 Quick note (optional)
               </label>
               <input
@@ -424,17 +492,21 @@ export function CallWaiterModal({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="e.g. Extra glasses, child chair, sauce..."
-                className="w-full min-h-[44px] px-3.5 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                className={`w-full min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none ${
+                  isDark
+                    ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                }`}
               />
             </div>
 
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && <p className={`text-xs ${isDark ? 'text-red-400' : 'text-red-700'}`}>{error}</p>}
 
             <button
               type="submit"
               disabled={submitting}
-              style={{ backgroundColor: primaryColor }}
-              className="w-full min-h-[46px] rounded-xl text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="w-full min-h-[46px] rounded-xl text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
             >
               {submitting ? 'Alerting waiter...' : 'Send Waiter Request'}
             </button>
@@ -468,6 +540,8 @@ export function DirectPayModal({
 }: DirectPayModalProps) {
   const currency = normalizeCurrencySymbol(restaurant.currencySymbol);
   const primaryColor = restaurant.theme.primaryColor;
+  const primaryTextColor = getContrastTextColor(primaryColor);
+  const isDark = restaurant.theme.mode === 'dark';
 
   const [tableNumber, setTableNumber] = useState(initialTable || '');
   const [amountInput, setAmountInput] = useState(
@@ -585,30 +659,40 @@ export function DirectPayModal({
 
   return (
     <div
-      className="fixed inset-0 z-[74] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-4"
+      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="direct-pay-title"
       onClick={onClose}
     >
       <div
-        className="bg-white text-[#111315] border border-neutral-200 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
+        className={`border w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
+          isDark
+            ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
+            : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'}`} />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 id="direct-pay-title" className="text-lg font-semibold">
               Pay {paymentMethod?.merchantName || restaurant.name}
             </h3>
-            <p className="text-xs text-neutral-500 mt-0.5">
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
               Send your table bill amount directly through the app
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0"
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
+              isDark
+                ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+            }`}
             aria-label="Close payment modal"
           >
             <X className="w-4 h-4" />
@@ -620,37 +704,41 @@ export function DirectPayModal({
             <div className="text-center">
               <div
                 className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-3"
-                style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+                style={{ backgroundColor: `${primaryColor}20`, color: primaryColor }}
               >
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <h4 className="text-lg font-semibold tabular-nums">
                 {formatCurrency(receipt.amount, currency)} Sent
               </h4>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                 Recorded for Table #{receipt.tableNumber} · Awaiting staff verification
               </p>
             </div>
 
-            <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 space-y-2 text-xs">
+            <div
+              className={`border rounded-2xl p-4 space-y-2 text-xs ${
+                isDark ? 'bg-[#09090B] border-zinc-800' : 'bg-[#E6CCB2] border-[#7F5539]/25'
+              }`}
+            >
               <div className="flex justify-between">
-                <span className="text-neutral-500">Receipt ID</span>
-                <span className="font-mono text-[#111315]">{receipt.id.slice(0, 12)}</span>
+                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Receipt ID</span>
+                <span className="font-mono">{receipt.id.slice(0, 12)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">Table</span>
-                <span className="font-medium text-[#111315]">#{receipt.tableNumber}</span>
+                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Table</span>
+                <span className="font-medium">#{receipt.tableNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-500">Amount</span>
-                <span className="font-mono font-semibold text-[#111315] tabular-nums">
+                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Amount</span>
+                <span className={`font-mono font-semibold tabular-nums ${isDark ? 'text-[#D4AF37]' : 'text-[#432818]'}`}>
                   {formatCurrency(receipt.amount, currency)}
                 </span>
               </div>
               {receipt.referenceId && (
                 <div className="flex justify-between">
-                  <span className="text-neutral-500">Ref / UTR</span>
-                  <span className="font-mono text-[#111315]">{receipt.referenceId}</span>
+                  <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Ref / UTR</span>
+                  <span className="font-mono">{receipt.referenceId}</span>
                 </div>
               )}
             </div>
@@ -658,8 +746,8 @@ export function DirectPayModal({
             <button
               type="button"
               onClick={onClose}
-              style={{ backgroundColor: primaryColor }}
-              className="w-full min-h-[46px] rounded-xl text-white text-sm font-semibold hover:opacity-95 cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="w-full min-h-[46px] rounded-xl text-sm font-semibold hover:opacity-95 cursor-pointer"
             >
               Done
             </button>
@@ -668,7 +756,10 @@ export function DirectPayModal({
           <form onSubmit={handleSendPayment} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="pay-table-input" className="block text-xs font-medium text-neutral-600 mb-1.5">
+                <label
+                  htmlFor="pay-table-input"
+                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                >
                   Table Number
                 </label>
                 <input
@@ -681,11 +772,18 @@ export function DirectPayModal({
                     setError('');
                   }}
                   placeholder="e.g. 4"
-                  className="w-full min-h-[44px] px-3 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                  className={`w-full min-h-[44px] px-3 text-sm rounded-xl border focus:outline-none ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  }`}
                 />
               </div>
               <div>
-                <label htmlFor="pay-amount-input" className="block text-xs font-medium text-neutral-600 mb-1.5">
+                <label
+                  htmlFor="pay-amount-input"
+                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                >
                   Amount ({currency})
                 </label>
                 <input
@@ -700,7 +798,11 @@ export function DirectPayModal({
                     setError('');
                   }}
                   placeholder="250"
-                  className="w-full min-h-[44px] px-3 text-sm font-mono tabular-nums rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                  className={`w-full min-h-[44px] px-3 text-sm font-mono tabular-nums rounded-xl border focus:outline-none ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  }`}
                 />
               </div>
             </div>
@@ -715,7 +817,11 @@ export function DirectPayModal({
                       setAmountInput(String(preset));
                       setError('');
                     }}
-                    className="min-h-[38px] px-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-[11px] sm:text-xs font-mono font-medium text-neutral-700 hover:bg-neutral-100 tabular-nums whitespace-nowrap cursor-pointer"
+                    className={`min-h-[38px] px-1.5 rounded-lg border text-[11px] sm:text-xs font-mono font-medium tabular-nums whitespace-nowrap cursor-pointer ${
+                      isDark
+                        ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
+                        : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                    }`}
                   >
                     {currency}{preset}
                   </button>
@@ -724,7 +830,9 @@ export function DirectPayModal({
             )}
 
             <div>
-              <p className="text-xs font-medium text-neutral-600 mb-2">Payment Method</p>
+              <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                Payment Method
+              </p>
               <div className="grid grid-cols-4 gap-2">
                 {PAYMENT_METHOD_OPTIONS.map((opt) => {
                   const Icon = opt.icon;
@@ -738,13 +846,17 @@ export function DirectPayModal({
                         active
                           ? {
                               borderColor: primaryColor,
-                              backgroundColor: `${primaryColor}12`,
+                              backgroundColor: `${primaryColor}18`,
                               color: primaryColor,
                             }
                           : undefined
                       }
                       className={`min-h-[54px] px-1.5 py-2 rounded-xl border flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                        active ? '' : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'
+                        active
+                          ? ''
+                          : isDark
+                          ? 'border-zinc-800 bg-[#09090B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-900'
+                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -756,17 +868,21 @@ export function DirectPayModal({
             </div>
 
             {effectiveQr && (
-              <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-3.5 flex items-center gap-3.5">
+              <div
+                className={`border rounded-2xl p-3.5 flex items-center gap-3.5 ${
+                  isDark ? 'bg-[#09090B] border-zinc-800' : 'bg-[#E6CCB2] border-[#7F5539]/25'
+                }`}
+              >
                 <img
                   src={effectiveQr}
                   alt="UPI payment QR code"
                   referrerPolicy="no-referrer"
-                  className="w-24 h-24 object-contain rounded-lg bg-white p-1 border border-neutral-200 shrink-0"
+                  className="w-24 h-24 object-contain rounded-lg bg-white p-1 border border-[#7F5539]/25 shrink-0"
                 />
                 <div className="min-w-0 flex-1 space-y-2">
                   {paymentMethod?.upiId && (
                     <div>
-                      <p className="text-[11px] text-neutral-500">UPI ID</p>
+                      <p className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>UPI ID</p>
                       <p className="text-xs font-mono font-medium truncate">{paymentMethod.upiId}</p>
                     </div>
                   )}
@@ -774,7 +890,8 @@ export function DirectPayModal({
                     {upiDeepLink && (
                       <a
                         href={upiDeepLink}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#111315] text-white text-[11px] font-medium hover:bg-neutral-800"
+                        style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold hover:opacity-95"
                       >
                         <span>Open UPI App</span>
                         <ExternalLink className="w-3 h-3" />
@@ -784,16 +901,28 @@ export function DirectPayModal({
                       <button
                         type="button"
                         onClick={handleCopyUpi}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-neutral-200 text-[11px] font-medium text-neutral-700 hover:bg-neutral-100 cursor-pointer"
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                          isDark
+                            ? 'bg-[#18181B] border-zinc-700 text-[#FAFAFA] hover:bg-zinc-800'
+                            : 'bg-[#FFF8F0] border-[#7F5539]/30 text-[#432818] hover:bg-[#F5E8DA]'
+                        }`}
                       >
-                        {copiedUpi ? <Check className="w-3 h-3 text-[#0F6E52]" /> : <Copy className="w-3 h-3" />}
+                        {copiedUpi ? (
+                          <Check className="w-3 h-3" style={{ color: primaryColor }} />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
                         <span>{copiedUpi ? 'Copied' : 'Copy'}</span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => downloadDataUrl(effectiveQr, `${restaurant.slug}-upi-qr.png`)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-neutral-200 text-[11px] font-medium text-neutral-700 hover:bg-neutral-100 cursor-pointer"
+                      className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer ${
+                        isDark
+                          ? 'bg-[#18181B] border-zinc-700 text-[#FAFAFA] hover:bg-zinc-800'
+                          : 'bg-[#FFF8F0] border-[#7F5539]/30 text-[#432818] hover:bg-[#F5E8DA]'
+                      }`}
                     >
                       <Download className="w-3 h-3" />
                       <span>QR</span>
@@ -805,7 +934,10 @@ export function DirectPayModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label htmlFor="pay-ref-input" className="block text-xs font-medium text-neutral-600 mb-1">
+                <label
+                  htmlFor="pay-ref-input"
+                  className={`block text-xs font-medium mb-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                >
                   UTR / Transaction Ref (optional)
                 </label>
                 <input
@@ -815,11 +947,18 @@ export function DirectPayModal({
                   value={referenceId}
                   onChange={(e) => setReferenceId(e.target.value)}
                   placeholder="e.g. 429812349012"
-                  className="w-full min-h-[40px] px-3 text-xs font-mono rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                  className={`w-full min-h-[40px] px-3 text-xs font-mono rounded-xl border focus:outline-none ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  }`}
                 />
               </div>
               <div>
-                <label htmlFor="pay-note-input" className="block text-xs font-medium text-neutral-600 mb-1">
+                <label
+                  htmlFor="pay-note-input"
+                  className={`block text-xs font-medium mb-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                >
                   Note (optional)
                 </label>
                 <input
@@ -829,24 +968,28 @@ export function DirectPayModal({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Split bill / tip"
-                  className="w-full min-h-[40px] px-3 text-xs rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                  className={`w-full min-h-[40px] px-3 text-xs rounded-xl border focus:outline-none ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  }`}
                 />
               </div>
             </div>
 
             {paymentMethod?.instructions && (
-              <p className="text-[11px] text-neutral-500 leading-relaxed">
+              <p className={`text-[11px] leading-relaxed ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                 {paymentMethod.instructions}
               </p>
             )}
 
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && <p className={`text-xs ${isDark ? 'text-red-400' : 'text-red-700'}`}>{error}</p>}
 
             <button
               type="submit"
               disabled={submitting}
-              style={{ backgroundColor: primaryColor }}
-              className="w-full min-h-[46px] rounded-xl text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="w-full min-h-[46px] rounded-xl text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
             >
               {submitting
                 ? 'Sending payment...'
@@ -885,7 +1028,9 @@ export function OrderCheckoutSheet({
   onClose,
 }: OrderCheckoutSheetProps) {
   const currency = normalizeCurrencySymbol(restaurant.currencySymbol);
+  const isDark = restaurant.theme.mode === 'dark';
   const primaryColor = restaurant.theme.primaryColor;
+  const primaryTextColor = getContrastTextColor(primaryColor);
 
   const [tableNumber, setTableNumber] = useState(initialTable || '');
   const [guestName, setGuestName] = useState('');
@@ -1011,22 +1156,32 @@ export function OrderCheckoutSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[74] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-4"
+      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-title"
       onClick={onClose}
     >
       <div
-        className="bg-white text-[#111315] border border-neutral-200 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto"
+        className={`w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
+          isDark
+            ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA]'
+            : 'bg-[#FFF8F0] border-[#7F5539]/25 text-[#432818]'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+        <div
+          className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${
+            isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'
+          }`}
+        />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-              style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+              style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}
             >
               <ShoppingBag className="w-5 h-5" />
             </div>
@@ -1034,7 +1189,7 @@ export function OrderCheckoutSheet({
               <h3 id="checkout-title" className="text-lg font-semibold">
                 {confirmedOrder ? 'Order Confirmed' : 'Your Table Order'}
               </h3>
-              <p className="text-xs text-neutral-500">
+              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                 {confirmedOrder
                   ? `Sent to ${restaurant.name} kitchen`
                   : `Ordering directly from ${restaurant.name}`}
@@ -1044,7 +1199,11 @@ export function OrderCheckoutSheet({
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0"
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
+              isDark
+                ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+            }`}
             aria-label="Close order drawer"
           >
             <X className="w-4 h-4" />
@@ -1056,34 +1215,51 @@ export function OrderCheckoutSheet({
             <div className="text-center py-2">
               <div
                 className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center mb-3"
-                style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+                style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}
               >
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <h4 className="text-base font-semibold">
                 Order placed for Table #{confirmedOrder.tableNumber}
               </h4>
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className={`text-xs mt-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                 {confirmedOrder.paymentStatus === 'payment_sent'
                   ? `Payment of ${formatCurrency(confirmedOrder.totalAmount, currency)} submitted to the restaurant.`
                   : `Total ${formatCurrency(confirmedOrder.totalAmount, currency)} · Pay at table or via app anytime.`}
               </p>
             </div>
 
-            <div className="bg-neutral-50 border border-neutral-200 rounded-2xl p-4 space-y-2 text-xs">
+            <div
+              className={`border rounded-2xl p-4 space-y-2 text-xs ${
+                isDark
+                  ? 'bg-[#09090B] border-zinc-800'
+                  : 'bg-[#E6CCB2] border-[#7F5539]/25'
+              }`}
+            >
               {confirmedOrder.items.map((it) => (
                 <div key={it.itemId} className="flex justify-between gap-3">
-                  <span className="text-[#111315]">
+                  <span className={isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}>
                     {it.quantity} × {it.name}
                   </span>
-                  <span className="font-mono tabular-nums text-neutral-700">
+                  <span
+                    className={`font-mono tabular-nums ${
+                      isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                    }`}
+                  >
                     {formatCurrency(it.price * it.quantity, currency)}
                   </span>
                 </div>
               ))}
-              <div className="pt-2 border-t border-neutral-200 flex justify-between font-semibold text-sm">
+              <div
+                className={`pt-2 border-t flex justify-between font-semibold text-sm ${
+                  isDark ? 'border-zinc-800' : 'border-[#7F5539]/25'
+                }`}
+              >
                 <span>Total</span>
-                <span className="font-mono tabular-nums">
+                <span
+                  className="font-mono tabular-nums"
+                  style={{ color: primaryColor }}
+                >
                   {formatCurrency(confirmedOrder.totalAmount, currency)}
                 </span>
               </div>
@@ -1092,39 +1268,79 @@ export function OrderCheckoutSheet({
             <button
               type="button"
               onClick={onClose}
-              style={{ backgroundColor: primaryColor }}
-              className="w-full min-h-[46px] rounded-xl text-white text-sm font-semibold hover:opacity-95 cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="w-full min-h-[46px] rounded-xl text-sm font-semibold hover:opacity-95 cursor-pointer"
             >
               Back to Menu
             </button>
           </div>
         ) : entries.length === 0 ? (
           <div className="py-10 text-center space-y-3">
-            <Utensils className="w-8 h-8 text-neutral-300 mx-auto" />
-            <p className="text-sm font-medium text-neutral-700">Your order is empty</p>
-            <p className="text-xs text-neutral-500">Add dishes from the menu to place an order.</p>
+            <Utensils
+              className={`w-8 h-8 mx-auto ${isDark ? 'text-zinc-700' : 'text-[#7F5539]/40'}`}
+            />
+            <p
+              className={`text-sm font-medium ${
+                isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+              }`}
+            >
+              Your order is empty
+            </p>
+            <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              Add dishes from the menu to place an order.
+            </p>
           </div>
         ) : (
           <form onSubmit={handlePlaceOrder} className="space-y-4">
             {/* Items list */}
-            <div className="border border-neutral-200 rounded-2xl divide-y divide-neutral-100 max-h-56 overflow-y-auto">
+            <div
+              className={`border rounded-2xl divide-y max-h-56 overflow-y-auto ${
+                isDark
+                  ? 'border-zinc-800 bg-[#09090B] divide-zinc-800'
+                  : 'border-[#7F5539]/25 bg-[#E6CCB2] divide-[#7F5539]/20'
+              }`}
+            >
               {entries.map(({ item, quantity }) => (
                 <div key={item.id} className="p-3 flex items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[#111315] truncate">{item.name}</p>
-                    <p className="text-xs text-neutral-500 font-mono tabular-nums">
+                    <p
+                      className={`text-sm font-medium truncate ${
+                        isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+                      }`}
+                    >
+                      {item.name}
+                    </p>
+                    <p
+                      className={`text-xs font-mono tabular-nums ${
+                        isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                      }`}
+                    >
                       {formatCurrency(item.price, currency)} each
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <div className="inline-flex items-center border border-neutral-200 rounded-xl bg-neutral-50">
+                    <div
+                      className={`inline-flex items-center border rounded-xl ${
+                        isDark
+                          ? 'border-zinc-800 bg-[#18181B]'
+                          : 'border-[#7F5539]/25 bg-[#FFF8F0]'
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => onUpdateQty(item.id, -1)}
-                        className="w-8 h-8 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 rounded-l-xl cursor-pointer"
+                        className={`w-8 h-8 flex items-center justify-center rounded-l-xl cursor-pointer ${
+                          isDark
+                            ? 'text-[#FAFAFA] hover:bg-zinc-800'
+                            : 'text-[#432818] hover:bg-[#DEC0A3]'
+                        }`}
                         aria-label={`Remove one ${item.name}`}
                       >
-                        {quantity === 1 ? <Trash2 className="w-3.5 h-3.5 text-red-600" /> : <Minus className="w-3.5 h-3.5" />}
+                        {quantity === 1 ? (
+                          <Trash2 className={`w-3.5 h-3.5 ${isDark ? 'text-red-400' : 'text-red-700'}`} />
+                        ) : (
+                          <Minus className="w-3.5 h-3.5" />
+                        )}
                       </button>
                       <span className="w-7 text-center text-xs font-semibold tabular-nums">
                         {quantity}
@@ -1132,13 +1348,20 @@ export function OrderCheckoutSheet({
                       <button
                         type="button"
                         onClick={() => onUpdateQty(item.id, 1)}
-                        className="w-8 h-8 flex items-center justify-center text-neutral-700 hover:bg-neutral-100 rounded-r-xl cursor-pointer"
+                        className={`w-8 h-8 flex items-center justify-center rounded-r-xl cursor-pointer ${
+                          isDark
+                            ? 'text-[#FAFAFA] hover:bg-zinc-800'
+                            : 'text-[#432818] hover:bg-[#DEC0A3]'
+                        }`}
                         aria-label={`Add one ${item.name}`}
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                    <span className="w-16 text-right text-xs font-mono font-semibold tabular-nums">
+                    <span
+                      className="w-16 text-right text-xs font-mono font-semibold tabular-nums"
+                      style={{ color: isDark ? primaryColor : '#432818' }}
+                    >
                       {formatCurrency(item.price * quantity, currency)}
                     </span>
                   </div>
@@ -1149,7 +1372,12 @@ export function OrderCheckoutSheet({
             {/* Table & Guest Name */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="order-table-input" className="block text-xs font-medium text-neutral-600 mb-1">
+                <label
+                  htmlFor="order-table-input"
+                  className={`block text-xs font-medium mb-1 ${
+                    isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                  }`}
+                >
                   Table Number
                 </label>
                 <input
@@ -1162,11 +1390,20 @@ export function OrderCheckoutSheet({
                     setError('');
                   }}
                   placeholder="e.g. 4"
-                  className="w-full min-h-[42px] px-3 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                  className={`w-full min-h-[42px] px-3 text-sm rounded-xl border focus:outline-none ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  }`}
                 />
               </div>
               <div>
-                <label htmlFor="order-guest-input" className="block text-xs font-medium text-neutral-600 mb-1">
+                <label
+                  htmlFor="order-guest-input"
+                  className={`block text-xs font-medium mb-1 ${
+                    isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                  }`}
+                >
                   Your Name (optional)
                 </label>
                 <input
@@ -1176,13 +1413,22 @@ export function OrderCheckoutSheet({
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   placeholder="e.g. Aarav"
-                  className="w-full min-h-[42px] px-3 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                  className={`w-full min-h-[42px] px-3 text-sm rounded-xl border focus:outline-none ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  }`}
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="order-notes-input" className="block text-xs font-medium text-neutral-600 mb-1">
+              <label
+                htmlFor="order-notes-input"
+                className={`block text-xs font-medium mb-1 ${
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                }`}
+              >
                 Kitchen Instructions (optional)
               </label>
               <input
@@ -1192,18 +1438,38 @@ export function OrderCheckoutSheet({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Make it mild, serve starters first"
-                className="w-full min-h-[42px] px-3 text-sm rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                className={`w-full min-h-[42px] px-3 text-sm rounded-xl border focus:outline-none ${
+                  isDark
+                    ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                }`}
               />
             </div>
 
             {/* Payment choice */}
-            <div className="border border-neutral-200 rounded-2xl p-3.5 space-y-3">
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-neutral-100">
+            <div
+              className={`border rounded-2xl p-3.5 space-y-3 ${
+                isDark
+                  ? 'border-zinc-800 bg-[#09090B]'
+                  : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+              }`}
+            >
+              <div
+                className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl ${
+                  isDark ? 'bg-[#18181B]' : 'bg-[#FFF8F0] border border-[#7F5539]/20'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setPayNow(true)}
                   className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight text-center tabular-nums transition-colors cursor-pointer ${
-                    payNow ? 'bg-white text-[#111315] border border-neutral-200 shadow-xs' : 'text-neutral-600'
+                    payNow
+                      ? isDark
+                        ? 'bg-[#09090B] text-[#FAFAFA] border border-zinc-700 shadow-xs'
+                        : 'bg-[#7F5539] text-white shadow-xs'
+                      : isDark
+                      ? 'text-[#A1A1AA]'
+                      : 'text-[#6C4832]'
                   }`}
                 >
                   Pay {formatCurrency(totalAmount, currency)} Now
@@ -1212,7 +1478,13 @@ export function OrderCheckoutSheet({
                   type="button"
                   onClick={() => setPayNow(false)}
                   className={`min-h-[38px] px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight text-center transition-colors cursor-pointer ${
-                    !payNow ? 'bg-white text-[#111315] border border-neutral-200 shadow-xs' : 'text-neutral-600'
+                    !payNow
+                      ? isDark
+                        ? 'bg-[#09090B] text-[#FAFAFA] border border-zinc-700 shadow-xs'
+                        : 'bg-[#7F5539] text-white shadow-xs'
+                      : isDark
+                      ? 'text-[#A1A1AA]'
+                      : 'text-[#6C4832]'
                   }`}
                 >
                   Pay Later at Table
@@ -1234,13 +1506,17 @@ export function OrderCheckoutSheet({
                             active
                               ? {
                                   borderColor: primaryColor,
-                                  backgroundColor: `${primaryColor}12`,
+                                  backgroundColor: `${primaryColor}16`,
                                   color: primaryColor,
                                 }
                               : undefined
                           }
                           className={`min-h-[46px] px-1 py-1.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${
-                            active ? '' : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'
+                            active
+                              ? ''
+                              : isDark
+                              ? 'border-zinc-800 bg-[#18181B] text-[#A1A1AA] hover:border-zinc-700 hover:text-[#FAFAFA]'
+                              : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:bg-[#F5E8DA] hover:text-[#432818]'
                           }`}
                         >
                           <Icon className="w-3.5 h-3.5" />
@@ -1251,23 +1527,34 @@ export function OrderCheckoutSheet({
                   </div>
 
                   {effectiveQr && (
-                    <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-2.5 flex items-center gap-3">
+                    <div
+                      className={`border rounded-xl p-2.5 flex items-center gap-3 ${
+                        isDark
+                          ? 'bg-[#18181B] border-zinc-800'
+                          : 'bg-[#FFF8F0] border-[#7F5539]/25'
+                      }`}
+                    >
                       <img
                         src={effectiveQr}
                         alt="Order UPI QR"
                         referrerPolicy="no-referrer"
-                        className="w-16 h-16 rounded-lg bg-white p-1 border border-neutral-200 shrink-0"
+                        className="w-16 h-16 rounded-lg bg-white p-1 border border-[#7F5539]/25 shrink-0"
                       />
                       <div className="min-w-0 flex-1 space-y-1.5">
                         {paymentMethod?.upiId && (
-                          <p className="text-[11px] font-mono text-neutral-700 truncate">
+                          <p
+                            className={`text-[11px] font-mono truncate ${
+                              isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                            }`}
+                          >
                             {paymentMethod.upiId}
                           </p>
                         )}
                         {upiLink && (
                           <a
                             href={upiLink}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#111315] text-white text-[11px] font-medium hover:bg-neutral-800"
+                            style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold hover:opacity-90"
                           >
                             <span>Pay {formatCurrency(totalAmount, currency)} in UPI App</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1283,19 +1570,25 @@ export function OrderCheckoutSheet({
                     value={paymentRef}
                     onChange={(e) => setPaymentRef(e.target.value)}
                     placeholder="UTR / Transaction Ref (optional)"
-                    className="w-full min-h-[38px] px-3 text-xs font-mono rounded-xl border border-neutral-200 focus:outline-none focus:border-[#111315]"
+                    className={`w-full min-h-[38px] px-3 text-xs font-mono rounded-xl border focus:outline-none ${
+                      isDark
+                        ? 'border-zinc-800 bg-[#18181B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                        : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                    }`}
                   />
                 </div>
               )}
             </div>
 
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && (
+              <p className={`text-xs ${isDark ? 'text-red-400' : 'text-red-700'}`}>{error}</p>
+            )}
 
             <button
               type="submit"
               disabled={submitting}
-              style={{ backgroundColor: primaryColor }}
-              className="w-full min-h-[48px] rounded-xl text-white text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="w-full min-h-[48px] rounded-xl text-sm font-semibold hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
             >
               {submitting
                 ? 'Placing order...'
@@ -1331,26 +1624,38 @@ export function GuestActivityModal({
 }: GuestActivityModalProps) {
   if (!open) return null;
   const currency = normalizeCurrencySymbol(restaurant.currencySymbol);
+  const isDark = restaurant.theme.mode === 'dark';
   const primaryColor = restaurant.theme.primaryColor;
+  const primaryTextColor = getContrastTextColor(primaryColor);
 
   return (
     <div
-      className="fixed inset-0 z-[73] flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-[2px] p-0 sm:p-4"
+      className={`fixed inset-0 z-[73] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+      }`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="guest-activity-title"
       onClick={onClose}
     >
       <div
-        className="bg-white text-[#111315] border border-neutral-200 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[88dvh] overflow-y-auto"
+        className={`w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[88dvh] overflow-y-auto ${
+          isDark
+            ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA]'
+            : 'bg-[#FFF8F0] border-[#7F5539]/25 text-[#432818]'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mb-4 sm:hidden" />
+        <div
+          className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${
+            isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'
+          }`}
+        />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}
+              style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}
             >
               <ReceiptText className="w-4 h-4" />
             </div>
@@ -1358,13 +1663,19 @@ export function GuestActivityModal({
               <h3 id="guest-activity-title" className="text-base font-semibold">
                 Your Table Activity
               </h3>
-              <p className="text-xs text-neutral-500">Orders, waiter calls & payments sent</p>
+              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                Orders, waiter calls & payments sent
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0"
+            className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
+              isDark
+                ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+            }`}
             aria-label="Close table activity"
           >
             <X className="w-4 h-4" />
@@ -1374,27 +1685,38 @@ export function GuestActivityModal({
         <div className="space-y-4">
           {orders.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+              <p
+                className={`text-xs font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                }`}
+              >
                 Orders ({orders.length})
               </p>
               {orders.map((order) => (
                 <div
                   key={order.id}
-                  className="border border-neutral-200 rounded-2xl p-3.5 space-y-2 text-xs"
+                  className={`border rounded-2xl p-3.5 space-y-2 text-xs ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B]'
+                      : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                  }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#111315]">
+                    <span className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
                       Table #{order.tableNumber}
                     </span>
-                    <span className="font-mono font-semibold tabular-nums">
+                    <span
+                      className="font-mono font-semibold tabular-nums"
+                      style={{ color: isDark ? primaryColor : '#432818' }}
+                    >
                       {formatCurrency(order.totalAmount, currency)}
                     </span>
                   </div>
-                  <p className="text-neutral-600">
+                  <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>
                     {order.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}
                   </p>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-neutral-500">
+                    <span className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                       {order.paymentStatus === 'payment_sent'
                         ? 'Payment sent'
                         : order.paymentStatus === 'paid'
@@ -1405,8 +1727,8 @@ export function GuestActivityModal({
                       <button
                         type="button"
                         onClick={() => onPayOrder(order)}
-                        style={{ backgroundColor: primaryColor }}
-                        className="px-3 py-1.5 rounded-lg text-white text-[11px] font-semibold cursor-pointer"
+                        style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+                        className="px-3 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer hover:opacity-95"
                       >
                         Pay {formatCurrency(order.totalAmount, currency)}
                       </button>
@@ -1419,23 +1741,36 @@ export function GuestActivityModal({
 
           {payments.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+              <p
+                className={`text-xs font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                }`}
+              >
                 Direct Payments ({payments.length})
               </p>
               {payments.map((p) => (
                 <div
                   key={p.id}
-                  className="border border-neutral-200 rounded-2xl p-3 flex items-center justify-between text-xs"
+                  className={`border rounded-2xl p-3 flex items-center justify-between text-xs ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B]'
+                      : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                  }`}
                 >
                   <div>
-                    <p className="font-semibold text-[#111315]">
+                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
                       Table #{p.tableNumber} · {p.method.replace('_', ' ').toUpperCase()}
                     </p>
                     {p.referenceId && (
-                      <p className="text-[11px] font-mono text-neutral-500">Ref: {p.referenceId}</p>
+                      <p className={`text-[11px] font-mono ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                        Ref: {p.referenceId}
+                      </p>
                     )}
                   </div>
-                  <span className="font-mono font-semibold text-[#0F6E52] tabular-nums">
+                  <span
+                    className="font-mono font-semibold tabular-nums"
+                    style={{ color: primaryColor }}
+                  >
                     {formatCurrency(p.amount, currency)}
                   </span>
                 </div>
@@ -1445,28 +1780,44 @@ export function GuestActivityModal({
 
           {calls.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+              <p
+                className={`text-xs font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                }`}
+              >
                 Waiter Calls ({calls.length})
               </p>
               {calls.map((c) => (
                 <div
                   key={c.id}
-                  className="border border-neutral-200 rounded-2xl p-3 flex items-center justify-between text-xs"
+                  className={`border rounded-2xl p-3 flex items-center justify-between text-xs ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B]'
+                      : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                  }`}
                 >
                   <div>
-                    <p className="font-semibold text-[#111315]">
+                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
                       Table #{c.tableNumber} · {c.reason}
                     </p>
-                    {c.note && <p className="text-neutral-500">{c.note}</p>}
+                    {c.note && (
+                      <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>{c.note}</p>
+                    )}
                   </div>
-                  <span className="text-[11px] text-neutral-500">Sent</span>
+                  <span className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                    Sent
+                  </span>
                 </div>
               ))}
             </div>
           )}
 
           {orders.length === 0 && payments.length === 0 && calls.length === 0 && (
-            <p className="text-xs text-neutral-500 text-center py-6">
+            <p
+              className={`text-xs text-center py-6 ${
+                isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+              }`}
+            >
               No orders, waiter calls, or payments sent in this session yet.
             </p>
           )}

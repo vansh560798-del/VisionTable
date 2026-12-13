@@ -184,8 +184,8 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#111315]">Payment QR</h1>
-        <p className="text-sm text-neutral-500 mt-0.5">
+        <h1 className="text-2xl font-bold tracking-tight text-[#432818]">Payment QR</h1>
+        <p className="text-sm text-[#6C4832] mt-0.5">
           Upload your own UPI, Google Pay, PhonePe, Paytm, or bank payment QR code. Guests scan and
           pay your account directly—VisionStack does not process or simulate payments.
         </p>
@@ -194,18 +194,18 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form
           onSubmit={handleSave}
-          className="lg:col-span-7 bg-white border border-neutral-200 rounded-xl p-6 space-y-5"
+          className="lg:col-span-7 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-6 space-y-5"
         >
           {/* Prominent Drag & Drop Payment QR Uploader */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
-              <label className="text-sm font-semibold text-[#111315]">
+              <label className="text-sm font-semibold text-[#432818]">
                 Your payment QR code image
               </label>
               <button
                 type="button"
                 onClick={() => setShowUrlInput((s) => !s)}
-                className="text-xs font-medium text-[#0F6E52] hover:underline inline-flex items-center gap-1"
+                className="text-xs font-medium text-[#7F5539] hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Link2 className="w-3.5 h-3.5" />
                 <span>{showUrlInput ? 'Use file upload' : 'Or paste image URL'}</span>
@@ -231,21 +231,21 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
                 onClick={() => !uploading && fileInputRef.current?.click()}
                 className={`rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-colors ${
                   dragActive
-                    ? 'border-[#0F6E52] bg-[#0F6E52]/5'
-                    : 'border-neutral-300 hover:border-[#0F6E52] hover:bg-neutral-50'
+                    ? 'border-[#7F5539] bg-[#7F5539]/12'
+                    : 'border-[#7F5539]/35 bg-[#FFF8F0]/75 hover:border-[#7F5539] hover:bg-[#FFF8F0]'
                 }`}
               >
-                <div className="w-11 h-11 rounded-xl bg-[#0F6E52]/10 text-[#0F6E52] flex items-center justify-center mx-auto mb-3">
+                <div className="w-11 h-11 rounded-xl bg-[#7F5539]/15 text-[#7F5539] flex items-center justify-center mx-auto mb-3">
                   <Upload className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-medium text-[#111315]">
+                <p className="text-sm font-medium text-[#432818]">
                   {uploading
                     ? 'Uploading and saving your QR...'
                     : hasCustomQr
                     ? 'Click or drop a new image to replace your QR'
                     : 'Click to upload or drag & drop your payment QR'}
                 </p>
-                <p className="text-xs text-neutral-500 mt-1">
+                <p className="text-xs text-[#6C4832] mt-1">
                   PNG, JPG, or WebP up to 5 MB · Saves immediately to your live page
                 </p>
               </div>
@@ -256,13 +256,13 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
                   value={urlInput}
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="https://example.com/my-payment-qr.png"
-                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="flex-1 px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
                 <button
                   type="button"
                   onClick={() => void handleApplyUrl()}
                   disabled={uploading}
-                  className="px-4 py-2 rounded-lg bg-[#111315] text-white text-sm font-medium hover:bg-neutral-800 disabled:opacity-60"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
                 >
                   {uploading ? 'Saving...' : 'Use URL'}
                 </button>
@@ -270,13 +270,13 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
             )}
 
             {hasCustomQr && (
-              <div className="mt-2.5 flex items-center justify-between text-xs text-neutral-600">
-                <span className="font-medium text-[#0F6E52]">Custom payment QR active</span>
+              <div className="mt-2.5 flex items-center justify-between text-xs text-[#6C4832]">
+                <span className="font-medium text-[#7F5539]">Custom payment QR active</span>
                 <button
                   type="button"
                   onClick={() => void handleRemoveQr()}
                   disabled={uploading}
-                  className="inline-flex items-center gap-1 text-red-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-red-800 hover:underline cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove uploaded QR</span>
@@ -285,9 +285,9 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
             )}
           </div>
 
-          <div className="pt-2 border-t border-neutral-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="pt-2 border-t border-[#7F5539]/25 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#111315] mb-1.5">
+              <label className="block text-sm font-medium text-[#432818] mb-1.5">
                 Merchant / Account name
               </label>
               <input
@@ -296,13 +296,13 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
                 value={merchantName}
                 onChange={(e) => setMerchantName(e.target.value)}
                 placeholder={restaurant.name}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#111315] mb-1.5">
-                UPI ID <span className="text-neutral-400 font-normal">(optional)</span>
+              <label className="block text-sm font-medium text-[#432818] mb-1.5">
+                UPI ID <span className="text-[#6C4832] font-normal">(optional)</span>
               </label>
               <input
                 type="text"
@@ -310,13 +310,13 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
                 placeholder="yourcafe@okaxis"
-                className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#111315] mb-1.5">
+            <label className="block text-sm font-medium text-[#432818] mb-1.5">
               Guest payment instructions
             </label>
             <textarea
@@ -325,27 +325,27 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
               placeholder="Add your table number in the note and show confirmation to staff."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
 
-          <label className="flex items-center gap-2.5 text-sm text-neutral-700">
+          <label className="flex items-center gap-2.5 text-sm text-[#432818] cursor-pointer">
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="rounded border-neutral-300"
+              className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
             />
             <span>Enable payment QR display on public page</span>
           </label>
 
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-red-800 font-medium">{error}</p>}
 
-          <div className="pt-3 border-t border-neutral-100 flex justify-end">
+          <div className="pt-3 border-t border-[#7F5539]/25 flex justify-end">
             <button
               type="submit"
               disabled={saving || uploading}
-              className="px-5 py-2.5 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640] disabled:opacity-60"
+              className="px-5 py-2.5 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Saving...' : 'Save payment details'}
             </button>
@@ -353,15 +353,15 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
         </form>
 
         {/* Live QR Preview Card */}
-        <div className="lg:col-span-5 bg-white border border-neutral-200 rounded-xl p-6 text-center">
-          <p className="text-xs font-medium text-neutral-500">
+        <div className="lg:col-span-5 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-6 text-center">
+          <p className="text-xs font-medium text-[#6C4832]">
             {hasCustomQr ? 'Your uploaded QR (live)' : 'Auto-generated UPI QR preview'}
           </p>
-          <h2 className="text-lg font-semibold text-[#111315] mt-1">
+          <h2 className="text-lg font-semibold text-[#432818] mt-1">
             {merchantName || restaurant.name}
           </h2>
 
-          <div className="mt-5 p-4 rounded-2xl bg-neutral-50 border border-neutral-200 inline-flex items-center justify-center">
+          <div className="mt-5 p-4 rounded-2xl bg-[#FFF8F0] border border-[#7F5539]/25 inline-flex items-center justify-center">
             {previewQr ? (
               <img
                 src={previewQr}
@@ -370,21 +370,21 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
                 className="w-56 h-56 object-contain bg-white rounded-lg p-2"
               />
             ) : (
-              <div className="w-56 h-56 flex flex-col items-center justify-center text-neutral-400">
-                <QrCode className="w-10 h-10 mb-2" />
-                <span className="text-xs">Upload your QR image or enter a UPI ID</span>
+              <div className="w-56 h-56 flex flex-col items-center justify-center text-[#6C4832]">
+                <QrCode className="w-10 h-10 mb-2 text-[#7F5539]/70" />
+                <span className="text-xs px-4">Upload your QR image or enter a UPI ID</span>
               </div>
             )}
           </div>
 
           {upiId.trim() && (
-            <p className="mt-4 text-xs font-mono text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-lg py-2 px-3 inline-block">
+            <p className="mt-4 text-xs font-mono text-[#432818] bg-[#FFF8F0] border border-[#7F5539]/25 rounded-lg py-2 px-3 inline-block">
               {upiId.trim()}
             </p>
           )}
 
           {instructions.trim() && (
-            <p className="mt-3 text-xs text-neutral-500 leading-relaxed max-w-xs mx-auto">
+            <p className="mt-3 text-xs text-[#6C4832] leading-relaxed max-w-xs mx-auto">
               {instructions.trim()}
             </p>
           )}
@@ -394,9 +394,9 @@ export function PaymentQrTab({ restaurant, paymentMethod, onPaymentChange }: Pay
               <button
                 type="button"
                 onClick={() => downloadDataUrl(previewQr, `${restaurant.slug}-payment-qr.png`)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-neutral-200 text-xs font-medium text-[#111315] hover:bg-neutral-50"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-[#7F5539]" />
                 <span>Download QR image</span>
               </button>
             </div>

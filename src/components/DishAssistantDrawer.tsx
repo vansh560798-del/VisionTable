@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { MenuCategory, MenuItem, Restaurant } from '../types';
-import { formatCurrency, isValidImageSrc, normalizeCurrencySymbol } from '../lib/validation';
+import { formatCurrency, getContrastTextColor, isValidImageSrc, normalizeCurrencySymbol } from '../lib/validation';
 
 interface DishAssistantDrawerProps {
   open: boolean;
@@ -36,7 +36,7 @@ const TYPING_STATUS_LABELS = [
   'Crafting suggestions',
 ];
 
-function TypingIndicatorBubble({ primaryColor }: { primaryColor: string }) {
+function TypingIndicatorBubble({ primaryColor, isDark }: { primaryColor: string; isDark: boolean }) {
   const [labelIndex, setLabelIndex] = useState(0);
 
   useEffect(() => {
@@ -56,7 +56,13 @@ function TypingIndicatorBubble({ primaryColor }: { primaryColor: string }) {
       role="status"
       aria-live="polite"
     >
-      <div className="bg-white border border-neutral-200 rounded-2xl rounded-bl-sm px-4 py-3 shadow-xs flex items-center gap-3">
+      <div
+        className={`rounded-2xl rounded-bl-sm px-4 py-3 shadow-xs flex items-center gap-3 border ${
+          isDark
+            ? 'bg-[#18181B] border-zinc-800'
+            : 'bg-[#E6CCB2] border-[#7F5539]/25'
+        }`}
+      >
         <div className="flex items-center gap-1" aria-hidden="true">
           {[0, 1, 2].map((dot) => (
             <motion.span
@@ -73,7 +79,7 @@ function TypingIndicatorBubble({ primaryColor }: { primaryColor: string }) {
             />
           ))}
         </div>
-        <span className="text-xs text-neutral-500 font-medium">
+        <span className={`text-xs font-medium ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
           {TYPING_STATUS_LABELS[labelIndex]}...
         </span>
       </div>
@@ -163,7 +169,9 @@ export function DishAssistantDrawer({
   onOpenMenu,
 }: DishAssistantDrawerProps) {
   const currency = normalizeCurrencySymbol(restaurant.currencySymbol);
-  const primaryColor = restaurant.theme.primaryColor || '#0F6E52';
+  const primaryColor = restaurant.theme.primaryColor || '#7F5539';
+  const primaryTextColor = getContrastTextColor(primaryColor);
+  const isDark = restaurant.theme.mode === 'dark';
 
   const starterPrompts = useMemo(() => {
     const budget = currency === '₹' ? '₹250' : `${currency}10`;
@@ -325,7 +333,7 @@ export function DishAssistantDrawer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-[80] flex items-end sm:items-end sm:justify-end bg-black/45 sm:bg-black/25 backdrop-blur-[1px] sm:p-5 no-print"
+          className="fixed inset-0 z-[80] flex items-end sm:items-end sm:justify-end bg-[#432818]/40 sm:bg-[#432818]/25 backdrop-blur-[1px] sm:p-5 no-print"
           role="dialog"
           aria-modal="true"
           aria-label="AI Dish Assistant"
@@ -336,24 +344,38 @@ export function DishAssistantDrawer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.98 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-white text-[#111315] w-full sm:w-[420px] h-[88dvh] sm:h-[640px] max-h-[94dvh] rounded-t-3xl sm:rounded-2xl border border-neutral-200 shadow-2xl flex flex-col overflow-hidden"
+            className={`w-full sm:w-[420px] h-[88dvh] sm:h-[640px] max-h-[94dvh] rounded-t-3xl sm:rounded-2xl border shadow-2xl flex flex-col overflow-hidden ${
+              isDark
+                ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
+                : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile grab bar */}
-            <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mt-2.5 sm:hidden shrink-0" />
+            <div
+              className={`w-10 h-1 rounded-full mx-auto mt-2.5 sm:hidden shrink-0 ${
+                isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'
+              }`}
+            />
 
             {/* Header */}
-            <div className="px-5 py-3.5 border-b border-neutral-200 bg-white flex items-center justify-between gap-3 shrink-0">
+            <div
+              className={`px-5 py-3.5 border-b flex items-center justify-between gap-3 shrink-0 ${
+                isDark ? 'border-zinc-800 bg-[#18181B]' : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+              }`}
+            >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div
-                  className="w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: primaryColor }}
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: primaryColor, color: primaryTextColor }}
                 >
                   <MessageSquareText className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-[#111315] truncate">Dish Assistant</h2>
-                  <p className="text-[11px] text-neutral-500 truncate">
+                  <h2 className={`text-sm font-semibold truncate ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+                    Dish Assistant
+                  </h2>
+                  <p className={`text-[11px] truncate ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                     {restaurant.name} · {menuItems.filter((m) => m.available).length} dishes available
                   </p>
                 </div>
@@ -363,7 +385,11 @@ export function DishAssistantDrawer({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="p-2 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 transition-colors cursor-pointer"
+                    className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                      isDark
+                        ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                        : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3]'
+                    }`}
                     title="New conversation"
                     aria-label="New conversation"
                   >
@@ -373,7 +399,11 @@ export function DishAssistantDrawer({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-2 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 transition-colors cursor-pointer"
+                  className={`p-2 rounded-lg transition-colors cursor-pointer ${
+                    isDark
+                      ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
+                      : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3]'
+                  }`}
                   aria-label="Close dish assistant"
                 >
                   <X className="w-4 h-4" />
@@ -382,21 +412,32 @@ export function DishAssistantDrawer({
             </div>
 
             {/* Messages Area */}
-            <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-4 bg-neutral-50">
+            <div
+              ref={scrollRef}
+              className={`flex-1 overflow-y-auto px-5 py-4 space-y-4 ${
+                isDark ? 'bg-[#09090B]' : 'bg-[#FFF8F0]'
+              }`}
+            >
               {messages.length === 0 ? (
                 <div className="py-3 space-y-5">
                   <div>
-                    <p className="text-base font-semibold text-[#111315]">
+                    <p className={`text-base font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
                       What are you in the mood for?
                     </p>
-                    <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                    <p className={`text-xs mt-1 leading-relaxed ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                       Tell me your cravings, dietary preferences, spice level, or budget—or tap a
                       suggested dish below to learn more.
                     </p>
                   </div>
 
                   {menuItems.length === 0 ? (
-                    <div className="rounded-xl border border-neutral-200 bg-white p-4 text-xs text-neutral-500">
+                    <div
+                      className={`rounded-xl border p-4 text-xs ${
+                        isDark
+                          ? 'border-zinc-800 bg-[#18181B] text-[#A1A1AA]'
+                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#6C4832]'
+                      }`}
+                    >
                       This restaurant hasn’t published any menu items yet.
                     </div>
                   ) : (
@@ -406,7 +447,11 @@ export function DishAssistantDrawer({
                           key={prompt}
                           type="button"
                           onClick={() => void sendPrompt(prompt)}
-                          className="text-left px-3.5 py-2.5 rounded-xl bg-white border border-neutral-200 text-xs font-medium text-[#111315] hover:border-neutral-400 transition-colors cursor-pointer"
+                          className={`text-left px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                            isDark
+                              ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA] hover:border-[#D4AF37]/50'
+                              : 'bg-[#E6CCB2] border-[#7F5539]/25 text-[#432818] hover:border-[#7F5539]'
+                          }`}
                         >
                           {prompt}
                         </button>
@@ -433,10 +478,16 @@ export function DishAssistantDrawer({
                       <div
                         className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                           isUser
-                            ? 'text-white rounded-br-sm'
-                            : 'bg-white border border-neutral-200 text-[#111315] rounded-bl-sm'
+                            ? 'rounded-br-sm font-medium'
+                            : isDark
+                            ? 'bg-[#18181B] border border-zinc-800 text-[#FAFAFA] rounded-bl-sm'
+                            : 'bg-[#E6CCB2] border border-[#7F5539]/25 text-[#432818] rounded-bl-sm'
                         }`}
-                        style={isUser ? { backgroundColor: primaryColor } : undefined}
+                        style={
+                          isUser
+                            ? { backgroundColor: primaryColor, color: primaryTextColor }
+                            : undefined
+                        }
                       >
                         {isUser ? (
                           msg.text
@@ -471,7 +522,11 @@ export function DishAssistantDrawer({
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.18, delay: idx * 0.06 }}
-                                className="flex gap-3 p-2.5 rounded-xl bg-white border border-neutral-200 hover:border-neutral-300 transition-colors"
+                                className={`flex gap-3 p-2.5 rounded-xl border transition-colors ${
+                                  isDark
+                                    ? 'bg-[#18181B] border-zinc-800 hover:border-zinc-700'
+                                    : 'bg-[#E6CCB2] border-[#7F5539]/25 hover:border-[#7F5539]/45'
+                                }`}
                               >
                                 {hasImg ? (
                                   <img
@@ -481,23 +536,39 @@ export function DishAssistantDrawer({
                                     onError={() =>
                                       setFailedImages((p) => ({ ...p, [dish.id]: true }))
                                     }
-                                    className="w-16 h-16 rounded-lg object-cover shrink-0 bg-neutral-100"
+                                    className={`w-16 h-16 rounded-lg object-cover shrink-0 ${
+                                      isDark ? 'bg-zinc-900' : 'bg-[#FFF8F0]'
+                                    }`}
                                   />
                                 ) : (
-                                  <div className="w-16 h-16 rounded-lg bg-neutral-100 text-neutral-400 flex items-center justify-center shrink-0">
+                                  <div
+                                    className={`w-16 h-16 rounded-lg flex items-center justify-center shrink-0 ${
+                                      isDark
+                                        ? 'bg-zinc-900 text-[#A1A1AA]'
+                                        : 'bg-[#FFF8F0] text-[#6C4832]'
+                                    }`}
+                                  >
                                     <UtensilsCrossed className="w-5 h-5" />
                                   </div>
                                 )}
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-start justify-between gap-2">
-                                    <p className="text-xs font-semibold text-[#111315] leading-snug">
+                                    <p
+                                      className={`text-xs font-semibold leading-snug ${
+                                        isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+                                      }`}
+                                    >
                                       {dish.name}
                                     </p>
-                                    <span className="text-xs font-mono font-semibold tabular-nums text-[#111315] shrink-0">
+                                    <span
+                                      className={`text-xs font-mono font-semibold tabular-nums shrink-0 ${
+                                        isDark ? 'text-[#D4AF37]' : 'text-[#432818]'
+                                      }`}
+                                    >
                                       {formatCurrency(dish.price, currency)}
                                     </span>
                                   </div>
-                                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                                  <p className={`text-[11px] mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                                     {dish.dietary === 'veg'
                                       ? 'Vegetarian'
                                       : dish.dietary === 'vegan'
@@ -508,7 +579,11 @@ export function DishAssistantDrawer({
                                       : ''}
                                   </p>
                                   {dish.description && (
-                                    <p className="text-[11px] text-neutral-600 mt-1 line-clamp-2 leading-snug">
+                                    <p
+                                      className={`text-[11px] mt-1 line-clamp-2 leading-snug ${
+                                        isDark ? 'text-zinc-400' : 'text-[#6C4832]'
+                                      }`}
+                                    >
                                       {dish.description}
                                     </p>
                                   )}
@@ -550,7 +625,11 @@ export function DishAssistantDrawer({
                                 key={fp}
                                 type="button"
                                 onClick={() => void sendPrompt(fp)}
-                                className="px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-[11px] font-medium text-neutral-700 hover:border-neutral-400 hover:text-[#111315] transition-colors cursor-pointer"
+                                className={`px-3 py-1.5 rounded-full border text-[11px] font-medium transition-colors cursor-pointer ${
+                                  isDark
+                                    ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA] hover:border-[#D4AF37]/50'
+                                    : 'bg-[#E6CCB2] border-[#7F5539]/25 text-[#432818] hover:border-[#7F5539]'
+                                }`}
                               >
                                 {fp}
                               </button>
@@ -563,12 +642,18 @@ export function DishAssistantDrawer({
               )}
 
               <AnimatePresence>
-                {loading && <TypingIndicatorBubble primaryColor={primaryColor} />}
+                {loading && <TypingIndicatorBubble primaryColor={primaryColor} isDark={isDark} />}
               </AnimatePresence>
 
               {error && (
-                <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700">
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <div
+                  className={`flex items-start gap-2 rounded-xl border p-3 text-xs ${
+                    isDark
+                      ? 'bg-red-950/40 border-red-900/60 text-red-300'
+                      : 'bg-red-700/12 border-red-700/30 text-red-800'
+                  }`}
+                >
+                  <AlertCircle className={`w-4 h-4 shrink-0 mt-0.5 ${isDark ? 'text-red-400' : 'text-red-700'}`} />
                   <span>{error}</span>
                 </div>
               )}
@@ -576,10 +661,14 @@ export function DishAssistantDrawer({
 
             {/* Suggested Dishes Quick-Pill Bar */}
             {suggestedDishes.length > 0 && (
-              <div className="bg-white border-t border-neutral-200 px-4 pt-2.5 pb-1.5 shrink-0">
+              <div
+                className={`border-t px-4 pt-2.5 pb-1.5 shrink-0 ${
+                  isDark ? 'bg-[#18181B] border-zinc-800' : 'bg-[#E6CCB2] border-[#7F5539]/25'
+                }`}
+              >
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Sparkles className="w-3 h-3 shrink-0" style={{ color: primaryColor }} />
-                  <span className="text-[11px] font-medium text-neutral-500">
+                  <span className={`text-[11px] font-medium ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
                     Suggested dishes
                   </span>
                 </div>
@@ -590,17 +679,21 @@ export function DishAssistantDrawer({
                       type="button"
                       disabled={loading}
                       onClick={() => handleDishPillClick(dish)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-200 bg-neutral-50 hover:bg-neutral-100 hover:border-neutral-300 text-xs font-medium text-[#111315] whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] ${
+                        isDark
+                          ? 'border-zinc-800 bg-[#09090B] hover:border-zinc-700 text-[#FAFAFA]'
+                          : 'border-[#7F5539]/25 bg-[#FFF8F0] hover:bg-[#F5E8DA] hover:border-[#7F5539]/45 text-[#432818]'
+                      }`}
                       title={`Ask about ${dish.name}`}
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                          dish.dietary === 'non-veg' ? 'bg-red-600' : 'bg-emerald-600'
+                          dish.dietary === 'non-veg' ? 'bg-red-600' : 'bg-emerald-700'
                         }`}
                         aria-hidden="true"
                       />
                       <span className="max-w-[140px] truncate">{dish.name}</span>
-                      <span className="text-[11px] font-mono tabular-nums text-neutral-500">
+                      <span className={`text-[11px] font-mono tabular-nums ${isDark ? 'text-[#D4AF37]' : 'text-[#6C4832]'}`}>
                         {formatCurrency(dish.price, currency)}
                       </span>
                     </button>
@@ -612,7 +705,9 @@ export function DishAssistantDrawer({
             {/* Input Composer */}
             <form
               onSubmit={handleSubmit}
-              className="p-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-white border-t border-neutral-200 flex items-center gap-2 shrink-0"
+              className={`p-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] border-t flex items-center gap-2 shrink-0 ${
+                isDark ? 'bg-[#18181B] border-zinc-800' : 'bg-[#E6CCB2] border-[#7F5539]/25'
+              }`}
             >
               <input
                 ref={inputRef}
@@ -626,13 +721,17 @@ export function DishAssistantDrawer({
                     ? 'Menu unavailable'
                     : 'Ask for spicy, vegan, gluten-free, pairings...'
                 }
-                className="flex-1 min-h-[44px] px-3.5 text-sm rounded-xl border border-neutral-200 bg-neutral-50 text-[#111315] placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:border-[#0F6E52] disabled:opacity-60"
+                className={`flex-1 min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none disabled:opacity-60 ${
+                  isDark
+                    ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
+                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                }`}
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim() || menuItems.length === 0}
-                className="min-h-[44px] min-w-[44px] rounded-xl text-white flex items-center justify-center transition-opacity hover:opacity-90 disabled:opacity-40 shrink-0 cursor-pointer"
-                style={{ backgroundColor: primaryColor }}
+                className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center transition-opacity hover:opacity-90 disabled:opacity-40 shrink-0 cursor-pointer"
+                style={{ backgroundColor: primaryColor, color: primaryTextColor }}
                 aria-label="Send message"
               >
                 <SendHorizontal className="w-4 h-4" />

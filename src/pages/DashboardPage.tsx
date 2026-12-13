@@ -350,8 +350,8 @@ export function DashboardPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F7F8F7] flex items-center justify-center">
-        <p className="text-sm text-neutral-500">Loading workspace...</p>
+      <div className="min-h-screen bg-[#FFF8F0] flex items-center justify-center">
+        <p className="text-sm text-[#6C4832]">Loading workspace...</p>
       </div>
     );
   }
@@ -367,29 +367,29 @@ export function DashboardPage() {
   const showSidePreview = Boolean(activeRestaurant && PREVIEW_TABS.includes(tab));
 
   return (
-    <div className="min-h-screen bg-[#F7F8F7] text-[#111315] flex">
+    <div className="min-h-screen bg-[#FFF8F0] text-[#432818] flex">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-[#432818]/45 backdrop-blur-[2px] lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Clean White SaaS Sidebar */}
+      {/* Warm Espresso Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-neutral-200 flex flex-col justify-between transition-transform duration-200 ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#E6CCB2] border-r border-[#7F5539]/25 flex flex-col justify-between transition-transform duration-200 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div className="flex flex-col min-h-0 flex-1">
           {/* Brand Row */}
-          <div className="h-16 px-5 border-b border-neutral-200 flex items-center justify-between shrink-0">
+          <div className="h-16 px-5 border-b border-[#7F5539]/20 flex items-center justify-between shrink-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[#111315]"
+              className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-[#432818]"
             >
-              <span className="w-7 h-7 rounded-lg bg-[#0F6E52] text-white text-xs font-bold flex items-center justify-center">
+              <span className="w-7 h-7 rounded-lg bg-[#7F5539] text-white text-xs font-bold flex items-center justify-center">
                 V
               </span>
               <span>VisionStack</span>
@@ -397,7 +397,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden p-1.5 text-neutral-400 hover:text-[#111315]"
+              className="lg:hidden p-1.5 text-[#6C4832] hover:text-[#432818]"
               aria-label="Close navigation"
             >
               <X className="w-4 h-4" />
@@ -405,8 +405,8 @@ export function DashboardPage() {
           </div>
 
           {/* Restaurant Switcher */}
-          <div className="p-4 border-b border-neutral-200 shrink-0">
-            <label className="block text-[11px] font-medium text-neutral-500 mb-1.5">
+          <div className="p-4 border-b border-[#7F5539]/20 shrink-0">
+            <label className="block text-[11px] font-medium text-[#6C4832] mb-1.5">
               Active restaurant
             </label>
             <div className="flex items-center gap-1.5">
@@ -414,7 +414,7 @@ export function DashboardPage() {
                 value={activeId}
                 onChange={(e) => setActiveId(e.target.value)}
                 disabled={restaurants.length === 0}
-                className="flex-1 min-w-0 px-2.5 py-2 text-xs font-medium rounded-lg border border-neutral-200 bg-neutral-50 text-[#111315] focus:outline-none focus:border-[#0F6E52] truncate"
+                className="flex-1 min-w-0 px-2.5 py-2 text-xs font-medium rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539] truncate"
               >
                 {restaurants.length === 0 ? (
                   <option value="">No restaurant yet</option>
@@ -429,7 +429,7 @@ export function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="p-2 rounded-lg border border-neutral-200 bg-white text-neutral-700 hover:text-[#0F6E52] hover:border-[#0F6E52]/40 shrink-0 cursor-pointer"
+                className="p-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:text-[#7F5539] hover:border-[#7F5539] shrink-0 cursor-pointer"
                 title="Create new restaurant"
                 aria-label="Create new restaurant"
               >
@@ -461,8 +461,8 @@ export function DashboardPage() {
                   disabled={!activeRestaurant}
                   className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left whitespace-nowrap disabled:opacity-40 cursor-pointer ${
                     active
-                      ? 'bg-emerald-50 text-[#0F6E52] font-semibold'
-                      : 'text-neutral-600 hover:bg-neutral-50 hover:text-[#111315]'
+                      ? 'bg-[#7F5539]/15 text-[#7F5539] font-semibold'
+                      : 'text-[#6C4832] hover:bg-[#DEC0A3] hover:text-[#432818]'
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
@@ -473,8 +473,8 @@ export function DashboardPage() {
                     <span
                       className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold tabular-nums shrink-0 ${
                         active
-                          ? 'bg-[#0F6E52] text-white'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-[#7F5539] text-white'
+                          : 'bg-[#7F5539]/20 text-[#7F5539]'
                       }`}
                     >
                       {attentionCount}
@@ -484,20 +484,20 @@ export function DashboardPage() {
               );
             })}
 
-            <div className="pt-3 mt-3 border-t border-neutral-200 space-y-0.5">
+            <div className="pt-3 mt-3 border-t border-[#7F5539]/20 space-y-0.5">
               <Link
                 to="/waiter"
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-neutral-600 hover:bg-neutral-50 hover:text-[#111315] transition-colors whitespace-nowrap"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#6C4832] hover:bg-[#DEC0A3] hover:text-[#432818] transition-colors whitespace-nowrap"
               >
-                <BellRing className="w-4 h-4 text-[#0F6E52] shrink-0" />
+                <BellRing className="w-4 h-4 text-[#7F5539] shrink-0" />
                 <span>Waiter Console</span>
               </Link>
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-neutral-600 hover:bg-neutral-50 hover:text-[#111315] transition-colors whitespace-nowrap"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#6C4832] hover:bg-[#DEC0A3] hover:text-[#432818] transition-colors whitespace-nowrap"
                 >
-                  <Shield className="w-4 h-4 text-[#0F6E52] shrink-0" />
+                  <Shield className="w-4 h-4 text-[#7F5539] shrink-0" />
                   <span>Super Admin</span>
                 </Link>
               )}
@@ -506,18 +506,18 @@ export function DashboardPage() {
         </div>
 
         {/* Account Footer */}
-        <div className="p-4 border-t border-neutral-200 shrink-0">
+        <div className="p-4 border-t border-[#7F5539]/20 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#111315] truncate">
+              <p className="text-xs font-semibold text-[#432818] truncate">
                 {profile?.displayName || firebaseUser.displayName || 'Owner'}
               </p>
-              <p className="text-[11px] text-neutral-500 truncate">{firebaseUser.email}</p>
+              <p className="text-[11px] text-[#6C4832] truncate">{firebaseUser.email}</p>
             </div>
             <button
               type="button"
               onClick={() => void logout()}
-              className="p-2 rounded-lg text-neutral-400 hover:text-[#111315] hover:bg-neutral-100 shrink-0 cursor-pointer"
+              className="p-2 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] shrink-0 cursor-pointer"
               title="Sign out"
               aria-label="Sign out"
             >
@@ -530,25 +530,25 @@ export function DashboardPage() {
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Sticky Top Bar */}
-        <header className="sticky top-0 z-30 h-14 sm:h-16 bg-white/95 backdrop-blur-md border-b border-neutral-200 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
+        <header className="sticky top-0 z-30 h-14 sm:h-16 bg-[#E6CCB2]/95 backdrop-blur-md border-b border-[#7F5539]/25 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center -ml-2 rounded-lg text-[#111315] hover:bg-neutral-100 shrink-0"
+              className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center -ml-2 rounded-lg text-[#432818] hover:bg-[#DEC0A3] shrink-0"
               aria-label="Open navigation"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 min-w-0">
-              <span className="hidden md:inline-flex px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[#0F6E52] text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap shrink-0">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-[#6C4832] min-w-0">
+              <span className="hidden md:inline-flex px-2 py-0.5 rounded-md bg-[#7F5539]/15 border border-[#7F5539]/30 text-[#7F5539] text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap shrink-0">
                 Owner
               </span>
               <span className="hidden sm:inline truncate max-w-[140px] lg:max-w-[200px]">
                 {activeRestaurant?.name || 'Workspace'}
               </span>
-              {activeRestaurant && <span className="hidden sm:inline shrink-0">/</span>}
-              <span className="font-semibold text-[#111315] truncate">
+              {activeRestaurant && <span className="hidden sm:inline shrink-0 text-[#6C4832]/60">/</span>}
+              <span className="font-semibold text-[#432818] truncate">
                 {NAV_ITEMS.find((n) => n.key === tab)?.label}
               </span>
             </div>
@@ -558,11 +558,11 @@ export function DashboardPage() {
             {isAdmin && (
               <Link
                 to="/admin"
-                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-neutral-200 bg-white text-xs font-semibold text-[#111315] hover:bg-neutral-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] whitespace-nowrap shrink-0"
                 title="Open Super Admin Console"
                 aria-label="Open Super Admin Console"
               >
-                <Shield className="w-3.5 h-3.5 text-[#0F6E52] shrink-0" />
+                <Shield className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
                 <span className="hidden sm:inline">Super Admin</span>
               </Link>
             )}
@@ -570,17 +570,17 @@ export function DashboardPage() {
               <>
                 <Link
                   to="/waiter"
-                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-neutral-200 bg-white text-xs font-semibold text-[#111315] hover:bg-neutral-50 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] whitespace-nowrap shrink-0"
                   title="Switch to the simplified floor view built for waiters"
                   aria-label="Waiter View"
                 >
-                  <BellRing className="w-3.5 h-3.5 text-[#0F6E52] shrink-0" />
+                  <BellRing className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
                   <span className="hidden sm:inline">Waiter View</span>
                 </Link>
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(true)}
-                  className="xl:hidden inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-[#111315] hover:bg-neutral-50 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="xl:hidden inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:border-[#7F5539] whitespace-nowrap shrink-0 cursor-pointer"
                   aria-label="Preview mobile hub"
                 >
                   <Smartphone className="w-3.5 h-3.5 shrink-0" />
@@ -588,7 +588,7 @@ export function DashboardPage() {
                 </button>
                 <Link
                   to={`/r/${encodeURIComponent(activeRestaurant.slug)}`}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-[#111315] text-white text-xs font-semibold hover:bg-neutral-800 whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] whitespace-nowrap shrink-0"
                 >
                   <span className="hidden md:inline max-w-[140px] truncate">/r/{activeRestaurant.slug}</span>
                   <span className="md:hidden">Live</span>
@@ -603,30 +603,30 @@ export function DashboardPage() {
         <main className="flex-1 px-3.5 pt-4 pb-24 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
           {loadingList ? (
             <div className="space-y-4 animate-pulse">
-              <div className="h-8 w-56 rounded-xl bg-neutral-200" />
+              <div className="h-8 w-56 rounded-xl bg-[#E6CCB2]" />
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="h-28 rounded-xl bg-neutral-200" />
-                <div className="h-28 rounded-xl bg-neutral-200" />
-                <div className="h-28 rounded-xl bg-neutral-200" />
-                <div className="h-28 rounded-xl bg-neutral-200" />
+                <div className="h-28 rounded-xl bg-[#E6CCB2]" />
+                <div className="h-28 rounded-xl bg-[#E6CCB2]" />
+                <div className="h-28 rounded-xl bg-[#E6CCB2]" />
+                <div className="h-28 rounded-xl bg-[#E6CCB2]" />
               </div>
             </div>
           ) : !activeRestaurant ? (
-            <div className="max-w-lg mx-auto mt-12 bg-white border border-neutral-200 rounded-2xl p-8 text-center">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#0F6E52] flex items-center justify-center mx-auto mb-4">
+            <div className="max-w-lg mx-auto mt-12 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-2xl p-8 text-center">
+              <div className="w-12 h-12 rounded-xl bg-[#7F5539]/15 text-[#7F5539] flex items-center justify-center mx-auto mb-4">
                 <Store className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-bold text-[#111315]">
+              <h1 className="text-2xl font-bold text-[#432818]">
                 Create your first restaurant hub
               </h1>
-              <p className="text-sm text-neutral-500 mt-2 leading-relaxed">
+              <p className="text-sm text-[#6C4832] mt-2 leading-relaxed">
                 Launch a mobile-first page connected to your NFC cards and QR stands. We can pre-fill
                 realistic menu dishes and default hospitality links so you can customize right away.
               </p>
               <button
                 type="button"
                 onClick={() => setCreateOpen(true)}
-                className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F6E52] text-white text-sm font-semibold hover:bg-[#0B5640] cursor-pointer"
+                className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create restaurant page</span>
@@ -637,8 +637,8 @@ export function DashboardPage() {
               <div className="flex-1 min-w-0">
                 {loadingDetail ? (
                   <div className="space-y-4 animate-pulse">
-                    <div className="h-8 w-48 rounded-xl bg-neutral-200" />
-                    <div className="h-64 rounded-xl bg-neutral-200" />
+                    <div className="h-8 w-48 rounded-xl bg-[#E6CCB2]" />
+                    <div className="h-64 rounded-xl bg-[#E6CCB2]" />
                   </div>
                 ) : (
                   <>
@@ -660,25 +660,25 @@ export function DashboardPage() {
                       const supportEmail = latest?.adminEmail || ADMIN_EMAIL;
 
                       return (
-                        <div className="mb-6 rounded-xl bg-amber-50 border border-amber-200 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="mb-6 rounded-xl bg-amber-700/12 border border-amber-700/35 p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                           <div className="flex items-start gap-3 min-w-0">
-                            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <div className="w-8 h-8 rounded-lg bg-amber-700/15 text-amber-900 flex items-center justify-center shrink-0 mt-0.5">
                               <AlertTriangle className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-amber-950">
+                              <p className="text-sm font-semibold text-[#432818]">
                                 Payment Reminder ·{' '}
-                                <span className="font-mono tabular-nums">
+                                <span className="font-mono tabular-nums text-[#7F5539]">
                                   ₹{(latest?.amountDue ?? subscription?.monthlyPrice ?? PLAN_CATALOG.starter.price).toLocaleString('en-IN')}
                                 </span>
                                 {(latest?.dueDate || subscription?.dueDate) && (
-                                  <span className="font-normal text-amber-800">
+                                  <span className="font-normal text-amber-900">
                                     {' '}
                                     (due {latest?.dueDate || subscription?.dueDate})
                                   </span>
                                 )}
                               </p>
-                              <p className="text-xs text-amber-800 mt-1 leading-relaxed">
+                              <p className="text-xs text-amber-900/90 mt-1 leading-relaxed">
                                 {latest?.message ||
                                   `Your VisionStack subscription for ${activeRestaurant.name} is past due. Please contact billing to keep your NFC & QR hub active.`}
                               </p>
@@ -691,9 +691,9 @@ export function DashboardPage() {
                               )}?subject=${encodeURIComponent(
                                 `Payment Follow-up: ${activeRestaurant.name}`
                               )}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-200 text-xs font-medium text-amber-900 hover:bg-amber-100/50 whitespace-nowrap"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF8F0] border border-amber-700/35 text-xs font-medium text-[#432818] hover:border-[#7F5539] whitespace-nowrap"
                             >
-                              <Mail className="w-3.5 h-3.5" />
+                              <Mail className="w-3.5 h-3.5 text-[#7F5539]" />
                               <span>Contact Billing</span>
                             </a>
                             {latest && (
@@ -718,7 +718,7 @@ export function DashboardPage() {
                                     setAckingId(null);
                                   }
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-medium hover:bg-amber-800 disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-50 whitespace-nowrap cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>
@@ -737,6 +737,8 @@ export function DashboardPage() {
                         nfcCards={nfcCards}
                         pageViews={pageViews}
                         linkClicks={linkClicks}
+                        tableOrders={tableOrders}
+                        directPayments={directPayments}
                         onNavigateTab={(t) => setTab(t as TabKey)}
                       />
                     )}
@@ -813,6 +815,9 @@ export function DashboardPage() {
                         pageViews={pageViews}
                         linkClicks={linkClicks}
                         nfcCards={nfcCards}
+                        tableOrders={tableOrders}
+                        directPayments={directPayments}
+                        currencySymbol={activeRestaurant.currencySymbol}
                         onRefresh={refreshAnalytics}
                       />
                     )}
@@ -834,12 +839,12 @@ export function DashboardPage() {
               {/* Sticky Live Mobile Preview (Desktop xl+) */}
               {showSidePreview && (
                 <aside className="hidden xl:flex flex-col items-center w-[340px] shrink-0 sticky top-24">
-                  <p className="text-xs font-medium text-neutral-500 mb-3">
+                  <p className="text-xs font-medium text-[#6C4832] mb-3">
                     Live mobile preview · /r/{activeRestaurant.slug}
                   </p>
-                  <div className="w-[330px] h-[660px] rounded-[40px] border-[8px] border-[#111315] bg-white shadow-xl overflow-hidden flex flex-col">
-                    <div className="h-5 bg-[#111315] flex items-center justify-center shrink-0">
-                      <div className="w-16 h-1.5 rounded-full bg-neutral-700" />
+                  <div className="w-[330px] h-[660px] rounded-[40px] border-[8px] border-[#432818] bg-[#FFF8F0] shadow-2xl overflow-hidden flex flex-col">
+                    <div className="h-5 bg-[#E6CCB2] border-b border-[#7F5539]/25 flex items-center justify-center shrink-0">
+                      <div className="w-16 h-1.5 rounded-full bg-[#7F5539]/40" />
                     </div>
                     <div className="flex-1 overflow-y-auto no-scrollbar">
                       <RestaurantHubView
@@ -863,7 +868,7 @@ export function DashboardPage() {
       {activeRestaurant && (
         <nav
           aria-label="Owner quick navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-neutral-200 px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#E6CCB2]/95 backdrop-blur-md border-t border-[#7F5539]/25 px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
         >
           {(
             [
@@ -890,13 +895,13 @@ export function DashboardPage() {
                 type="button"
                 onClick={() => setTab(item.key)}
                 className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors cursor-pointer ${
-                  active ? 'text-[#0F6E52] bg-emerald-50/80 font-semibold' : 'text-neutral-500'
+                  active ? 'text-[#7F5539] bg-[#7F5539]/15 font-semibold' : 'text-[#6C4832]'
                 }`}
               >
                 <div className="relative">
                   <Icon className="w-4 h-4 shrink-0" />
                   {item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[9px] font-mono font-bold flex items-center justify-center leading-none tabular-nums">
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-700 text-white text-[9px] font-mono font-bold flex items-center justify-center leading-none tabular-nums">
                       {item.badge > 99 ? '99+' : item.badge}
                     </span>
                   )}
@@ -910,8 +915,8 @@ export function DashboardPage() {
             onClick={() => setSidebarOpen(true)}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors cursor-pointer ${
               !['overview', 'orders', 'menu', 'tables'].includes(tab)
-                ? 'text-[#0F6E52] bg-emerald-50/80 font-semibold'
-                : 'text-neutral-500'
+                ? 'text-[#7F5539] bg-[#7F5539]/15 font-semibold'
+                : 'text-[#6C4832]'
             }`}
           >
             <Menu className="w-4 h-4 shrink-0" />
@@ -923,19 +928,19 @@ export function DashboardPage() {
       {/* Mobile Preview Drawer Modal */}
       {previewOpen && activeRestaurant && (
         <div
-          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-[2px] xl:hidden"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-[#432818]/45 backdrop-blur-[2px] xl:hidden"
           onClick={() => setPreviewOpen(false)}
         >
           <div
-            className="relative w-full max-w-[360px] h-[84dvh] max-h-[680px] rounded-[34px] border-[6px] border-[#111315] bg-white overflow-hidden shadow-2xl flex flex-col"
+            className="relative w-full max-w-[360px] h-[84dvh] max-h-[680px] rounded-[34px] border-[6px] border-[#432818] bg-[#FFF8F0] overflow-hidden shadow-2xl flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 py-2 bg-[#111315] text-white flex items-center justify-between text-xs shrink-0">
+            <div className="px-4 py-2 bg-[#E6CCB2] text-[#432818] flex items-center justify-between text-xs shrink-0 border-b border-[#7F5539]/25">
               <span className="font-mono truncate">/r/{activeRestaurant.slug}</span>
               <button
                 type="button"
                 onClick={() => setPreviewOpen(false)}
-                className="p-1.5 text-neutral-400 hover:text-white"
+                className="p-1.5 text-[#6C4832] hover:text-[#432818]"
                 aria-label="Close preview"
               >
                 <X className="w-4 h-4" />
@@ -957,15 +962,15 @@ export function DashboardPage() {
 
       {/* Create Restaurant Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-[2px]">
-          <div className="bg-white text-[#111315] border border-neutral-200 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[92dvh] overflow-y-auto shadow-2xl">
-            <div className="w-10 h-1 bg-neutral-200 rounded-full mx-auto mb-3 sm:hidden" />
+        <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#432818]/45 backdrop-blur-[2px]">
+          <div className="bg-[#E6CCB2] text-[#432818] border border-[#7F5539]/30 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[92dvh] overflow-y-auto shadow-2xl">
+            <div className="w-10 h-1 bg-[#7F5539]/35 rounded-full mx-auto mb-3 sm:hidden" />
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-[#111315]">Create restaurant hub</h2>
+              <h2 className="text-lg font-bold text-[#432818]">Create restaurant hub</h2>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-neutral-400 hover:text-[#111315]"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#6C4832] hover:text-[#432818]"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -974,7 +979,7 @@ export function DashboardPage() {
 
             <form onSubmit={handleCreateRestaurant} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
                   Restaurant name
                 </label>
                 <input
@@ -991,16 +996,16 @@ export function DashboardPage() {
                     }));
                   }}
                   placeholder="The Grand Cafe"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
                   Unique public URL
                 </label>
-                <div className="flex items-center rounded-lg border border-neutral-200 bg-white focus-within:border-[#0F6E52] overflow-hidden">
-                  <span className="px-2.5 py-2 bg-neutral-50 border-r border-neutral-200 text-xs font-mono text-neutral-500">
+                <div className="flex items-center rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] focus-within:border-[#7F5539] overflow-hidden">
+                  <span className="px-2.5 py-2 bg-[#E6CCB2]/50 border-r border-[#7F5539]/25 text-xs font-mono text-[#6C4832]">
                     /r/
                   </span>
                   <input
@@ -1012,14 +1017,14 @@ export function DashboardPage() {
                       setCreateForm((p) => ({ ...p, slug: e.target.value.toLowerCase() }))
                     }
                     placeholder="the-grand-cafe"
-                    className="flex-1 px-2.5 py-2 text-sm font-mono bg-white focus:outline-none"
+                    className="flex-1 px-2.5 py-2 text-sm font-mono bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">
                     Cuisine type
                   </label>
                   <input
@@ -1028,11 +1033,11 @@ export function DashboardPage() {
                     value={createForm.cuisineType}
                     onChange={(e) => setCreateForm((p) => ({ ...p, cuisineType: e.target.value }))}
                     placeholder="Bistro & Cafe"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+                  <label className="block text-sm font-medium text-[#432818] mb-1.5">
                     Phone (optional)
                   </label>
                   <input
@@ -1041,13 +1046,13 @@ export function DashboardPage() {
                     value={createForm.phone}
                     onChange={(e) => setCreateForm((p) => ({ ...p, phone: e.target.value }))}
                     placeholder="+91 98200 12345"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1.5">
+                <label className="block text-sm font-medium text-[#432818] mb-1.5">
                   Address (optional)
                 </label>
                 <input
@@ -1056,16 +1061,16 @@ export function DashboardPage() {
                   value={createForm.address}
                   onChange={(e) => setCreateForm((p) => ({ ...p, address: e.target.value }))}
                   placeholder="214 Bandra West, Mumbai"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-neutral-600 pt-1">
+              <label className="flex items-start gap-2.5 text-xs text-[#6C4832] pt-1">
                 <input
                   type="checkbox"
                   checked={createForm.seedDemoMenu}
                   onChange={(e) => setCreateForm((p) => ({ ...p, seedDemoMenu: e.target.checked }))}
-                  className="rounded border-neutral-300 mt-0.5 accent-[#0F6E52]"
+                  className="rounded border-[#7F5539]/35 bg-[#FFF8F0] mt-0.5 accent-[#7F5539]"
                 />
                 <span>
                   Pre-populate with sample menu categories, dish photos, default hospitality links,
@@ -1073,20 +1078,20 @@ export function DashboardPage() {
                 </span>
               </label>
 
-              {createError && <p className="text-xs text-red-600 font-medium">{createError}</p>}
+              {createError && <p className="text-xs text-red-800 font-medium">{createError}</p>}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-neutral-200">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#7F5539]/25">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-sm font-medium text-[#6C4832] hover:text-[#432818] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-semibold hover:bg-[#0B5640] disabled:opacity-60 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
                 >
                   {creating ? 'Creating...' : 'Create restaurant'}
                 </button>

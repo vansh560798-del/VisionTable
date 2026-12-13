@@ -39,14 +39,14 @@ export interface ThemeTemplatePreset {
 export const THEME_TEMPLATES: ThemeTemplatePreset[] = [
   {
     id: 'atelier',
-    name: 'Atelier Light',
-    description: 'Crisp porcelain canvas with emerald accent and refined editorial headings.',
+    name: 'Warm Espresso & Cream',
+    description: 'Warm cream canvas with latte surfaces, roast umber accents, and deep espresso ink.',
     theme: {
       template: 'atelier',
-      primaryColor: '#0F6E52',
-      backgroundColor: '#FAFAFA',
+      primaryColor: '#7F5539',
+      backgroundColor: '#FFF8F0',
       mode: 'light',
-      fontFamily: 'jakarta',
+      fontFamily: 'fraunces',
       cardStyle: 'bordered',
       buttonShape: 'rounded',
       cardSpacing: 'comfortable',
@@ -54,17 +54,17 @@ export const THEME_TEMPLATES: ThemeTemplatePreset[] = [
   },
   {
     id: 'noir',
-    name: 'Evening Noir',
-    description: 'Deep charcoal fine-dining aesthetic with muted champagne highlights.',
+    name: 'Midnight Luxury',
+    description: 'Deep matte obsidian canvas with elevated charcoal surfaces and champagne gold accents.',
     theme: {
       template: 'noir',
-      primaryColor: '#D4B27A',
-      backgroundColor: '#111315',
+      primaryColor: '#D4AF37',
+      backgroundColor: '#09090B',
       mode: 'dark',
       fontFamily: 'cormorant',
       cardStyle: 'bordered',
       buttonShape: 'rounded',
-      cardSpacing: 'spacious',
+      cardSpacing: 'comfortable',
     },
   },
   {
@@ -454,7 +454,7 @@ export function getPublicDemoFallback(slug: string): RestaurantBundle | null {
     ...DEMO_RESTAURANT_TEMPLATE,
     slug,
     name: isLumin ? 'Lumin Bistro & Café' : 'The Grand Cafe',
-    theme: isLumin ? THEME_TEMPLATES[0].theme : THEME_TEMPLATES[2].theme,
+    theme: isLumin ? THEME_TEMPLATES[1].theme : THEME_TEMPLATES[0].theme,
   };
 
   const links: RestaurantLink[] = DEMO_LINKS_SEED.map((l, idx) => ({

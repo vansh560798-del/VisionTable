@@ -60,28 +60,28 @@ const STATUS_META: Record<
 > = {
   available: {
     label: 'Available',
-    badgeClass: 'bg-emerald-50 text-[#0F6E52] border-emerald-200',
-    borderAccent: 'border-neutral-200',
+    badgeClass: 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/35',
+    borderAccent: 'border-[#7F5539]/25',
   },
   occupied: {
     label: 'Seated',
-    badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
-    borderAccent: 'border-blue-200/80',
+    badgeClass: 'bg-sky-700/12 text-sky-900 border-sky-700/30',
+    borderAccent: 'border-sky-700/45',
   },
   needs_service: {
     label: 'Needs Service',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-300',
-    borderAccent: 'border-amber-300',
+    badgeClass: 'bg-amber-700/12 text-amber-900 border-amber-700/30',
+    borderAccent: 'border-amber-700/50',
   },
   reserved: {
     label: 'Reserved',
-    badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
-    borderAccent: 'border-purple-200/80',
+    badgeClass: 'bg-purple-700/12 text-purple-900 border-purple-700/30',
+    borderAccent: 'border-purple-700/45',
   },
   cleaning: {
     label: 'Clearing',
-    badgeClass: 'bg-neutral-100 text-neutral-700 border-neutral-300',
-    borderAccent: 'border-neutral-200',
+    badgeClass: 'bg-[#FFF8F0] text-[#6C4832] border-[#7F5539]/25',
+    borderAccent: 'border-[#7F5539]/25',
   },
 };
 
@@ -199,7 +199,7 @@ export function TableManagementTab({
     });
     generateQrDataUrl(url, {
       width: 640,
-      dark: useBrandColor ? restaurant.theme.primaryColor : '#111315',
+      dark: useBrandColor ? restaurant.theme.primaryColor : '#432818',
       light: '#FFFFFF',
     })
       .then((res) => {
@@ -551,7 +551,7 @@ export function TableManagementTab({
     try {
       const png = await generateQrDataUrl(url, {
         width: 640,
-        dark: useBrandColor ? restaurant.theme.primaryColor : '#111315',
+        dark: useBrandColor ? restaurant.theme.primaryColor : '#432818',
       });
       downloadDataUrl(png, `${restaurant.slug}-${table.code}-qr.png`);
       toast.success(`Downloaded QR for ${table.label}.`);
@@ -566,23 +566,18 @@ export function TableManagementTab({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl font-bold tracking-tight text-[#111315]">Table Management</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-[#432818]">Table Management</h1>
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
                 restaurant.isActive
-                  ? 'bg-emerald-50 text-[#0F6E52] border-emerald-200'
-                  : 'bg-neutral-100 text-neutral-600 border-neutral-200'
+                  ? 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/35'
+                  : 'bg-[#FFF8F0] text-[#6C4832] border-[#7F5539]/25'
               }`}
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  restaurant.isActive ? 'bg-[#0F6E52]' : 'bg-neutral-400'
-                }`}
-              />
               {restaurant.isActive ? 'Live Service Active' : 'Hub Paused'}
             </span>
           </div>
-          <p className="text-sm text-neutral-500 mt-0.5">
+          <p className="text-sm text-[#6C4832] mt-0.5">
             Monitor active tables, generate per-table QR codes, and track live guest scans · Synced{' '}
             {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </p>
@@ -594,8 +589,8 @@ export function TableManagementTab({
             onClick={() => setAutoRefresh((p) => !p)}
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
               autoRefresh
-                ? 'border-emerald-200 bg-emerald-50/70 text-[#0F6E52]'
-                : 'border-neutral-200 bg-white text-neutral-600'
+                ? 'border-[#7F5539]/35 bg-[#7F5539]/15 text-[#7F5539]'
+                : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#6C4832]'
             }`}
             title="Toggle automatic 15-second live service polling"
           >
@@ -607,9 +602,9 @@ export function TableManagementTab({
             type="button"
             onClick={() => void handleManualRefresh()}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-[#111315] hover:bg-neutral-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-xs font-medium text-[#432818] hover:bg-[#DEC0A3] cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#7F5539] ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
 
@@ -619,16 +614,16 @@ export function TableManagementTab({
               setBatchError(null);
               setBatchOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-[#111315] hover:bg-neutral-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-xs font-medium text-[#432818] hover:bg-[#DEC0A3] cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-3.5 h-3.5 text-[#7F5539]" />
             <span>Batch Generate</span>
           </button>
 
           <button
             type="button"
             onClick={openNewTable}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-xs font-medium hover:bg-[#0B5640] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Table</span>
@@ -638,31 +633,31 @@ export function TableManagementTab({
 
       {/* Live Service Status KPIs */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="bg-white border border-neutral-200 rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6C4832]">
             <span className="truncate">Active Tables</span>
-            <LayoutGrid className="w-4 h-4 text-[#0F6E52] shrink-0" />
+            <LayoutGrid className="w-4 h-4 text-[#7F5539] shrink-0" />
           </div>
-          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#432818]">
             {serviceSummary.activeCount}
-            <span className="text-sm font-normal text-neutral-400">
+            <span className="text-sm font-normal text-[#6C4832]">
               /{serviceSummary.totalCount}
             </span>
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1 truncate">
+          <p className="text-[11px] text-[#6C4832] mt-1 truncate">
             {serviceSummary.totalSeats} total seats · {serviceSummary.available} available
           </p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6C4832]">
             <span className="truncate">Seated / Occupied</span>
-            <Users className="w-4 h-4 text-blue-600 shrink-0" />
+            <Users className="w-4 h-4 text-sky-800 shrink-0" />
           </div>
-          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#432818]">
             {serviceSummary.occupied}
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1 truncate">
+          <p className="text-[11px] text-[#6C4832] mt-1 truncate">
             {serviceSummary.activeCount > 0
               ? `${Math.round((serviceSummary.occupied / serviceSummary.activeCount) * 100)}% floor occupancy`
               : 'No active tables'}
@@ -670,41 +665,43 @@ export function TableManagementTab({
         </div>
 
         <div
-          className={`bg-white border rounded-xl p-4 ${
-            serviceSummary.needsService > 0 ? 'border-amber-300 bg-amber-50/40' : 'border-neutral-200'
+          className={`border rounded-xl p-4 ${
+            serviceSummary.needsService > 0
+              ? 'border-amber-700/45 bg-amber-700/12'
+              : 'bg-[#E6CCB2] border-[#7F5539]/25'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6C4832]">
             <span className="truncate">Needs Service</span>
             <AlertCircle
               className={`w-4 h-4 shrink-0 ${
-                serviceSummary.needsService > 0 ? 'text-amber-600' : 'text-neutral-400'
+                serviceSummary.needsService > 0 ? 'text-amber-800' : 'text-[#6C4832]'
               }`}
             />
           </div>
           <p
             className={`mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums ${
-              serviceSummary.needsService > 0 ? 'text-amber-800' : 'text-[#111315]'
+              serviceSummary.needsService > 0 ? 'text-amber-900' : 'text-[#432818]'
             }`}
           >
             {serviceSummary.needsService}
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1 truncate">
+          <p className="text-[11px] text-[#6C4832] mt-1 truncate">
             {serviceSummary.needsService > 0
               ? 'Check flagged tables below'
               : 'All tables served'}
           </p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#6C4832]">
             <span className="truncate">Live Guest Scans</span>
-            <QrCode className="w-4 h-4 text-[#0F6E52] shrink-0" />
+            <QrCode className="w-4 h-4 text-[#7F5539] shrink-0" />
           </div>
-          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2 text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#432818]">
             {serviceSummary.todayScans}
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1 truncate">
+          <p className="text-[11px] text-[#6C4832] mt-1 truncate">
             {serviceSummary.liveGuestTables} table{serviceSummary.liveGuestTables === 1 ? '' : 's'}{' '}
             scanned in last 30m
           </p>
@@ -712,8 +709,8 @@ export function TableManagementTab({
       </div>
 
       {/* Filters & Search */}
-      <div className="bg-white border border-neutral-200 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-neutral-100 rounded-lg overflow-x-auto no-scrollbar">
+      <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 bg-[#FFF8F0] border border-[#7F5539]/25 rounded-lg overflow-x-auto no-scrollbar">
           {(
             [
               ['active', `Active (${serviceSummary.activeCount})`],
@@ -729,8 +726,8 @@ export function TableManagementTab({
               onClick={() => setFilterMode(key)}
               className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors cursor-pointer ${
                 filterMode === key
-                  ? 'bg-white text-[#111315] shadow-xs'
-                  : 'text-neutral-600 hover:text-[#111315]'
+                  ? 'bg-[#7F5539] text-white font-semibold'
+                  : 'text-[#6C4832] hover:text-[#432818]'
               }`}
             >
               {label}
@@ -743,7 +740,7 @@ export function TableManagementTab({
             <select
               value={zoneFilter}
               onChange={(e) => setZoneFilter(e.target.value)}
-              className="px-2.5 py-2 text-xs rounded-lg border border-neutral-200 bg-neutral-50 focus:outline-none focus:border-[#0F6E52]"
+              className="px-2.5 py-2 text-xs rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
               aria-label="Filter by zone"
             >
               <option value="all">All Zones</option>
@@ -755,13 +752,13 @@ export function TableManagementTab({
             </select>
           )}
           <div className="relative flex-1 sm:w-52">
-            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#6C4832] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search table or zone..."
-              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
             />
           </div>
         </div>
@@ -769,12 +766,12 @@ export function TableManagementTab({
 
       {/* Floor Grid / Active Tables */}
       {tables.length === 0 ? (
-        <div className="bg-white border border-neutral-200 rounded-xl p-10 text-center">
-          <div className="w-11 h-11 rounded-xl bg-[#0F6E52]/10 text-[#0F6E52] flex items-center justify-center mx-auto mb-3">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-10 text-center">
+          <div className="w-11 h-11 rounded-xl bg-[#7F5539]/15 text-[#7F5539] flex items-center justify-center mx-auto mb-3">
             <LayoutGrid className="w-5 h-5" />
           </div>
-          <h2 className="text-base font-semibold text-[#111315]">No dining tables configured yet</h2>
-          <p className="text-xs text-neutral-500 mt-1 max-w-md mx-auto leading-relaxed">
+          <h2 className="text-base font-semibold text-[#432818]">No dining tables configured yet</h2>
+          <p className="text-xs text-[#6C4832] mt-1 max-w-md mx-auto leading-relaxed">
             Create numbered tables to generate scannable table-specific QR codes and monitor live
             service status across your floor.
           </p>
@@ -782,7 +779,7 @@ export function TableManagementTab({
             <button
               type="button"
               onClick={() => setBatchOpen(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-xs font-medium hover:bg-[#0B5640] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5" />
               <span>Generate Tables 01–06</span>
@@ -791,7 +788,7 @@ export function TableManagementTab({
               <button
                 type="button"
                 onClick={() => void handleImportFromNfcCards()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-[#111315] hover:bg-neutral-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] cursor-pointer"
               >
                 <span>Import from {nfcCards.length} NFC/QR cards</span>
               </button>
@@ -799,9 +796,9 @@ export function TableManagementTab({
           </div>
         </div>
       ) : filteredTables.length === 0 ? (
-        <div className="bg-white border border-neutral-200 rounded-xl p-10 text-center">
-          <p className="text-sm font-medium text-[#111315]">No tables match this filter</p>
-          <p className="text-xs text-neutral-500 mt-1">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-10 text-center">
+          <p className="text-sm font-medium text-[#432818]">No tables match this filter</p>
+          <p className="text-xs text-[#6C4832] mt-1">
             Try switching to “All” tables or clearing your search.
           </p>
         </div>
@@ -817,8 +814,8 @@ export function TableManagementTab({
             return (
               <div
                 key={table.id}
-                className={`bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 transition-colors ${
-                  table.isActive ? meta.borderAccent : 'border-neutral-200 opacity-70'
+                className={`bg-[#E6CCB2] border rounded-xl p-4 flex flex-col justify-between gap-4 transition-colors ${
+                  table.isActive ? meta.borderAccent : 'border-[#7F5539]/20 opacity-65'
                 }`}
               >
                 {/* Top Identity & Active Switch */}
@@ -826,12 +823,12 @@ export function TableManagementTab({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-neutral-100 text-[11px] font-mono font-semibold text-[#111315]">
+                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-[#FFF8F0] border border-[#7F5539]/25 text-[11px] font-mono font-semibold text-[#7F5539]">
                           #{table.tableNumber}
                         </span>
-                        <h3 className="font-semibold text-[#111315] truncate">{table.label}</h3>
+                        <h3 className="font-semibold text-[#432818] truncate">{table.label}</h3>
                       </div>
-                      <p className="text-xs text-neutral-500 mt-1 truncate">
+                      <p className="text-xs text-[#6C4832] mt-1 truncate">
                         {table.zone || 'Main Floor'} · {table.seats} seats ·{' '}
                         <span className="font-mono">{table.code}</span>
                       </p>
@@ -842,8 +839,8 @@ export function TableManagementTab({
                       onClick={() => void handleToggleActive(table)}
                       className={`px-2 py-1 rounded-md text-[11px] font-medium border shrink-0 cursor-pointer transition-colors ${
                         table.isActive
-                          ? 'border-emerald-200 bg-emerald-50/70 text-[#0F6E52] hover:bg-emerald-100/60'
-                          : 'border-neutral-200 bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70'
+                          ? 'border-[#7F5539]/35 bg-[#7F5539]/15 text-[#7F5539] hover:bg-[#7F5539]/25'
+                          : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:bg-[#F5E8DA]'
                       }`}
                       title={table.isActive ? 'Pause table' : 'Activate table'}
                     >
@@ -865,7 +862,7 @@ export function TableManagementTab({
                         void handleQuickStatus(table, e.target.value as TableServiceStatus)
                       }
                       aria-label={`Service status for ${table.label}`}
-                      className="px-2.5 py-1 text-xs rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52] cursor-pointer"
+                      className="px-2.5 py-1 text-xs rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539] cursor-pointer"
                     >
                       <option value="available">Available</option>
                       <option value="occupied">Seated</option>
@@ -876,18 +873,18 @@ export function TableManagementTab({
                   </div>
 
                   {table.notes && (
-                    <p className="text-xs text-neutral-600 bg-neutral-50 border border-neutral-200/70 rounded-lg px-2.5 py-1.5 line-clamp-2">
+                    <p className="text-xs text-[#432818] bg-[#FFF8F0] border border-[#7F5539]/20 rounded-lg px-2.5 py-1.5 line-clamp-2">
                       {table.notes}
                     </p>
                   )}
 
                   {/* Live Scan Activity */}
-                  <div className="rounded-lg bg-neutral-50 border border-neutral-200/70 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div className="rounded-lg bg-[#FFF8F0] border border-[#7F5539]/20 px-3 py-2 flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <p className="text-[11px] text-neutral-500">Live scan status</p>
-                      <p className="font-medium text-[#111315] truncate">
+                      <p className="text-[11px] text-[#6C4832]">Live scan status</p>
+                      <p className="font-medium text-[#432818] truncate">
                         {tel?.isGuestRecent ? (
-                          <span className="text-[#0F6E52]">
+                          <span className="text-[#7F5539]">
                             Guest active · {formatRelativeScan(tel.lastScanAt)}
                           </span>
                         ) : (
@@ -895,16 +892,16 @@ export function TableManagementTab({
                         )}
                       </p>
                       {tel?.lastActionTitle && (
-                        <p className="text-[11px] text-neutral-500 truncate">
+                        <p className="text-[11px] text-[#6C4832] truncate">
                           Last tap: {tel.lastActionTitle}
                         </p>
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="font-mono font-semibold tabular-nums text-[#111315]">
+                      <p className="font-mono font-semibold tabular-nums text-[#432818]">
                         {tel?.todayScans ?? 0} today
                       </p>
-                      <p className="text-[11px] font-mono tabular-nums text-neutral-400">
+                      <p className="text-[11px] font-mono tabular-nums text-[#6C4832]">
                         {tel?.totalScans ?? 0} total
                       </p>
                     </div>
@@ -912,11 +909,11 @@ export function TableManagementTab({
                 </div>
 
                 {/* Action Footer: Generate QR, Copy, Test, Edit, Delete */}
-                <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-2">
+                <div className="pt-2 border-t border-[#7F5539]/20 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setQrModalTable(table)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111315] text-white text-xs font-medium hover:bg-neutral-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] cursor-pointer"
                   >
                     <QrCode className="w-3.5 h-3.5" />
                     <span>Table QR</span>
@@ -926,11 +923,11 @@ export function TableManagementTab({
                     <button
                       type="button"
                       onClick={() => void copyTableUrl(table)}
-                      className="p-1.5 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] cursor-pointer"
                       title="Copy table URL"
                     >
                       {copiedId === table.id ? (
-                        <Check className="w-3.5 h-3.5 text-[#0F6E52]" />
+                        <Check className="w-3.5 h-3.5 text-[#7F5539]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -938,14 +935,14 @@ export function TableManagementTab({
                     <button
                       type="button"
                       onClick={() => void downloadDirectTableQr(table)}
-                      className="p-1.5 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] cursor-pointer"
                       title="Download QR PNG"
                     >
                       <Download className="w-3.5 h-3.5" />
                     </button>
                     <Link
                       to={tablePath}
-                      className="p-1.5 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3]"
                       title="Open live table hub"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -953,7 +950,7 @@ export function TableManagementTab({
                     <button
                       type="button"
                       onClick={() => openEditTable(table)}
-                      className="p-1.5 rounded-lg text-neutral-500 hover:text-[#111315] hover:bg-neutral-100 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] cursor-pointer"
                       title="Edit table"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -961,7 +958,7 @@ export function TableManagementTab({
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(table)}
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#6C4832] hover:text-red-800 hover:bg-red-700/15 cursor-pointer"
                       title="Remove table"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -977,27 +974,27 @@ export function TableManagementTab({
       {/* Per-Table QR Code Studio Modal */}
       {qrModalTable && (
         <div
-          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#432818]/45 backdrop-blur-sm"
           onClick={() => setQrModalTable(null)}
         >
           <div
-            className="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 shadow-2xl"
+            className="bg-[#E6CCB2] border border-[#7F5539]/30 rounded-2xl max-w-md w-full p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 mb-4 no-print">
               <div>
-                <h2 className="text-lg font-semibold text-[#111315]">
+                <h2 className="text-lg font-semibold text-[#432818]">
                   {qrModalTable.label} QR Code
                 </h2>
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-[#6C4832]">
                   Tracks table scans automatically under code{' '}
-                  <span className="font-mono">{qrModalTable.code}</span>
+                  <span className="font-mono text-[#7F5539]">{qrModalTable.code}</span>
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setQrModalTable(null)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100"
+                className="p-1 rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] cursor-pointer"
                 aria-label="Close QR modal"
               >
                 <X className="w-4 h-4" />
@@ -1005,20 +1002,20 @@ export function TableManagementTab({
             </div>
 
             {/* Printable Table Tent Card */}
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+            <div className="rounded-2xl border border-[#7F5539]/25 bg-[#FFF8F0] p-6 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#7F5539]">
                 {restaurant.name}
               </p>
-              <p className="text-xl font-bold text-[#111315] mt-1">
+              <p className="text-xl font-bold text-[#432818] mt-1">
                 {qrModalTable.label}
                 {qrModalTable.zone ? (
-                  <span className="block text-xs font-normal text-neutral-500 mt-0.5">
+                  <span className="block text-xs font-normal text-[#6C4832] mt-0.5">
                     {qrModalTable.zone}
                   </span>
                 ) : null}
               </p>
 
-              <div className="mt-4 inline-flex p-3 rounded-2xl bg-white border border-neutral-200 shadow-xs">
+              <div className="mt-4 inline-flex p-3 rounded-2xl bg-white border border-[#7F5539]/25 shadow-xs">
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
@@ -1026,24 +1023,24 @@ export function TableManagementTab({
                     className="w-48 h-48 rounded-lg"
                   />
                 ) : (
-                  <div className="w-48 h-48 bg-neutral-200 animate-pulse rounded-lg" />
+                  <div className="w-48 h-48 bg-[#E6CCB2] animate-pulse rounded-lg" />
                 )}
               </div>
 
-              <p className="mt-3 text-xs font-medium text-neutral-700">
+              <p className="mt-3 text-xs font-medium text-[#432818]">
                 Scan to view menu, order &amp; pay
               </p>
-              <p className="mt-1 text-[11px] font-mono text-neutral-400 truncate">
+              <p className="mt-1 text-[11px] font-mono text-[#6C4832] truncate">
                 /r/{restaurant.slug}?src=qr&amp;card={qrModalTable.code}
               </p>
             </div>
 
-            <label className="mt-4 flex items-center gap-2 text-xs text-neutral-600 cursor-pointer no-print">
+            <label className="mt-4 flex items-center gap-2 text-xs text-[#432818] cursor-pointer no-print">
               <input
                 type="checkbox"
                 checked={useBrandColor}
                 onChange={(e) => setUseBrandColor(e.target.checked)}
-                className="rounded border-neutral-300"
+                className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
               />
               <span>Tint QR with primary brand color</span>
             </label>
@@ -1055,7 +1052,7 @@ export function TableManagementTab({
                   qrDataUrl &&
                   downloadDataUrl(qrDataUrl, `${restaurant.slug}-${qrModalTable.code}-qr.png`)
                 }
-                className="py-2.5 px-3 rounded-xl bg-[#0F6E52] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#0B5640] cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-[#7F5539] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#6A452E] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download PNG</span>
@@ -1063,9 +1060,9 @@ export function TableManagementTab({
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="py-2.5 px-3 rounded-xl border border-neutral-200 bg-white text-xs font-medium text-[#111315] inline-flex items-center justify-center gap-1.5 hover:bg-neutral-50 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl border border-[#7F5539]/30 bg-[#FFF8F0] text-xs font-medium text-[#432818] inline-flex items-center justify-center gap-1.5 hover:bg-[#F5E8DA] cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" />
+                <Printer className="w-3.5 h-3.5 text-[#7F5539]" />
                 <span>Print Tent Card</span>
               </button>
             </div>
@@ -1074,18 +1071,18 @@ export function TableManagementTab({
               <button
                 type="button"
                 onClick={() => void copyTableUrl(qrModalTable)}
-                className="flex-1 py-2 px-3 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:bg-neutral-50 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 py-2 px-3 rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 text-[#6C4832]" />
                 <span>Copy URL</span>
               </button>
               <Link
                 to={`/r/${encodeURIComponent(restaurant.slug)}?src=qr&card=${encodeURIComponent(
                   qrModalTable.code
                 )}`}
-                className="flex-1 py-2 px-3 rounded-lg border border-neutral-200 text-xs font-medium text-neutral-700 hover:bg-neutral-50 inline-flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 px-3 rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] inline-flex items-center justify-center gap-1.5"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5 text-[#7F5539]" />
                 <span>Test Live</span>
               </Link>
             </div>
@@ -1095,16 +1092,16 @@ export function TableManagementTab({
 
       {/* Add / Edit Table Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-          <div className="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#432818]/45 backdrop-blur-sm">
+          <div className="bg-[#E6CCB2] border border-[#7F5539]/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#111315]">
+              <h2 className="text-lg font-semibold text-[#432818]">
                 {form.id ? `Edit ${form.label}` : 'Add dining table'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 text-neutral-400 hover:text-neutral-700"
+                className="p-1 text-[#6C4832] hover:text-[#432818] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1113,7 +1110,7 @@ export function TableManagementTab({
             <form onSubmit={handleSaveTable} className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">Table #</label>
+                  <label className="block text-xs font-medium text-[#432818] mb-1">Table #</label>
                   <input
                     type="text"
                     required
@@ -1121,11 +1118,11 @@ export function TableManagementTab({
                     value={form.tableNumber}
                     onChange={(e) => setForm((p) => ({ ...p, tableNumber: e.target.value }))}
                     placeholder="05"
-                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-[#111315] mb-1">
+                  <label className="block text-xs font-medium text-[#432818] mb-1">
                     Display label
                   </label>
                   <input
@@ -1135,14 +1132,14 @@ export function TableManagementTab({
                     value={form.label}
                     onChange={(e) => setForm((p) => ({ ...p, label: e.target.value }))}
                     placeholder="Table 05"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">
+                  <label className="block text-xs font-medium text-[#432818] mb-1">
                     QR Tracking Code
                   </label>
                   <input
@@ -1152,25 +1149,25 @@ export function TableManagementTab({
                     value={form.code}
                     onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
                     placeholder="table-05"
-                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">Seats</label>
+                  <label className="block text-xs font-medium text-[#432818] mb-1">Seats</label>
                   <input
                     type="number"
                     min={1}
                     max={50}
                     value={form.seats}
                     onChange={(e) => setForm((p) => ({ ...p, seats: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">
+                  <label className="block text-xs font-medium text-[#432818] mb-1">
                     Floor Zone
                   </label>
                   <input
@@ -1179,11 +1176,11 @@ export function TableManagementTab({
                     value={form.zone}
                     onChange={(e) => setForm((p) => ({ ...p, zone: e.target.value }))}
                     placeholder="Main Dining Room"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">
+                  <label className="block text-xs font-medium text-[#432818] mb-1">
                     Service Status
                   </label>
                   <select
@@ -1191,7 +1188,7 @@ export function TableManagementTab({
                     onChange={(e) =>
                       setForm((p) => ({ ...p, status: e.target.value as TableServiceStatus }))
                     }
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   >
                     <option value="available">Available</option>
                     <option value="occupied">Seated</option>
@@ -1203,7 +1200,7 @@ export function TableManagementTab({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#111315] mb-1">
+                <label className="block text-xs font-medium text-[#432818] mb-1">
                   Service Note (optional)
                 </label>
                 <input
@@ -1212,34 +1209,34 @@ export function TableManagementTab({
                   value={form.notes}
                   onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
                   placeholder="VIP reservation at 7:30 PM, high chair needed..."
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                 />
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-neutral-700">
+              <label className="flex items-center gap-2 text-sm text-[#432818] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
-                  className="rounded border-neutral-300"
+                  className="rounded border-[#7F5539]/35 bg-[#FFF8F0] accent-[#7F5539]"
                 />
                 <span>Table active in live service</span>
               </label>
 
-              {formError && <p className="text-xs text-red-600">{formError}</p>}
+              {formError && <p className="text-xs text-red-800">{formError}</p>}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium text-neutral-700"
+                  className="px-4 py-2 rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-sm font-medium text-[#432818] hover:bg-[#F5E8DA] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640]"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Saving...' : form.id ? 'Save table' : 'Create table'}
                 </button>
@@ -1251,14 +1248,14 @@ export function TableManagementTab({
 
       {/* Batch Generate Tables Modal */}
       {batchOpen && (
-        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
-          <div className="bg-white border border-neutral-200 rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-[#432818]/45 backdrop-blur-sm">
+          <div className="bg-[#E6CCB2] border border-[#7F5539]/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#111315]">Batch generate tables</h2>
+              <h2 className="text-lg font-semibold text-[#432818]">Batch generate tables</h2>
               <button
                 type="button"
                 onClick={() => setBatchOpen(false)}
-                className="p-1 text-neutral-400 hover:text-neutral-700"
+                className="p-1 text-[#6C4832] hover:text-[#432818] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1267,18 +1264,18 @@ export function TableManagementTab({
             <form onSubmit={handleBatchCreate} className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-1">
-                  <label className="block text-xs font-medium text-[#111315] mb-1">Prefix</label>
+                  <label className="block text-xs font-medium text-[#432818] mb-1">Prefix</label>
                   <input
                     type="text"
                     maxLength={24}
                     value={batchForm.prefix}
                     onChange={(e) => setBatchForm((p) => ({ ...p, prefix: e.target.value }))}
                     placeholder="Table"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">Start #</label>
+                  <label className="block text-xs font-medium text-[#432818] mb-1">Start #</label>
                   <input
                     type="number"
                     min={1}
@@ -1287,36 +1284,36 @@ export function TableManagementTab({
                     onChange={(e) =>
                       setBatchForm((p) => ({ ...p, startNumber: Number(e.target.value) }))
                     }
-                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">Count</label>
+                  <label className="block text-xs font-medium text-[#432818] mb-1">Count</label>
                   <input
                     type="number"
                     min={1}
                     max={25}
                     value={batchForm.count}
                     onChange={(e) => setBatchForm((p) => ({ ...p, count: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">Zone</label>
+                  <label className="block text-xs font-medium text-[#432818] mb-1">Zone</label>
                   <input
                     type="text"
                     maxLength={80}
                     value={batchForm.zone}
                     onChange={(e) => setBatchForm((p) => ({ ...p, zone: e.target.value }))}
                     placeholder="Outdoor Patio"
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#111315] mb-1">
+                  <label className="block text-xs font-medium text-[#432818] mb-1">
                     Seats per table
                   </label>
                   <input
@@ -1325,25 +1322,25 @@ export function TableManagementTab({
                     max={50}
                     value={batchForm.seats}
                     onChange={(e) => setBatchForm((p) => ({ ...p, seats: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-neutral-200 focus:outline-none focus:border-[#0F6E52]"
+                    className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539]"
                   />
                 </div>
               </div>
 
-              {batchError && <p className="text-xs text-red-600">{batchError}</p>}
+              {batchError && <p className="text-xs text-red-800">{batchError}</p>}
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setBatchOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-neutral-200 text-sm font-medium text-neutral-700"
+                  className="px-4 py-2 rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-sm font-medium text-[#432818] hover:bg-[#F5E8DA] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={batchSaving}
-                  className="px-4 py-2 rounded-lg bg-[#0F6E52] text-white text-sm font-medium hover:bg-[#0B5640] disabled:opacity-60"
+                  className="px-4 py-2 rounded-lg bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] disabled:opacity-60 cursor-pointer"
                 >
                   {batchSaving ? 'Generating...' : `Generate ${batchForm.count} tables`}
                 </button>

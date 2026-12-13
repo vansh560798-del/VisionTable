@@ -24,6 +24,7 @@ import {
   updateWaiterCallStatus,
 } from '../../lib/firestoreService';
 import { formatCurrency, normalizeCurrencySymbol } from '../../lib/validation';
+import { calculateRestaurantRevenue } from '../../lib/revenue';
 import { useToast } from '../../context/ToastContext';
 
 interface OrdersServiceTabProps {
@@ -39,11 +40,11 @@ const ORDER_STATUS_META: Record<
   TableOrderStatus,
   { label: string; styleClass: string }
 > = {
-  pending: { label: 'New Order', styleClass: 'bg-amber-50 text-amber-800 border-amber-200' },
-  preparing: { label: 'Preparing', styleClass: 'bg-blue-50 text-blue-700 border-blue-200' },
-  served: { label: 'Served', styleClass: 'bg-emerald-50 text-[#0F6E52] border-emerald-200' },
-  completed: { label: 'Completed', styleClass: 'bg-neutral-100 text-neutral-700 border-neutral-200' },
-  canceled: { label: 'Canceled', styleClass: 'bg-red-50 text-red-700 border-red-200' },
+  pending: { label: 'New Order', styleClass: 'bg-amber-700/12 text-amber-900 border-amber-700/30' },
+  preparing: { label: 'Preparing', styleClass: 'bg-sky-700/12 text-sky-900 border-sky-700/30' },
+  served: { label: 'Served', styleClass: 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/35' },
+  completed: { label: 'Completed', styleClass: 'bg-[#FFF8F0] text-[#6C4832] border-[#7F5539]/25' },
+  canceled: { label: 'Canceled', styleClass: 'bg-red-700/12 text-red-800 border-red-700/30' },
 };
 
 function formatTimeAgo(date?: Date): string {
@@ -115,12 +116,9 @@ export function OrdersServiceTab({
     [directPayments]
   );
 
-  const verifiedPaymentsTotal = useMemo(
-    () =>
-      directPayments
-        .filter((p) => p.status === 'verified')
-        .reduce((sum, p) => sum + p.amount, 0),
-    [directPayments]
+  const revenueSummary = useMemo(
+    () => calculateRestaurantRevenue(tableOrders, directPayments),
+    [tableOrders, directPayments]
   );
 
   const handleCallStatus = async (callId: string, status: WaiterCall['status']) => {
@@ -197,10 +195,10 @@ export function OrdersServiceTab({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#111315]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#432818]">
           Live Orders &amp; Waiter Service
         </h1>
-        <p className="text-sm text-neutral-500 mt-0.5">
+        <p className="text-sm text-[#6C4832] mt-0.5">
           Real-time waiter requests, in-app dish orders, and direct guest payments for{' '}
           {restaurant.name}.
         </p>
@@ -208,54 +206,57 @@ export function OrdersServiceTab({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-neutral-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
+          <div className="flex items-center justify-between text-[#6C4832] text-xs font-medium">
             <span>Waiter Calls</span>
-            <BellRing className="w-4 h-4 text-amber-600" />
+            <BellRing className="w-4 h-4 text-[#7F5539]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-[#111315] mt-2">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#432818] mt-2">
             {activeCallsCount}
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1">Pending / Acknowledged</p>
+          <p className="text-[11px] text-[#6C4832] mt-1">Pending / Acknowledged</p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
+          <div className="flex items-center justify-between text-[#6C4832] text-xs font-medium">
             <span>Open Kitchen Orders</span>
-            <ClipboardList className="w-4 h-4 text-[#0F6E52]" />
+            <ClipboardList className="w-4 h-4 text-[#7F5539]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-[#111315] mt-2">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#432818] mt-2">
             {openOrdersCount}
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1">{tableOrders.length} total recorded</p>
+          <p className="text-[11px] text-[#6C4832] mt-1">{tableOrders.length} total recorded</p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4">
-          <div className="flex items-center justify-between text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4">
+          <div className="flex items-center justify-between text-[#6C4832] text-xs font-medium">
             <span>Payments to Verify</span>
-            <Clock className="w-4 h-4 text-amber-600" />
+            <Clock className="w-4 h-4 text-[#7F5539]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-[#111315] mt-2">
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#432818] mt-2">
             {pendingPaymentsCount}
           </p>
-          <p className="text-[11px] text-neutral-500 mt-1">Submitted by guests</p>
+          <p className="text-[11px] text-[#6C4832] mt-1">Submitted by guests</p>
         </div>
 
-        <div className="bg-[#111315] text-white border border-[#111315] rounded-xl p-4">
-          <div className="flex items-center justify-between text-neutral-400 text-xs font-medium">
-            <span>Verified App Payments</span>
-            <Wallet className="w-4 h-4 text-emerald-400" />
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/45 rounded-xl p-4">
+          <div className="flex items-center justify-between text-[#6C4832] text-xs font-medium">
+            <span>Collected Revenue</span>
+            <Wallet className="w-4 h-4 text-[#7F5539]" />
           </div>
-          <p className="text-2xl font-bold font-mono tabular-nums text-white mt-2">
-            {formatCurrency(verifiedPaymentsTotal, currency)}
+          <p className="text-2xl font-bold font-mono tabular-nums text-[#7F5539] mt-2">
+            {formatCurrency(revenueSummary.collectedRevenue, currency)}
           </p>
-          <p className="text-[11px] text-neutral-400 mt-1">Confirmed in dashboard</p>
+          <p className="text-[11px] text-[#6C4832] mt-1 tabular-nums">
+            {formatCurrency(revenueSummary.unpaidOrdersTotal, currency)} unpaid ·{' '}
+            {revenueSummary.paidOrdersCount} paid orders
+          </p>
         </div>
       </div>
 
       {/* Filters & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 rounded-xl border border-neutral-200 bg-white overflow-x-auto no-scrollbar">
+        <div className="inline-flex items-center p-1 rounded-xl border border-[#7F5539]/25 bg-[#E6CCB2] overflow-x-auto no-scrollbar">
           {(
             [
               { id: 'all', label: 'All Live' },
@@ -270,8 +271,8 @@ export function OrdersServiceTab({
               onClick={() => setSectionFilter(tab.id)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 sectionFilter === tab.id
-                  ? 'bg-[#111315] text-white'
-                  : 'text-neutral-600 hover:text-[#111315]'
+                  ? 'bg-[#7F5539] text-white font-semibold'
+                  : 'text-[#6C4832] hover:text-[#432818]'
               }`}
             >
               {tab.label}
@@ -280,35 +281,35 @@ export function OrdersServiceTab({
         </div>
 
         <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#6C4832] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter table, dish, UTR..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-neutral-200 bg-white text-[#111315] placeholder:text-neutral-400 focus:outline-none focus:border-[#0F6E52]"
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
           />
         </div>
       </div>
 
       {/* Waiter Calls Section */}
       {showCalls && (
-        <section className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
+        <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-amber-600" />
-              <h2 className="text-base font-semibold text-[#111315]">
+              <BellRing className="w-4 h-4 text-[#7F5539]" />
+              <h2 className="text-base font-semibold text-[#432818]">
                 Waiter Call Requests ({filteredCalls.length})
               </h2>
             </div>
           </div>
 
           {filteredCalls.length === 0 ? (
-            <div className="p-8 text-center text-xs text-neutral-500">
+            <div className="p-8 text-center text-xs text-[#6C4832]">
               No waiter calls yet. Guests can tap &ldquo;Call Waiter&rdquo; from your menu or hub.
             </div>
           ) : (
-            <div className="divide-y divide-neutral-100">
+            <div className="divide-y divide-[#7F5539]/20">
               {filteredCalls.map((call) => {
                 const isPending = call.status === 'pending';
                 const isAcked = call.status === 'acknowledged';
@@ -316,31 +317,31 @@ export function OrdersServiceTab({
                   <div
                     key={call.id}
                     className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      isPending ? 'bg-amber-50/60' : ''
+                      isPending ? 'bg-[#7F5539]/10' : ''
                     }`}
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center flex-wrap gap-2">
-                        <span className="text-sm font-semibold text-[#111315]">
+                        <span className="text-sm font-semibold text-[#432818]">
                           Table #{call.tableNumber}
                         </span>
-                        <span className="text-xs text-neutral-600">· {call.reason}</span>
-                        <span className="text-[11px] text-neutral-400">
+                        <span className="text-xs text-[#6C4832]">· {call.reason}</span>
+                        <span className="text-[11px] text-[#6C4832]/80">
                           · {formatTimeAgo(call.createdAt)}
                         </span>
                       </div>
                       {call.note && (
-                        <p className="text-xs text-neutral-600">Note: {call.note}</p>
+                        <p className="text-xs text-[#6C4832]">Note: {call.note}</p>
                       )}
-                      <p className="text-[11px] font-medium text-neutral-500">
+                      <p className="text-[11px] font-medium text-[#6C4832]">
                         Status:{' '}
                         <span
                           className={
                             isPending
-                              ? 'text-amber-700 font-semibold'
+                              ? 'text-amber-900 font-semibold'
                               : isAcked
-                              ? 'text-blue-700 font-semibold'
-                              : 'text-[#0F6E52] font-semibold'
+                              ? 'text-sky-900 font-semibold'
+                              : 'text-[#7F5539] font-semibold'
                           }
                         >
                           {call.status === 'pending'
@@ -358,7 +359,7 @@ export function OrdersServiceTab({
                           type="button"
                           disabled={busyId === call.id}
                           onClick={() => void handleCallStatus(call.id, 'acknowledged')}
-                          className="px-3 py-1.5 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:border-[#7F5539] disabled:opacity-50 cursor-pointer"
                         >
                           Acknowledge
                         </button>
@@ -368,7 +369,7 @@ export function OrdersServiceTab({
                           type="button"
                           disabled={busyId === call.id}
                           onClick={() => void handleCallStatus(call.id, 'resolved')}
-                          className="px-3 py-1.5 rounded-lg bg-[#0F6E52] text-white text-xs font-medium hover:bg-[#0B5640] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Resolve</span>
@@ -379,7 +380,7 @@ export function OrdersServiceTab({
                           type="button"
                           disabled={busyId === call.id}
                           onClick={() => void handleDeleteCall(call.id)}
-                          className="p-1.5 rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                          className="p-1.5 rounded-lg text-[#6C4832] hover:text-red-800 hover:bg-red-700/12 cursor-pointer"
                           aria-label="Delete resolved waiter call"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -396,22 +397,22 @@ export function OrdersServiceTab({
 
       {/* Table Orders Section */}
       {showOrders && (
-        <section className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
+        <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-[#0F6E52]" />
-              <h2 className="text-base font-semibold text-[#111315]">
+              <ClipboardList className="w-4 h-4 text-[#7F5539]" />
+              <h2 className="text-base font-semibold text-[#432818]">
                 In-App Table Orders ({filteredOrders.length})
               </h2>
             </div>
           </div>
 
           {filteredOrders.length === 0 ? (
-            <div className="p-8 text-center text-xs text-neutral-500">
+            <div className="p-8 text-center text-xs text-[#6C4832]">
               No dish orders placed yet. Orders sent by guests from the menu will appear here live.
             </div>
           ) : (
-            <div className="divide-y divide-neutral-100">
+            <div className="divide-y divide-[#7F5539]/20">
               {filteredOrders.map((order) => {
                 const statusMeta = ORDER_STATUS_META[order.status] ?? ORDER_STATUS_META.pending;
                 return (
@@ -419,21 +420,21 @@ export function OrdersServiceTab({
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center flex-wrap gap-2">
-                          <span className="text-sm font-semibold text-[#111315]">
+                          <span className="text-sm font-semibold text-[#432818]">
                             Table #{order.tableNumber}
                           </span>
                           {order.guestName && (
-                            <span className="text-xs text-neutral-500">· {order.guestName}</span>
+                            <span className="text-xs text-[#6C4832]">· {order.guestName}</span>
                           )}
-                          <span className="text-[11px] text-neutral-400">
+                          <span className="text-[11px] text-[#6C4832]/80">
                             · {formatTimeAgo(order.createdAt)}
                           </span>
                         </div>
-                        <p className="text-xs text-neutral-700 mt-1">
+                        <p className="text-xs text-[#6C4832] mt-1">
                           {order.items.map((item) => `${item.quantity}× ${item.name}`).join(' · ')}
                         </p>
                         {order.notes && (
-                          <p className="text-xs text-amber-700 mt-1 font-medium">
+                          <p className="text-xs text-amber-900 mt-1 font-medium">
                             Kitchen note: {order.notes}
                           </p>
                         )}
@@ -441,10 +442,10 @@ export function OrdersServiceTab({
 
                       <div className="flex items-center gap-3 sm:text-right shrink-0">
                         <div>
-                          <p className="text-sm font-bold font-mono tabular-nums text-[#111315]">
+                          <p className="text-sm font-bold font-mono tabular-nums text-[#432818]">
                             {formatCurrency(order.totalAmount, currency)}
                           </p>
-                          <p className="text-[11px] text-neutral-500">
+                          <p className="text-[11px] text-[#6C4832]">
                             {order.paymentStatus === 'paid'
                               ? 'Paid'
                               : order.paymentStatus === 'payment_sent'
@@ -473,8 +474,8 @@ export function OrdersServiceTab({
                             onClick={() => void handleOrderUpdate(order.id, { status: st })}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer disabled:cursor-default ${
                               order.status === st
-                                ? 'bg-[#111315] text-white border-[#111315]'
-                                : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'
+                                ? 'bg-[#7F5539] text-white border-[#7F5539] font-semibold'
+                                : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:text-[#432818]'
                             }`}
                           >
                             {ORDER_STATUS_META[st].label}
@@ -482,19 +483,58 @@ export function OrdersServiceTab({
                         ))}
                       </div>
 
-                      {order.paymentStatus !== 'paid' && (
-                        <button
-                          type="button"
-                          disabled={busyId === order.id}
-                          onClick={() =>
-                            void handleOrderUpdate(order.id, { paymentStatus: 'paid' })
-                          }
-                          className="px-3 py-1.5 rounded-lg bg-[#0F6E52] text-white text-[11px] font-medium hover:bg-[#0B5640] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Mark Paid</span>
-                        </button>
-                      )}
+                      {order.status !== 'canceled' &&
+                        (order.paymentStatus !== 'paid' ? (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={busyId === order.id}
+                              onClick={() =>
+                                void handleOrderUpdate(order.id, {
+                                  paymentStatus: 'paid',
+                                  paymentMethod: 'upi',
+                                })
+                              }
+                              className="px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-[11px] font-semibold hover:bg-[#6A452E] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Mark Paid (UPI)</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === order.id}
+                              onClick={() =>
+                                void handleOrderUpdate(order.id, {
+                                  paymentStatus: 'paid',
+                                  paymentMethod: 'cash',
+                                })
+                              }
+                              className="px-3 py-1.5 rounded-lg border border-[#7F5539]/45 text-[#7F5539] bg-[#7F5539]/10 text-[11px] font-medium hover:bg-[#7F5539]/20 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Mark Paid (Cash)</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <span className="px-2.5 py-1 rounded-lg bg-[#7F5539]/15 border border-[#7F5539]/35 text-[#7F5539] text-[11px] font-semibold">
+                              Paid{order.paymentMethod && order.paymentMethod !== 'none' ? ` · ${order.paymentMethod.toUpperCase()}` : ''}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={busyId === order.id}
+                              onClick={() =>
+                                void handleOrderUpdate(order.id, {
+                                  paymentStatus: 'unpaid',
+                                  paymentMethod: 'none',
+                                })
+                              }
+                              className="px-2.5 py-1 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] text-[11px] font-medium hover:text-[#432818] disabled:opacity-50 cursor-pointer"
+                            >
+                              Mark Unpaid
+                            </button>
+                          </div>
+                        ))}
                     </div>
                   </div>
                 );
@@ -506,50 +546,50 @@ export function OrdersServiceTab({
 
       {/* Direct In-App Payments Section */}
       {showPayments && (
-        <section className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
+        <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-[#0F6E52]" />
-              <h2 className="text-base font-semibold text-[#111315]">
+              <Wallet className="w-4 h-4 text-[#7F5539]" />
+              <h2 className="text-base font-semibold text-[#432818]">
                 Direct In-App Payments ({filteredPayments.length})
               </h2>
             </div>
           </div>
 
           {filteredPayments.length === 0 ? (
-            <div className="p-8 text-center text-xs text-neutral-500">
+            <div className="p-8 text-center text-xs text-[#6C4832]">
               No direct payments submitted yet. Guests can send any bill amount directly in the app.
             </div>
           ) : (
-            <div className="divide-y divide-neutral-100">
+            <div className="divide-y divide-[#7F5539]/20">
               {filteredPayments.map((payment) => (
                 <div
                   key={payment.id}
                   className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    payment.status === 'submitted' ? 'bg-amber-50/40' : ''
+                    payment.status === 'submitted' ? 'bg-[#7F5539]/10' : ''
                   }`}
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center flex-wrap gap-2">
-                      <span className="text-sm font-bold font-mono tabular-nums text-[#111315]">
+                      <span className="text-sm font-bold font-mono tabular-nums text-[#432818]">
                         {formatCurrency(payment.amount, currency)}
                       </span>
-                      <span className="text-xs font-medium text-[#111315]">
+                      <span className="text-xs font-medium text-[#432818]">
                         · Table #{payment.tableNumber}
                       </span>
-                      <span className="text-xs text-neutral-500 uppercase">
+                      <span className="text-xs text-[#6C4832] uppercase">
                         · {payment.method.replace('_', ' ')}
                       </span>
-                      <span className="text-[11px] text-neutral-400">
+                      <span className="text-[11px] text-[#6C4832]/80">
                         · {formatTimeAgo(payment.createdAt)}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-neutral-600">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#6C4832]">
                       {payment.referenceId && (
                         <span className="font-mono">UTR/Ref: {payment.referenceId}</span>
                       )}
                       {payment.orderId && (
-                        <span className="font-mono text-neutral-500">
+                        <span className="font-mono text-[#6C4832]/80">
                           Order #{payment.orderId.slice(0, 8)}
                         </span>
                       )}
@@ -564,7 +604,7 @@ export function OrdersServiceTab({
                           type="button"
                           disabled={busyId === payment.id}
                           onClick={() => void handlePaymentAction(payment, 'verified')}
-                          className="px-3 py-1.5 rounded-lg bg-[#0F6E52] text-white text-xs font-medium hover:bg-[#0B5640] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
                           <span>Verify Payment</span>
@@ -573,7 +613,7 @@ export function OrdersServiceTab({
                           type="button"
                           disabled={busyId === payment.id}
                           onClick={() => void handlePaymentAction(payment, 'rejected')}
-                          className="px-2.5 py-1.5 rounded-lg border border-neutral-200 bg-white text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#6C4832] hover:text-[#432818] disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                           <span>Reject</span>
@@ -583,8 +623,8 @@ export function OrdersServiceTab({
                       <span
                         className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium ${
                           payment.status === 'verified'
-                            ? 'bg-emerald-50 text-[#0F6E52] border-emerald-200'
-                            : 'bg-red-50 text-red-700 border-red-200'
+                            ? 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/35'
+                            : 'bg-red-700/12 text-red-800 border-red-700/30'
                         }`}
                       >
                         {payment.status === 'verified' ? 'Verified' : 'Rejected'}

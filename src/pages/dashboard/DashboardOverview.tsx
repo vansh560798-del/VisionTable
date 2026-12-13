@@ -20,9 +20,19 @@ import {
   QrCode,
   Star,
   UtensilsCrossed,
+  Wallet,
 } from 'lucide-react';
-import type { LinkClickEvent, NfcCard, PageViewEvent, Restaurant, RestaurantLink } from '../../types';
-import { getDateKeyDaysAgo } from '../../lib/validation';
+import type {
+  DirectPayment,
+  LinkClickEvent,
+  NfcCard,
+  PageViewEvent,
+  Restaurant,
+  RestaurantLink,
+  TableOrder,
+} from '../../types';
+import { formatCurrency, getDateKeyDaysAgo, normalizeCurrencySymbol } from '../../lib/validation';
+import { calculateRestaurantRevenue } from '../../lib/revenue';
 
 interface DashboardOverviewProps {
   restaurant: Restaurant;
@@ -30,6 +40,8 @@ interface DashboardOverviewProps {
   nfcCards: NfcCard[];
   pageViews: PageViewEvent[];
   linkClicks: LinkClickEvent[];
+  tableOrders: TableOrder[];
+  directPayments: DirectPayment[];
   onNavigateTab: (tab: string) => void;
 }
 
@@ -39,8 +51,15 @@ export function DashboardOverview({
   nfcCards,
   pageViews,
   linkClicks,
+  tableOrders,
+  directPayments,
   onNavigateTab,
 }: DashboardOverviewProps) {
+  const currency = normalizeCurrencySymbol(restaurant.currencySymbol);
+  const revenueSummary = useMemo(
+    () => calculateRestaurantRevenue(tableOrders, directPayments),
+    [tableOrders, directPayments]
+  );
   const stats = useMemo(() => {
     const totalViews = pageViews.length;
     const totalClicks = linkClicks.length;
@@ -105,8 +124,8 @@ export function DashboardOverview({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111315]">Overview</h1>
-          <p className="text-sm text-neutral-500 mt-0.5">
+          <h1 className="text-2xl font-bold tracking-tight text-[#432818]">Overview</h1>
+          <p className="text-sm text-[#6C4832] mt-0.5">
             {restaurant.name} · {restaurant.isActive ? 'Published' : 'Paused'} ·{' '}
             <span className="font-mono text-xs">/r/{restaurant.slug}</span>
           </p>
@@ -114,15 +133,15 @@ export function DashboardOverview({
         <div className="flex items-center gap-2.5 shrink-0">
           <Link
             to={publicPath}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#7F5539]/25 bg-[#E6CCB2] text-sm font-medium text-[#432818] hover:border-[#7F5539] transition-colors whitespace-nowrap"
           >
             <span>Open live page</span>
-            <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#6C4832]" />
           </Link>
           <button
             type="button"
             onClick={() => onNavigateTab('nfc')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F6E52] text-white text-sm font-semibold hover:bg-[#0B5640] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7F5539] text-white text-sm font-semibold hover:bg-[#6A452E] transition-colors whitespace-nowrap cursor-pointer"
           >
             <QrCode className="w-4 h-4" />
             <span>Download QR</span>
@@ -132,63 +151,102 @@ export function DashboardOverview({
 
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2 text-[#6C4832] text-xs font-medium">
             <span className="truncate">Total Page Views</span>
-            <Eye className="w-4 h-4 text-[#0F6E52] shrink-0" />
+            <Eye className="w-4 h-4 text-[#7F5539] shrink-0" />
           </div>
-          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#432818]">
             {stats.totalViews}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-neutral-500 tabular-nums truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-[#6C4832] tabular-nums truncate">
             {stats.nfcTraffic} NFC · {stats.qrTraffic} QR · {stats.directTraffic} direct
           </p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2 text-[#6C4832] text-xs font-medium">
             <span className="truncate">Total Link Clicks</span>
-            <MousePointerClick className="w-4 h-4 text-[#0F6E52] shrink-0" />
+            <MousePointerClick className="w-4 h-4 text-[#7F5539] shrink-0" />
           </div>
-          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#432818]">
             {stats.totalClicks}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-neutral-500 tabular-nums truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-[#6C4832] tabular-nums truncate">
             {stats.totalViews > 0
               ? `${Math.round((stats.totalClicks / stats.totalViews) * 100)}% engagement rate`
               : `${links.filter((l) => l.enabled).length} active links`}
           </p>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2 text-[#6C4832] text-xs font-medium">
             <span className="truncate">Menu Opens</span>
-            <UtensilsCrossed className="w-4 h-4 text-[#0F6E52] shrink-0" />
+            <UtensilsCrossed className="w-4 h-4 text-[#7F5539] shrink-0" />
           </div>
-          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#432818]">
             {stats.menuClicks}
           </p>
           <button
             type="button"
             onClick={() => onNavigateTab('menu')}
-            className="mt-1 text-[11px] sm:text-xs text-[#0F6E52] font-semibold hover:underline inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap"
+            className="mt-1 text-[11px] sm:text-xs text-[#7F5539] font-semibold hover:underline inline-flex items-center gap-0.5 cursor-pointer whitespace-nowrap"
           >
             <span>Edit digital menu</span>
             <ArrowUpRight className="w-3 h-3 shrink-0" />
           </button>
         </div>
 
-        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-neutral-500 text-xs font-medium">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2 text-[#6C4832] text-xs font-medium">
             <span className="truncate">Review Clicks</span>
-            <Star className="w-4 h-4 text-amber-500 shrink-0" />
+            <Star className="w-4 h-4 text-[#7F5539] shrink-0" />
           </div>
-          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#111315]">
+          <p className="mt-2.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#432818]">
             {stats.reviewClicks}
           </p>
-          <p className="mt-1 text-[11px] sm:text-xs text-neutral-500 tabular-nums truncate">
+          <p className="mt-1 text-[11px] sm:text-xs text-[#6C4832] tabular-nums truncate">
             {nfcCards.length} tracked cards configured
           </p>
+        </div>
+      </div>
+
+      {/* Revenue & Billing Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/45 rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6C4832]">Collected Revenue</p>
+            <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#7F5539]">
+              {formatCurrency(revenueSummary.collectedRevenue, currency)}
+            </p>
+            <p className="mt-1 text-[11px] sm:text-xs text-[#6C4832] tabular-nums truncate">
+              {revenueSummary.paidOrdersCount} paid orders ·{' '}
+              {formatCurrency(revenueSummary.standaloneVerifiedPaymentsRevenue, currency)} verified direct UPI
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-[#7F5539]/15 text-[#7F5539] flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
+          </div>
+        </div>
+
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6C4832]">Unpaid &amp; Pending Bills</p>
+            <p className="mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[#432818]">
+              {formatCurrency(revenueSummary.unpaidOrdersTotal, currency)}
+            </p>
+            <p className="mt-1 text-[11px] sm:text-xs text-[#6C4832] tabular-nums truncate">
+              {revenueSummary.unpaidOrdersCount} unpaid orders · {revenueSummary.pendingVerificationsCount} UPI to verify
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('orders')}
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#7F5539]/15 border border-[#7F5539]/30 text-[#7F5539] text-xs font-semibold hover:bg-[#7F5539]/25 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Update paid status</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 
@@ -226,13 +284,13 @@ export function DashboardOverview({
               key={item.tab}
               type="button"
               onClick={() => onNavigateTab(item.tab)}
-              className="bg-white border border-neutral-200 rounded-xl p-3.5 sm:p-4 text-left hover:border-[#0F6E52] transition-colors flex items-center justify-between gap-2.5 cursor-pointer"
+              className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-3.5 sm:p-4 text-left hover:border-[#7F5539] transition-colors flex items-center justify-between gap-2.5 cursor-pointer"
             >
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#111315] truncate">{item.title}</p>
-                <p className="text-[11px] text-neutral-500 truncate mt-0.5">{item.desc}</p>
+                <p className="text-xs font-semibold text-[#432818] truncate">{item.title}</p>
+                <p className="text-[11px] text-[#6C4832] truncate mt-0.5">{item.desc}</p>
               </div>
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-50 text-[#0F6E52] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#7F5539]/15 text-[#7F5539] flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4" />
               </div>
             </button>
@@ -242,16 +300,16 @@ export function DashboardOverview({
 
       {/* Main Chart + Traffic Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white border border-neutral-200 rounded-xl p-5">
+        <div className="lg:col-span-8 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-semibold text-[#111315]">14-day traffic</h2>
-              <p className="text-xs text-neutral-500">Live page views and link clicks</p>
+              <h2 className="text-base font-semibold text-[#432818]">14-day traffic</h2>
+              <p className="text-xs text-[#6C4832]">Live page views and link clicks</p>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab('analytics')}
-              className="text-xs font-semibold text-[#0F6E52] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#7F5539] hover:underline cursor-pointer"
             >
               Full analytics
             </button>
@@ -261,27 +319,28 @@ export function DashboardOverview({
               <AreaChart data={stats.last14Days} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="viewsGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0F6E52" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0F6E52" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#7F5539" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#7F5539" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#C9A889" vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6C4832' }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#6C4832' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: 10,
-                    border: '1px solid #E5E7EB',
-                    backgroundColor: '#FFFFFF',
-                    color: '#111315',
+                    border: '1px solid #C9A889',
+                    backgroundColor: '#FFF8F0',
+                    color: '#432818',
                     fontSize: 12,
                   }}
+                  itemStyle={{ color: '#432818' }}
                 />
                 <Area
                   type="monotone"
                   dataKey="views"
                   name="Page Views"
-                  stroke="#0F6E52"
+                  stroke="#7F5539"
                   strokeWidth={2}
                   fill="url(#viewsGrad)"
                 />
@@ -289,7 +348,7 @@ export function DashboardOverview({
                   type="monotone"
                   dataKey="clicks"
                   name="Link Clicks"
-                  stroke="#111315"
+                  stroke="#432818"
                   strokeWidth={1.75}
                   fill="transparent"
                 />
@@ -298,22 +357,22 @@ export function DashboardOverview({
           </div>
         </div>
 
-        <div className="lg:col-span-4 bg-white border border-neutral-200 rounded-xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-semibold text-[#111315]">Most clicked links</h2>
-            <p className="text-xs text-neutral-500 mt-0.5">Top customer destinations</p>
+            <h2 className="text-base font-semibold text-[#432818]">Most clicked links</h2>
+            <p className="text-xs text-[#6C4832] mt-0.5">Top customer destinations</p>
             {stats.topLinks.length === 0 ? (
-              <div className="mt-8 text-center py-6 border border-dashed border-neutral-200 rounded-xl">
-                <p className="text-xs text-neutral-500">
+              <div className="mt-8 text-center py-6 border border-dashed border-[#7F5539]/30 rounded-xl bg-[#FFF8F0]/50">
+                <p className="text-xs text-[#6C4832]">
                   No clicks recorded yet. Open your live page and tap a card to test live tracking.
                 </p>
               </div>
             ) : (
-              <ul className="mt-4 divide-y divide-neutral-100">
+              <ul className="mt-4 divide-y divide-[#7F5539]/20">
                 {stats.topLinks.map((item) => (
                   <li key={item.title} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                    <span className="truncate text-[#111315] font-medium">{item.title}</span>
-                    <span className="font-mono tabular-nums text-xs text-neutral-500 shrink-0">
+                    <span className="truncate text-[#432818] font-medium">{item.title}</span>
+                    <span className="font-mono tabular-nums text-xs text-[#7F5539] shrink-0">
                       {item.count}
                     </span>
                   </li>
@@ -322,43 +381,43 @@ export function DashboardOverview({
             )}
           </div>
 
-          <div className="mt-5 pt-4 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+          <div className="mt-5 pt-4 border-t border-[#7F5539]/20 flex items-center justify-between text-xs text-[#6C4832]">
             <span className="inline-flex items-center gap-1.5">
-              <Nfc className="w-3.5 h-3.5 text-[#0F6E52]" />
-              NFC: <strong className="text-[#111315] font-mono tabular-nums">{stats.nfcTraffic}</strong>
+              <Nfc className="w-3.5 h-3.5 text-[#7F5539]" />
+              NFC: <strong className="text-[#432818] font-mono tabular-nums">{stats.nfcTraffic}</strong>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <QrCode className="w-3.5 h-3.5 text-neutral-700" />
-              QR: <strong className="text-[#111315] font-mono tabular-nums">{stats.qrTraffic}</strong>
+              <QrCode className="w-3.5 h-3.5 text-[#6C4832]" />
+              QR: <strong className="text-[#432818] font-mono tabular-nums">{stats.qrTraffic}</strong>
             </span>
           </div>
         </div>
       </div>
 
       {/* Recent Activity Table */}
-      <div className="bg-white border border-neutral-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-[#111315]">Recent activity</h2>
-          <span className="text-xs text-neutral-500">Latest real guest events</span>
+      <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-[#432818]">Recent activity</h2>
+          <span className="text-xs text-[#6C4832]">Latest real guest events</span>
         </div>
         {stats.recentActivity.length === 0 ? (
-          <div className="p-8 text-center text-sm text-neutral-500">
+          <div className="p-8 text-center text-sm text-[#6C4832]">
             Activity appears here in real time when guests tap your NFC cards or open{' '}
-            <Link to={publicPath} className="text-[#0F6E52] font-semibold hover:underline">
+            <Link to={publicPath} className="text-[#7F5539] font-semibold hover:underline">
               /r/{restaurant.slug}
             </Link>
             .
           </div>
         ) : (
           <>
-            <div className="md:hidden divide-y divide-neutral-100">
+            <div className="md:hidden divide-y divide-[#7F5539]/20">
               {stats.recentActivity.map((act) => (
                 <div key={act.id} className="px-4 py-3 flex items-start justify-between gap-3 text-xs">
                   <div className="min-w-0">
-                    <p className="font-semibold text-[#111315]">{act.kind}</p>
-                    <p className="text-neutral-600 truncate mt-0.5">{act.detail}</p>
+                    <p className="font-semibold text-[#432818]">{act.kind}</p>
+                    <p className="text-[#6C4832] truncate mt-0.5">{act.detail}</p>
                   </div>
-                  <span className="font-mono tabular-nums text-[11px] text-neutral-500 shrink-0 whitespace-nowrap">
+                  <span className="font-mono tabular-nums text-[11px] text-[#6C4832] shrink-0 whitespace-nowrap">
                     {act.time
                       ? act.time.toLocaleString(undefined, {
                           month: 'short',
@@ -373,21 +432,21 @@ export function DashboardOverview({
             </div>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 border-b border-neutral-200 text-xs text-neutral-500">
+                <thead className="bg-[#FFF8F0] border-b border-[#7F5539]/20 text-xs text-[#6C4832]">
                   <tr>
                     <th className="text-left font-medium px-5 py-2.5">Event</th>
                     <th className="text-left font-medium px-5 py-2.5">Details</th>
                     <th className="text-right font-medium px-5 py-2.5">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-[#7F5539]/15">
                   {stats.recentActivity.map((act) => (
-                    <tr key={act.id} className="hover:bg-neutral-50">
-                      <td className="px-5 py-2.5 font-medium text-[#111315] whitespace-nowrap">
+                    <tr key={act.id} className="hover:bg-[#DEC0A3]/60">
+                      <td className="px-5 py-2.5 font-medium text-[#432818] whitespace-nowrap">
                         {act.kind}
                       </td>
-                      <td className="px-5 py-2.5 text-neutral-600">{act.detail}</td>
-                      <td className="px-5 py-2.5 text-right text-xs font-mono tabular-nums text-neutral-500 whitespace-nowrap">
+                      <td className="px-5 py-2.5 text-[#6C4832]">{act.detail}</td>
+                      <td className="px-5 py-2.5 text-right text-xs font-mono tabular-nums text-[#6C4832] whitespace-nowrap">
                         {act.time
                           ? act.time.toLocaleString(undefined, {
                               month: 'short',

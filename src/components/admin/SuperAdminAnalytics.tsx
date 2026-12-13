@@ -39,11 +39,11 @@ interface SuperAdminAnalyticsProps {
   onOpenFull?: () => void;
 }
 
-const SOURCE_COLORS = ['#0F6E52', '#111315', '#94A3B8'];
+const SOURCE_COLORS = ['#7F5539', '#432818', '#B08968'];
 const SUB_COLORS = {
-  active: '#0F6E52',
-  trial: '#64748B',
-  pastDue: '#DC2626',
+  active: '#7F5539',
+  trial: '#B08968',
+  pastDue: '#B91C1C',
 };
 
 function formatInr(amount: number): string {
@@ -233,16 +233,16 @@ export function SuperAdminAnalytics({
       {/* Analytics Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#111315]">
+          <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#432818]">
             {mode === 'full' ? 'Revenue & Scan Analytics' : 'Platform Revenue & Scan Pulse'}
           </h2>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <p className="text-xs text-[#6C4832] mt-0.5">
             Live subscription billing, in-app dining volume, and NFC/QR traffic across all venues ({days}D window)
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <div className="inline-flex items-center p-1 bg-white border border-neutral-200 rounded-lg">
+          <div className="inline-flex items-center p-1 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-lg">
             {([7, 14, 30] as const).map((d) => (
               <button
                 key={d}
@@ -250,8 +250,8 @@ export function SuperAdminAnalytics({
                 onClick={() => onDaysChange(d)}
                 className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   days === d
-                    ? 'bg-[#111315] text-white'
-                    : 'text-neutral-600 hover:text-[#111315]'
+                    ? 'bg-[#7F5539] text-white font-semibold'
+                    : 'text-[#6C4832] hover:text-[#432818]'
                 }`}
               >
                 {d}D
@@ -262,10 +262,10 @@ export function SuperAdminAnalytics({
             <button
               type="button"
               onClick={onOpenFull}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 bg-white text-xs font-semibold text-[#111315] hover:bg-neutral-50 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-xs font-semibold text-[#432818] hover:bg-[#DEC0A3] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Full Analytics</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#0F6E52]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#7F5539]" />
             </button>
           )}
         </div>
@@ -274,21 +274,21 @@ export function SuperAdminAnalytics({
       {/* Primary Row: Revenue Analytics + Scan Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Daily Revenue Trend (In-App Orders & Direct Pay) */}
-        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 min-w-0">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5 min-w-0">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-semibold text-[#111315]">
+              <h3 className="text-sm sm:text-base font-semibold text-[#432818]">
                 In-App Revenue Trend
               </h3>
-              <p className="text-xs text-neutral-500 mt-0.5 truncate">
+              <p className="text-xs text-[#6C4832] mt-0.5 truncate">
                 Table orders &amp; direct payments across venues
               </p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#111315]">
+              <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#432818]">
                 {formatInr(computed.totalWindowRevenue)}
               </p>
-              <p className="text-[11px] font-mono tabular-nums text-[#0F6E52]">
+              <p className="text-[11px] font-mono tabular-nums text-[#7F5539] font-semibold">
                 MRR {formatInr(computed.activeMrrTotal)}/mo
               </p>
             </div>
@@ -302,25 +302,25 @@ export function SuperAdminAnalytics({
               >
                 <defs>
                   <linearGradient id="adminOrderRevGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0F6E52" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#0F6E52" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#7F5539" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#7F5539" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="adminDirectRevGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#111315" stopOpacity={0.14} />
-                    <stop offset="95%" stopColor="#111315" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#432818" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#432818" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#C9A889" vertical={false} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  tick={{ fontSize: 11, fill: '#6C4832' }}
                   axisLine={false}
                   tickLine={false}
                   minTickGap={16}
                 />
                 <YAxis
                   tickFormatter={formatCompactInr}
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  tick={{ fontSize: 11, fill: '#6C4832' }}
                   axisLine={false}
                   tickLine={false}
                   width={48}
@@ -332,17 +332,19 @@ export function SuperAdminAnalytics({
                   ]}
                   contentStyle={{
                     borderRadius: 10,
-                    border: '1px solid #E5E7EB',
+                    border: '1px solid #C9A889',
                     fontSize: 12,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: '#FFF8F0',
+                    color: '#432818',
                   }}
+                  itemStyle={{ color: '#432818' }}
                 />
                 <Area
                   type="monotone"
                   dataKey="orderRevenue"
                   name="Table Orders"
                   stackId="rev"
-                  stroke="#0F6E52"
+                  stroke="#7F5539"
                   strokeWidth={2}
                   fill="url(#adminOrderRevGrad)"
                 />
@@ -351,7 +353,7 @@ export function SuperAdminAnalytics({
                   dataKey="directPayRevenue"
                   name="Direct Payments"
                   stackId="rev"
-                  stroke="#111315"
+                  stroke="#432818"
                   strokeWidth={1.75}
                   fill="url(#adminDirectRevGrad)"
                 />
@@ -359,19 +361,19 @@ export function SuperAdminAnalytics({
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+          <div className="mt-3 pt-3 border-t border-[#7F5539]/20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6C4832]">
             <div className="flex items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#0F6E52]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#7F5539]" />
                 <span>Table Orders</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#111315]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#432818]" />
                 <span>Direct App Pay</span>
               </span>
             </div>
             {computed.totalWindowRevenue === 0 && (
-              <span className="text-[11px] text-neutral-400">
+              <span className="text-[11px] text-[#6C4832]">
                 Updates live as guests pay in-app
               </span>
             )}
@@ -379,21 +381,21 @@ export function SuperAdminAnalytics({
         </div>
 
         {/* Daily Scan Analytics (NFC vs QR vs Direct) */}
-        <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 min-w-0">
+        <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5 min-w-0">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-semibold text-[#111315]">
+              <h3 className="text-sm sm:text-base font-semibold text-[#432818]">
                 NFC &amp; QR Scan Analytics
               </h3>
-              <p className="text-xs text-neutral-500 mt-0.5 truncate">
+              <p className="text-xs text-[#6C4832] mt-0.5 truncate">
                 Daily guest scans by entry channel ({days}D)
               </p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#111315]">
+              <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#432818]">
                 {computed.totalWindowScans.toLocaleString('en-IN')}
               </p>
-              <p className="text-[11px] font-mono tabular-nums text-neutral-500">
+              <p className="text-[11px] font-mono tabular-nums text-[#6C4832]">
                 {computed.totalWindowClicks.toLocaleString('en-IN')} link clicks
               </p>
             </div>
@@ -405,17 +407,17 @@ export function SuperAdminAnalytics({
                 data={computed.dailySeries}
                 margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#C9A889" vertical={false} />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  tick={{ fontSize: 11, fill: '#6C4832' }}
                   axisLine={false}
                   tickLine={false}
                   minTickGap={16}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11, fill: '#6B7280' }}
+                  tick={{ fontSize: 11, fill: '#6C4832' }}
                   axisLine={false}
                   tickLine={false}
                   width={36}
@@ -423,36 +425,38 @@ export function SuperAdminAnalytics({
                 <Tooltip
                   contentStyle={{
                     borderRadius: 10,
-                    border: '1px solid #E5E7EB',
+                    border: '1px solid #C9A889',
                     fontSize: 12,
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: '#FFF8F0',
+                    color: '#432818',
                   }}
+                  itemStyle={{ color: '#432818' }}
                 />
-                <Bar dataKey="nfc" name="NFC Taps" stackId="scans" fill="#0F6E52" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="qr" name="QR Scans" stackId="scans" fill="#111315" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="direct" name="Direct URL" stackId="scans" fill="#94A3B8" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="nfc" name="NFC Taps" stackId="scans" fill="#7F5539" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="qr" name="QR Scans" stackId="scans" fill="#432818" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="direct" name="Direct URL" stackId="scans" fill="#B08968" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+          <div className="mt-3 pt-3 border-t border-[#7F5539]/20 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6C4832]">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#0F6E52]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#7F5539]" />
                 <span>
-                  NFC <strong className="font-mono tabular-nums text-[#111315]">{computed.totalWindowNfc}</strong>
+                  NFC <strong className="font-mono tabular-nums text-[#432818]">{computed.totalWindowNfc}</strong>
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#111315]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#432818]" />
                 <span>
-                  QR <strong className="font-mono tabular-nums text-[#111315]">{computed.totalWindowQr}</strong>
+                  QR <strong className="font-mono tabular-nums text-[#432818]">{computed.totalWindowQr}</strong>
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-[#94A3B8]" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#B08968]" />
                 <span>
-                  Direct <strong className="font-mono tabular-nums text-[#111315]">{computed.totalWindowDirect}</strong>
+                  Direct <strong className="font-mono tabular-nums text-[#432818]">{computed.totalWindowDirect}</strong>
                 </span>
               </span>
             </div>
@@ -465,25 +469,25 @@ export function SuperAdminAnalytics({
         <>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* SaaS Subscription Revenue by Plan & Billing Status */}
-            <div className="lg:col-span-7 bg-white border border-neutral-200 rounded-xl p-5 min-w-0">
+            <div className="lg:col-span-7 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5 min-w-0">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-[#111315]">
+                  <h3 className="text-sm sm:text-base font-semibold text-[#432818]">
                     Subscription MRR by Plan
                   </h3>
-                  <p className="text-xs text-neutral-500 mt-0.5">
+                  <p className="text-xs text-[#6C4832] mt-0.5">
                     Monthly recurring revenue split by Starter, Growth &amp; Enterprise tiers
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums shrink-0">
-                  <span className="text-[#0F6E52] font-semibold">
+                  <span className="text-[#7F5539] font-semibold">
                     Active {formatInr(computed.activeMrrTotal)}
                   </span>
-                  <span className="text-neutral-500">
+                  <span className="text-[#6C4832]">
                     Trial {formatInr(computed.trialMrrTotal)}
                   </span>
                   {computed.pastDueMrrTotal > 0 && (
-                    <span className="text-red-600 font-semibold">
+                    <span className="text-red-800 font-semibold">
                       Past due {formatInr(computed.pastDueMrrTotal)}
                     </span>
                   )}
@@ -491,7 +495,7 @@ export function SuperAdminAnalytics({
               </div>
 
               {subscriptions.length === 0 ? (
-                <div className="h-60 flex items-center justify-center text-xs text-neutral-500 border border-dashed border-neutral-200 rounded-xl">
+                <div className="h-60 flex items-center justify-center text-xs text-[#6C4832] border border-dashed border-[#7F5539]/30 rounded-xl bg-[#FFF8F0]">
                   No active venue subscriptions found yet.
                 </div>
               ) : (
@@ -501,16 +505,16 @@ export function SuperAdminAnalytics({
                       data={computed.planSeries}
                       margin={{ top: 8, right: 12, left: -8, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#C9A889" vertical={false} />
                       <XAxis
                         dataKey="plan"
-                        tick={{ fontSize: 12, fill: '#111315' }}
+                        tick={{ fontSize: 12, fill: '#432818' }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <YAxis
                         tickFormatter={formatCompactInr}
-                        tick={{ fontSize: 11, fill: '#6B7280' }}
+                        tick={{ fontSize: 11, fill: '#6C4832' }}
                         axisLine={false}
                         tickLine={false}
                         width={48}
@@ -522,10 +526,12 @@ export function SuperAdminAnalytics({
                         ]}
                         contentStyle={{
                           borderRadius: 10,
-                          border: '1px solid #E5E7EB',
+                          border: '1px solid #C9A889',
                           fontSize: 12,
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: '#FFF8F0',
+                          color: '#432818',
                         }}
+                        itemStyle={{ color: '#432818' }}
                       />
                       <Bar
                         dataKey="activeMrr"
@@ -553,33 +559,33 @@ export function SuperAdminAnalytics({
                 </div>
               )}
 
-              <div className="mt-3 pt-3 border-t border-neutral-100 flex flex-wrap items-center gap-4 text-xs text-neutral-500">
+              <div className="mt-3 pt-3 border-t border-[#7F5539]/20 flex flex-wrap items-center gap-4 text-xs text-[#6C4832]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#0F6E52]" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#7F5539]" />
                   <span>Active Collected</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#64748B]" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#B08968]" />
                   <span>Trial Pipeline</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626]" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#B91C1C]" />
                   <span>Past Due Risk</span>
                 </span>
               </div>
             </div>
 
             {/* Scan Channel Mix Donut */}
-            <div className="lg:col-span-5 bg-white border border-neutral-200 rounded-xl p-5 min-w-0">
-              <h3 className="text-sm sm:text-base font-semibold text-[#111315]">
+            <div className="lg:col-span-5 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5 min-w-0">
+              <h3 className="text-sm sm:text-base font-semibold text-[#432818]">
                 Scan Channel Share
               </h3>
-              <p className="text-xs text-neutral-500 mt-0.5 mb-3">
+              <p className="text-xs text-[#6C4832] mt-0.5 mb-3">
                 NFC taps vs. QR scans vs. direct link arrivals ({days}D)
               </p>
 
               {!hasSourceData ? (
-                <div className="h-60 flex items-center justify-center text-xs text-neutral-500 border border-dashed border-neutral-200 rounded-xl">
+                <div className="h-60 flex items-center justify-center text-xs text-[#6C4832] border border-dashed border-[#7F5539]/30 rounded-xl bg-[#FFF8F0]">
                   No scans recorded in the last {days} days yet.
                 </div>
               ) : (
@@ -594,6 +600,7 @@ export function SuperAdminAnalytics({
                           innerRadius={52}
                           outerRadius={78}
                           paddingAngle={2}
+                          stroke="none"
                         >
                           {computed.sourceBreakdown.map((entry, idx) => (
                             <Cell key={entry.name} fill={SOURCE_COLORS[idx]} />
@@ -602,15 +609,17 @@ export function SuperAdminAnalytics({
                         <Tooltip
                           contentStyle={{
                             borderRadius: 10,
-                            border: '1px solid #E5E7EB',
+                            border: '1px solid #C9A889',
                             fontSize: 12,
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: '#FFF8F0',
+                            color: '#432818',
                           }}
+                          itemStyle={{ color: '#432818' }}
                         />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="w-full pt-3 border-t border-neutral-100 grid grid-cols-3 gap-2 text-xs">
+                  <div className="w-full pt-3 border-t border-[#7F5539]/20 grid grid-cols-3 gap-2 text-xs">
                     {computed.sourceBreakdown.map((s, idx) => {
                       const pct =
                         computed.totalWindowScans > 0
@@ -618,15 +627,15 @@ export function SuperAdminAnalytics({
                           : 0;
                       return (
                         <div key={s.name} className="text-center">
-                          <div className="inline-flex items-center gap-1.5 text-neutral-600">
+                          <div className="inline-flex items-center gap-1.5 text-[#6C4832]">
                             <span
                               className="w-2 h-2 rounded-xs shrink-0"
                               style={{ backgroundColor: SOURCE_COLORS[idx] }}
                             />
                             <span className="truncate">{s.name}</span>
                           </div>
-                          <p className="mt-0.5 font-mono tabular-nums font-semibold text-[#111315]">
-                            {s.value} <span className="text-neutral-400 font-normal">({pct}%)</span>
+                          <p className="mt-0.5 font-mono tabular-nums font-semibold text-[#432818]">
+                            {s.value} <span className="text-[#6C4832] font-normal">({pct}%)</span>
                           </p>
                         </div>
                       );
@@ -640,15 +649,15 @@ export function SuperAdminAnalytics({
           {/* Venue Leaderboard Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Top Venues by Revenue */}
-            <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 min-w-0">
-              <h3 className="text-sm sm:text-base font-semibold text-[#111315]">
+            <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5 min-w-0">
+              <h3 className="text-sm sm:text-base font-semibold text-[#432818]">
                 Top Venues by Revenue
               </h3>
-              <p className="text-xs text-neutral-500 mt-0.5 mb-4">
+              <p className="text-xs text-[#6C4832] mt-0.5 mb-4">
                 Monthly plan value + in-app guest order &amp; payment revenue
               </p>
               {computed.topVenuesByRevenue.length === 0 ? (
-                <div className="h-56 flex items-center justify-center text-xs text-neutral-500 border border-dashed border-neutral-200 rounded-xl">
+                <div className="h-56 flex items-center justify-center text-xs text-[#6C4832] border border-dashed border-[#7F5539]/30 rounded-xl bg-[#FFF8F0]">
                   No venue revenue data yet.
                 </div>
               ) : (
@@ -659,11 +668,11 @@ export function SuperAdminAnalytics({
                       layout="vertical"
                       margin={{ top: 0, right: 12, left: 0, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" horizontal={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#C9A889" horizontal={false} />
                       <XAxis
                         type="number"
                         tickFormatter={formatCompactInr}
-                        tick={{ fontSize: 11, fill: '#6B7280' }}
+                        tick={{ fontSize: 11, fill: '#6C4832' }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -671,7 +680,7 @@ export function SuperAdminAnalytics({
                         type="category"
                         dataKey="name"
                         width={96}
-                        tick={{ fontSize: 11, fill: '#111315' }}
+                        tick={{ fontSize: 11, fill: '#432818' }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -682,23 +691,25 @@ export function SuperAdminAnalytics({
                         ]}
                         contentStyle={{
                           borderRadius: 10,
-                          border: '1px solid #E5E7EB',
+                          border: '1px solid #C9A889',
                           fontSize: 12,
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: '#FFF8F0',
+                          color: '#432818',
                         }}
+                        itemStyle={{ color: '#432818' }}
                       />
                       <Bar
                         dataKey="subscription"
                         name="Subscription Plan"
                         stackId="vrev"
-                        fill="#111315"
+                        fill="#432818"
                         radius={[0, 0, 0, 0]}
                       />
                       <Bar
                         dataKey="dining"
                         name="Dining Volume"
                         stackId="vrev"
-                        fill="#0F6E52"
+                        fill="#7F5539"
                         radius={[0, 4, 4, 0]}
                       />
                     </BarChart>
@@ -708,15 +719,15 @@ export function SuperAdminAnalytics({
             </div>
 
             {/* Top Venues by Scans & Clicks */}
-            <div className="bg-white border border-neutral-200 rounded-xl p-4 sm:p-5 min-w-0">
-              <h3 className="text-sm sm:text-base font-semibold text-[#111315]">
+            <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-4 sm:p-5 min-w-0">
+              <h3 className="text-sm sm:text-base font-semibold text-[#432818]">
                 Top Venues by Scans &amp; Clicks
               </h3>
-              <p className="text-xs text-neutral-500 mt-0.5 mb-4">
+              <p className="text-xs text-[#6C4832] mt-0.5 mb-4">
                 Total page views vs. action card clicks per restaurant
               </p>
               {!hasVenueScanData ? (
-                <div className="h-56 sm:h-60 flex items-center justify-center text-xs text-neutral-500 border border-dashed border-neutral-200 rounded-xl">
+                <div className="h-56 sm:h-60 flex items-center justify-center text-xs text-[#6C4832] border border-dashed border-[#7F5539]/30 rounded-xl bg-[#FFF8F0]">
                   Scan data will appear here once guests tap NFC cards or scan QR codes.
                 </div>
               ) : (
@@ -727,11 +738,11 @@ export function SuperAdminAnalytics({
                       layout="vertical"
                       margin={{ top: 0, right: 12, left: 0, bottom: 0 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" horizontal={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#C9A889" horizontal={false} />
                       <XAxis
                         type="number"
                         allowDecimals={false}
-                        tick={{ fontSize: 11, fill: '#6B7280' }}
+                        tick={{ fontSize: 11, fill: '#6C4832' }}
                         axisLine={false}
                         tickLine={false}
                       />
@@ -739,20 +750,22 @@ export function SuperAdminAnalytics({
                         type="category"
                         dataKey="name"
                         width={96}
-                        tick={{ fontSize: 11, fill: '#111315' }}
+                        tick={{ fontSize: 11, fill: '#432818' }}
                         axisLine={false}
                         tickLine={false}
                       />
                       <Tooltip
                         contentStyle={{
                           borderRadius: 10,
-                          border: '1px solid #E5E7EB',
+                          border: '1px solid #C9A889',
                           fontSize: 12,
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: '#FFF8F0',
+                          color: '#432818',
                         }}
+                        itemStyle={{ color: '#432818' }}
                       />
-                      <Bar dataKey="scans" name="Page Scans" fill="#0F6E52" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="clicks" name="Link Clicks" fill="#94A3B8" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="scans" name="Page Scans" fill="#7F5539" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="clicks" name="Link Clicks" fill="#B08968" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
