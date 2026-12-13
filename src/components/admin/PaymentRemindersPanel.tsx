@@ -178,14 +178,14 @@ export function PaymentRemindersPanel({
       {/* Admin Alert Contact Settings */}
       <form
         onSubmit={(e) => void handleSettingsSubmit(e)}
-        className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5 space-y-4"
+        className="bg-surface border border-line rounded-[var(--radius-card)] p-5 space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#432818]">
+            <h2 className="text-sm font-semibold text-ink">
               Platform Alert Contacts (Notify Us + Owners)
             </h2>
-            <p className="text-xs text-[#6C4832] mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               Whenever a payment is late, owners get an in-app dashboard banner and you are CC’d on
               emails or notified via your admin WhatsApp.
             </p>
@@ -193,7 +193,7 @@ export function PaymentRemindersPanel({
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-50 self-start sm:self-auto cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 self-start sm:self-auto cursor-pointer transition-colors"
           >
             <Save className="w-3.5 h-3.5" />
             <span>{savingSettings ? 'Saving...' : 'Save Settings'}</span>
@@ -202,7 +202,7 @@ export function PaymentRemindersPanel({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#6C4832] mb-1">
+            <label className="block text-xs font-medium text-muted mb-1">
               Our Admin Alert Email (CC’d on reminders)
             </label>
             <input
@@ -210,11 +210,11 @@ export function PaymentRemindersPanel({
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
               placeholder="billing@visionstack.app"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/60 focus:outline-none focus:border-[#7F5539]"
+              className="w-full px-3 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#6C4832] mb-1">
+            <label className="block text-xs font-medium text-muted mb-1">
               Our Admin WhatsApp Number (with country code)
             </label>
             <input
@@ -222,39 +222,39 @@ export function PaymentRemindersPanel({
               value={adminWhatsApp}
               onChange={(e) => setAdminWhatsApp(e.target.value)}
               placeholder="+91 98200 12345"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/60 focus:outline-none focus:border-[#7F5539]"
+              className="w-full px-3 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
             />
           </div>
         </div>
 
-        <label className="inline-flex items-center gap-2.5 text-xs text-[#6C4832] cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2.5 text-xs text-muted cursor-pointer select-none">
           <input
             type="checkbox"
             checked={autoRemind}
             onChange={(e) => setAutoRemind(e.target.checked)}
-            className="w-4 h-4 rounded border-[#7F5539]/35 accent-[#7F5539]"
+            className="w-4 h-4 rounded border-line accent-[var(--primary)]"
           />
           <span>
             Automatically post an in-app payment reminder when I mark a restaurant as{' '}
-            <strong className="font-semibold text-[#432818]">Past due</strong>
+            <strong className="font-semibold text-ink">Past due</strong>
           </span>
         </label>
       </form>
 
       {/* Overdue & Due Soon Accounts */}
-      <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-        <div className="p-5 border-b border-[#7F5539]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+        <div className="p-5 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-red-700/10 border border-red-700/25 text-red-800 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-[var(--radius-input)] bg-red-700/10 dark:bg-red-500/15 border border-red-700/25 dark:border-red-500/35 text-red-800 dark:text-red-300 flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#432818]">
+              <h2 className="text-sm font-semibold text-ink">
                 Overdue &amp; Due-Soon Payments ({overdueList.length} overdue · {dueSoonList.length} due
                 soon)
               </h2>
-              <p className="text-xs text-[#6C4832]">
-                Set a restaurant’s status to <strong className="text-[#432818]">Past due</strong> or assign a due date in the
+              <p className="text-xs text-muted">
+                Set a restaurant’s status to <strong className="text-ink">Past due</strong> or assign a due date in the
                 Restaurants tab to trigger reminders.
               </p>
             </div>
@@ -265,7 +265,7 @@ export function PaymentRemindersPanel({
               type="button"
               disabled={sendingAll}
               onClick={() => void handleBatchSend()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-50 self-start sm:self-auto whitespace-nowrap cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 self-start sm:self-auto whitespace-nowrap cursor-pointer transition-colors"
             >
               <BellRing className="w-3.5 h-3.5" />
               <span>
@@ -279,14 +279,14 @@ export function PaymentRemindersPanel({
 
         {attentionList.length === 0 ? (
           <div className="p-10 text-center">
-            <CheckCircle2 className="w-8 h-8 text-[#7F5539] mx-auto mb-2 opacity-80" />
-            <p className="text-sm font-medium text-[#432818]">All accounts are up to date</p>
-            <p className="text-xs text-[#6C4832] mt-1">
+            <CheckCircle2 className="w-8 h-8 text-accent mx-auto mb-2 opacity-80" />
+            <p className="text-sm font-medium text-ink">All accounts are up to date</p>
+            <p className="text-xs text-muted mt-1">
               No restaurants are currently marked past due or due within the next 7 days.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[#7F5539]/15">
+          <div className="divide-y divide-line">
             {attentionList.map((r) => {
               const sub = subMap[r.id];
               const overdue = isSubscriptionOverdue(sub);
@@ -299,22 +299,22 @@ export function PaymentRemindersPanel({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold text-sm text-[#432818]">{r.name}</p>
+                        <p className="font-semibold text-sm text-ink">{r.name}</p>
                         <span
                           className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
                             overdue
-                              ? 'bg-red-700/10 text-red-900 border-red-700/25'
-                              : 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/30'
+                              ? 'bg-red-700/10 dark:bg-red-500/15 text-red-900 dark:text-red-300 border-red-700/25 dark:border-red-500/35'
+                              : 'bg-accent/15 text-accent border-accent/30'
                           }`}
                         >
                           {overdue ? 'Past due' : 'Due soon'}
                         </span>
-                        <span className="text-xs font-mono tabular-nums text-[#6C4832]">
+                        <span className="text-xs font-mono tabular-nums text-muted">
                           ₹{(sub?.monthlyPrice ?? PLAN_CATALOG.starter.price).toLocaleString('en-IN')}/mo ·{' '}
                           {sub?.plan ?? 'starter'}
                         </span>
                       </div>
-                      <p className="text-xs text-[#6C4832] mt-0.5">
+                      <p className="text-xs text-muted mt-0.5">
                         Owner: {ownerEmail || 'No email'}
                         {ownerPhone ? ` · ${ownerPhone}` : ''}
                         {sub?.dueDate ? ` · Due ${sub.dueDate}` : ''}
@@ -329,7 +329,7 @@ export function PaymentRemindersPanel({
                     onChange={(e) =>
                       setDraftMessages((prev) => ({ ...prev, [r.id]: e.target.value }))
                     }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] focus:outline-none focus:border-[#7F5539] leading-relaxed"
+                    className="w-full px-3 py-2 text-xs rounded-[var(--radius-input)] border border-line bg-canvas text-ink focus:outline-none focus:border-accent leading-relaxed"
                   />
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -337,7 +337,7 @@ export function PaymentRemindersPanel({
                       type="button"
                       disabled={sendingId === `${r.id}:in_app`}
                       onClick={() => void handleDispatch(r, 'in_app')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] disabled:opacity-50 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover disabled:opacity-50 cursor-pointer transition-colors"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>
@@ -349,14 +349,14 @@ export function PaymentRemindersPanel({
                       type="button"
                       disabled={!ownerEmail || sendingId === `${r.id}:email`}
                       onClick={() => void handleDispatch(r, 'email')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] disabled:opacity-45 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink hover:bg-surface-hover disabled:opacity-45 cursor-pointer transition-colors"
                       title={
                         ownerEmail
                           ? `Email ${ownerEmail} and CC ${adminEmail}`
                           : 'Owner email not set'
                       }
                     >
-                      <Mail className="w-3.5 h-3.5 text-[#7F5539]" />
+                      <Mail className="w-3.5 h-3.5 text-accent" />
                       <span>Email Owner &amp; CC Us</span>
                     </button>
 
@@ -364,14 +364,14 @@ export function PaymentRemindersPanel({
                       type="button"
                       disabled={!ownerPhone || sendingId === `${r.id}:whatsapp`}
                       onClick={() => void handleDispatch(r, 'whatsapp')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:bg-[#F5E8DA] disabled:opacity-45 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink hover:bg-surface-hover disabled:opacity-45 cursor-pointer transition-colors"
                       title={
                         ownerPhone
                           ? `Open pre-filled WhatsApp message to ${ownerPhone}`
                           : 'Owner phone/WhatsApp not set'
                       }
                     >
-                      <MessageCircle className="w-3.5 h-3.5 text-[#7F5539]" />
+                      <MessageCircle className="w-3.5 h-3.5 text-accent" />
                       <span>WhatsApp Owner</span>
                     </button>
 
@@ -379,9 +379,9 @@ export function PaymentRemindersPanel({
                       <button
                         type="button"
                         onClick={() => handleAlertAdminWhatsApp(r)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#6C4832] hover:text-[#432818] cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-muted hover:text-ink cursor-pointer transition-colors"
                       >
-                        <MessageCircle className="w-3.5 h-3.5 text-[#7F5539]" />
+                        <MessageCircle className="w-3.5 h-3.5 text-accent" />
                         <span>WhatsApp Us</span>
                       </button>
                     )}
@@ -394,13 +394,13 @@ export function PaymentRemindersPanel({
       </div>
 
       {/* Reminder Delivery Log */}
-      <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center justify-between gap-2">
+      <div className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-[#432818]">
+            <h2 className="text-sm font-semibold text-ink">
               Reminder History ({reminders.length})
             </h2>
-            <p className="text-xs text-[#6C4832]">
+            <p className="text-xs text-muted">
               In-app reminders appear immediately inside the owner’s dashboard until acknowledged or
               resolved.
             </p>
@@ -408,35 +408,35 @@ export function PaymentRemindersPanel({
         </div>
 
         {reminders.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#6C4832]">
+          <div className="p-8 text-center text-sm text-muted">
             No payment reminders sent yet.
           </div>
         ) : (
           <>
-            <div className="md:hidden divide-y divide-[#7F5539]/15">
+            <div className="md:hidden divide-y divide-line">
               {reminders.map((rem) => (
                 <div key={rem.id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-sm text-[#432818] truncate">{rem.restaurantName}</p>
-                      <p className="text-[11px] text-[#6C4832] truncate">
+                      <p className="font-semibold text-sm text-ink truncate">{rem.restaurantName}</p>
+                      <p className="text-[11px] text-muted truncate">
                         {rem.channel === 'in_app' ? 'In-App Banner' : rem.channel} ·{' '}
                         {rem.createdAt ? rem.createdAt.toLocaleDateString() : '—'}
                       </p>
                     </div>
-                    <span className="font-mono tabular-nums text-xs font-semibold text-[#432818] shrink-0">
+                    <span className="font-mono tabular-nums text-xs font-semibold text-ink shrink-0">
                       ₹{rem.amountDue.toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <p className="text-xs text-[#6C4832] line-clamp-2">{rem.message}</p>
+                  <p className="text-xs text-muted line-clamp-2">{rem.message}</p>
                   <div className="flex items-center justify-between gap-2 pt-1">
                     <span
                       className={`text-xs font-medium ${
                         rem.status === 'resolved'
-                          ? 'text-[#7F5539]'
+                          ? 'text-accent'
                           : rem.status === 'acknowledged'
-                          ? 'text-amber-800'
-                          : 'text-red-800'
+                          ? 'text-amber-800 dark:text-amber-300'
+                          : 'text-red-800 dark:text-red-300'
                       }`}
                     >
                       {rem.status === 'resolved'
@@ -457,7 +457,7 @@ export function PaymentRemindersPanel({
                             setResolvingId(null);
                           }
                         }}
-                        className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-lg bg-[#7F5539] text-white text-xs font-medium hover:bg-[#6A452E] disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 min-h-[36px] px-3 py-1 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-medium hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
                       >
                         <Check className="w-3 h-3" />
                         <span>Mark Paid</span>
@@ -469,7 +469,7 @@ export function PaymentRemindersPanel({
             </div>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-[#FFF8F0] border-b border-[#7F5539]/20 text-xs text-[#6C4832]">
+                <thead className="bg-canvas border-b border-line text-xs text-muted">
                   <tr>
                     <th className="text-left font-medium px-5 py-3">Restaurant</th>
                     <th className="text-left font-medium px-5 py-3">Channel</th>
@@ -479,29 +479,29 @@ export function PaymentRemindersPanel({
                     <th className="text-right font-medium px-5 py-3">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#7F5539]/15">
+                <tbody className="divide-y divide-line">
                   {reminders.map((rem) => (
-                    <tr key={rem.id} className="hover:bg-[#FFF8F0]/60">
+                    <tr key={rem.id} className="hover:bg-surface-hover/60">
                       <td className="px-5 py-3">
-                        <p className="font-medium text-[#432818]">{rem.restaurantName}</p>
-                        <p className="text-[11px] text-[#6C4832] truncate max-w-xs">
+                        <p className="font-medium text-ink">{rem.restaurantName}</p>
+                        <p className="text-[11px] text-muted truncate max-w-xs">
                           {rem.ownerEmail} · {rem.message}
                         </p>
                       </td>
-                      <td className="px-5 py-3 text-xs capitalize text-[#6C4832] whitespace-nowrap">
+                      <td className="px-5 py-3 text-xs capitalize text-muted whitespace-nowrap">
                         {rem.channel === 'in_app' ? 'In-App Banner' : rem.channel}
                       </td>
-                      <td className="px-5 py-3 text-right font-mono tabular-nums text-xs text-[#432818]">
+                      <td className="px-5 py-3 text-right font-mono tabular-nums text-xs text-ink">
                         ₹{rem.amountDue.toLocaleString('en-IN')}
                       </td>
                       <td className="px-5 py-3 text-xs whitespace-nowrap">
                         <span
                           className={`font-medium ${
                             rem.status === 'resolved'
-                              ? 'text-[#7F5539]'
+                              ? 'text-accent'
                               : rem.status === 'acknowledged'
-                              ? 'text-amber-800'
-                              : 'text-red-800'
+                              ? 'text-amber-800 dark:text-amber-300'
+                              : 'text-red-800 dark:text-red-300'
                           }`}
                         >
                           {rem.status === 'resolved'
@@ -511,7 +511,7 @@ export function PaymentRemindersPanel({
                             : 'Unread'}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-right text-xs font-mono tabular-nums text-[#6C4832] whitespace-nowrap">
+                      <td className="px-5 py-3 text-right text-xs font-mono tabular-nums text-muted whitespace-nowrap">
                         {rem.createdAt ? rem.createdAt.toLocaleDateString() : '—'}
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">
@@ -527,13 +527,13 @@ export function PaymentRemindersPanel({
                                 setResolvingId(null);
                               }
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#7F5539] text-white text-xs font-medium hover:bg-[#6A452E] disabled:opacity-50 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-medium hover:bg-accent-hover disabled:opacity-50 cursor-pointer"
                           >
                             <Check className="w-3 h-3" />
                             <span>Mark Paid</span>
                           </button>
                         ) : (
-                          <span className="text-xs text-[#6C4832]">Closed</span>
+                          <span className="text-xs text-muted">Closed</span>
                         )}
                       </td>
                     </tr>
@@ -545,7 +545,7 @@ export function PaymentRemindersPanel({
         )}
       </div>
 
-      <p className="text-[11px] text-[#6C4832] leading-relaxed">
+      <p className="text-[11px] text-muted leading-relaxed">
         Note: In-app dashboard alerts deliver automatically via Firebase, while Email and WhatsApp
         buttons open pre-filled messages ready to send. Fully unattended background email or SMS
         delivery requires connecting a third-party messaging provider (such as Resend or Twilio).

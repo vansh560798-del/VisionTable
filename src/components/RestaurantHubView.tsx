@@ -394,7 +394,7 @@ export function RestaurantHubView({
         className: `${cardRadius} transition-colors duration-150 ${
           isDark
             ? 'text-[#FAFAFA] hover:bg-zinc-900 border border-transparent'
-            : 'text-[#432818] hover:bg-[#7F5539]/10 border border-transparent'
+            : 'text-[#26312C] hover:bg-[#142B24]/8 border border-transparent'
         }`,
       };
     }
@@ -404,7 +404,7 @@ export function RestaurantHubView({
         className: `${cardRadius} border transition-colors duration-150 ${
           isDark
             ? 'border-zinc-700 text-[#FAFAFA] hover:border-[#D4AF37]/50 bg-transparent'
-            : 'border-[#7F5539]/35 text-[#432818] hover:border-[#7F5539] bg-transparent'
+            : 'border-[#E6E1D5] text-[#26312C] hover:border-[#142B24] bg-transparent'
         }`,
       };
     }
@@ -416,7 +416,7 @@ export function RestaurantHubView({
           className: `${cardRadius} shadow-sm transition-all duration-150 hover:shadow-md ${
             isDark
               ? 'bg-[#18181B] border border-zinc-800/80 text-[#FAFAFA]'
-              : 'bg-[#E6CCB2] border border-[#7F5539]/20 text-[#432818]'
+              : 'bg-white border border-[#E6E1D5] text-[#26312C]'
           }`,
         };
       case 'filled':
@@ -424,7 +424,7 @@ export function RestaurantHubView({
           className: `${cardRadius} transition-colors duration-150 ${
             isDark
               ? 'bg-zinc-900 text-[#FAFAFA] hover:bg-zinc-800'
-              : 'bg-[#E6CCB2]/80 text-[#432818] hover:bg-[#E6CCB2]'
+              : 'bg-[#EBE6D9]/80 text-[#26312C] hover:bg-[#EBE6D9]'
           }`,
         };
       case 'glass':
@@ -432,7 +432,7 @@ export function RestaurantHubView({
           className: `${cardRadius} backdrop-blur-md border transition-colors duration-150 ${
             isDark
               ? 'bg-[#18181B]/75 border-zinc-800 text-[#FAFAFA] hover:border-[#D4AF37]/40'
-              : 'bg-[#E6CCB2]/75 border-[#7F5539]/25 text-[#432818] shadow-xs hover:bg-[#E6CCB2]/95'
+              : 'bg-white/80 border-[#E6E1D5] text-[#26312C] shadow-xs hover:bg-white/95'
           }`,
         };
       case 'bordered':
@@ -441,7 +441,7 @@ export function RestaurantHubView({
           className: `${cardRadius} border transition-colors duration-150 ${
             isDark
               ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA] hover:border-[#D4AF37]/40'
-              : 'bg-[#E6CCB2] border-[#7F5539]/25 text-[#432818] hover:border-[#7F5539]/45'
+              : 'bg-white border-[#E6E1D5] text-[#26312C] hover:border-[#142B24]/45'
           }`,
         };
     }
@@ -450,9 +450,9 @@ export function RestaurantHubView({
   const hasBanner = isValidImageSrc(restaurant.bannerUrl) && !failedImages['banner'];
   const hasLogo = isValidImageSrc(restaurant.logoUrl) && !failedImages['logo'];
 
-  const textMuted = isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]';
-  const surfaceBorder = isDark ? 'border-zinc-800' : 'border-[#7F5539]/25';
-  const surfaceBg = isDark ? 'bg-[#18181B]' : 'bg-[#E6CCB2]';
+  const textMuted = isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]';
+  const surfaceBorder = isDark ? 'border-zinc-800' : 'border-[#E6E1D5]';
+  const surfaceBg = isDark ? 'bg-[#18181B]' : 'bg-white';
 
   const socialItems = [
     restaurant.instagramUrl
@@ -472,7 +472,7 @@ export function RestaurantHubView({
   return (
     <div
       className={`${compactPreview ? 'min-h-full' : 'min-h-screen'} w-full transition-colors duration-200 ${
-        isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+        isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'
       }`}
       style={{ backgroundColor: theme.backgroundColor }}
     >
@@ -502,7 +502,7 @@ export function RestaurantHubView({
               {/* Cover Banner */}
               <div
                 className={`relative w-full ${compactPreview ? 'h-40' : 'h-56 sm:h-64'} overflow-hidden ${
-                  isDark ? 'bg-zinc-900' : 'bg-[#DEC0A3]'
+                  isDark ? 'bg-zinc-900' : 'bg-[#EBE6D9]'
                 }`}
               >
                 {hasBanner ? (
@@ -542,7 +542,7 @@ export function RestaurantHubView({
                     compactPreview ? 'w-16 h-16 -mt-8 text-lg' : 'w-20 h-20 -mt-10 text-xl'
                   } rounded-2xl border-4 overflow-hidden flex items-center justify-center font-semibold shadow-sm`}
                   style={{
-                    borderColor: compactPreview ? theme.backgroundColor : isDark ? '#18181B' : '#E6CCB2',
+                    borderColor: compactPreview ? theme.backgroundColor : isDark ? '#18181B' : '#FFFFFF',
                     backgroundColor: hasLogo ? '#FFFFFF' : theme.primaryColor,
                     color: primaryTextColor,
                   }}
@@ -613,7 +613,7 @@ export function RestaurantHubView({
                           rel={s.href.startsWith('tel:') ? undefined : 'noopener noreferrer'}
                           aria-label={s.label}
                           className={`min-w-[40px] min-h-[40px] rounded-xl border ${surfaceBorder} flex items-center justify-center transition-colors ${
-                            isDark ? 'hover:bg-white/10 text-neutral-200' : 'hover:bg-[#DEC0A3] text-[#432818]'
+                            isDark ? 'hover:bg-white/10 text-neutral-200' : 'hover:bg-[#EBE6D9] text-[#26312C]'
                           }`}
                         >
                           <Icon className="w-4 h-4" />
@@ -649,7 +649,7 @@ export function RestaurantHubView({
                       type="button"
                       onClick={() => setWaiterOpen(true)}
                       className={`min-h-[62px] px-2 py-2.5 ${cardRadius} border ${surfaceBorder} ${surfaceBg} flex flex-col items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold leading-tight text-center transition-colors cursor-pointer ${
-                        isDark ? 'hover:bg-zinc-800/80 text-[#FAFAFA]' : 'hover:bg-[#DEC0A3] text-[#432818]'
+                        isDark ? 'hover:bg-zinc-800/80 text-[#FAFAFA]' : 'hover:bg-[#EBE6D9] text-[#26312C]'
                       }`}
                     >
                       <BellRing className="w-4 h-4 shrink-0" style={{ color: theme.primaryColor }} />
@@ -662,7 +662,7 @@ export function RestaurantHubView({
                         setPayOpen(true);
                       }}
                       className={`min-h-[62px] px-2 py-2.5 ${cardRadius} border ${surfaceBorder} ${surfaceBg} flex flex-col items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold leading-tight text-center transition-colors cursor-pointer ${
-                        isDark ? 'hover:bg-zinc-800/80 text-[#FAFAFA]' : 'hover:bg-[#DEC0A3] text-[#432818]'
+                        isDark ? 'hover:bg-zinc-800/80 text-[#FAFAFA]' : 'hover:bg-[#EBE6D9] text-[#26312C]'
                       }`}
                     >
                       <Wallet className="w-4 h-4 shrink-0" style={{ color: theme.primaryColor }} />
@@ -768,7 +768,7 @@ export function RestaurantHubView({
 
                         <ChevronRight
                           className={`w-4 h-4 shrink-0 ${
-                            isFeatured ? 'opacity-75' : isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                            isFeatured ? 'opacity-75' : isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                           }`}
                         />
                       </button>
@@ -906,7 +906,7 @@ export function RestaurantHubView({
                         ? 'font-semibold'
                         : isDark
                         ? 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-                        : 'text-[#6C4832] hover:text-[#432818]'
+                        : 'text-[#52645A] hover:text-[#26312C]'
                     }`}
                     style={
                       dietaryFilter === d
@@ -1099,7 +1099,7 @@ export function RestaurantHubView({
                                 {hasImg && (
                                   <div
                                     className={`w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden ${
-                                      isDark ? 'bg-zinc-900' : 'bg-[#FFF8F0]'
+                                      isDark ? 'bg-zinc-900' : 'bg-[#EBE6D9]'
                                     }`}
                                   >
                                     <img
@@ -1132,17 +1132,17 @@ export function RestaurantHubView({
             className={`rounded-2xl backdrop-blur-md border px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3 ${
               isDark
                 ? 'bg-[#18181B]/95 text-[#FAFAFA] border-zinc-800'
-                : 'bg-[#E6CCB2]/95 text-[#432818] border-[#7F5539]/30'
+                : 'bg-white/95 text-[#26312C] border-[#E6E1D5]'
             }`}
           >
             <div className="min-w-0 pl-1">
-              <p className={`text-xs truncate ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs truncate ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 {cartCount} {cartCount === 1 ? 'dish' : 'dishes'}
                 {tableNumber ? ` · Table #${tableNumber}` : ''}
               </p>
               <p
                 className={`text-sm font-bold font-mono tabular-nums ${
-                  isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+                  isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'
                 }`}
               >
                 {formatCurrency(cartTotal, currency)}

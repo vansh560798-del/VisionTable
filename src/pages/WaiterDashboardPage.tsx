@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { VisionStackLogo } from '../components/VisionStackLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import {
   getOwnerRestaurants,
   getWaiterAssignedRestaurants,
@@ -55,28 +57,29 @@ const TABLE_STATUS_META: Record<
 > = {
   available: {
     label: 'Available',
-    badge: 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/30',
-    cardBorder: 'border-[#7F5539]/25',
+    badge: 'bg-accent/15 text-accent border-accent/30',
+    cardBorder: 'border-accent/35',
   },
   occupied: {
     label: 'Seated',
-    badge: 'bg-sky-700/12 text-sky-900 border-sky-700/30',
-    cardBorder: 'border-sky-700/35',
+    badge: 'bg-surface-alt text-ink border-line',
+    cardBorder: 'border-ink/30',
   },
   needs_service: {
     label: 'Needs Service',
-    badge: 'bg-red-700 text-white border-red-800',
-    cardBorder: 'border-red-700/60',
+    badge: 'bg-red-700 dark:bg-red-600 text-white border-red-800 dark:border-red-500',
+    cardBorder: 'border-red-700/60 dark:border-red-500/60',
   },
   reserved: {
     label: 'Reserved',
-    badge: 'bg-amber-700/12 text-amber-900 border-amber-700/30',
-    cardBorder: 'border-amber-700/35',
+    badge:
+      'bg-amber-700/12 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300 border-amber-700/30 dark:border-amber-400/40',
+    cardBorder: 'border-amber-700/35 dark:border-amber-400/40',
   },
   cleaning: {
     label: 'Clearing',
-    badge: 'bg-[#FFF8F0] text-[#6C4832] border-[#7F5539]/25',
-    cardBorder: 'border-[#7F5539]/25',
+    badge: 'bg-canvas text-muted border-line',
+    cardBorder: 'border-line',
   },
 };
 
@@ -86,26 +89,28 @@ const ORDER_STATUS_META: Record<
 > = {
   pending: {
     label: 'New Order',
-    badge: 'bg-amber-700/12 text-amber-900 border-amber-700/30',
+    badge:
+      'bg-amber-700/12 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300 border-amber-700/30 dark:border-amber-400/40',
     nextAction: { status: 'preparing', label: 'Send to Kitchen' },
   },
   preparing: {
     label: 'Preparing',
-    badge: 'bg-sky-700/12 text-sky-900 border-sky-700/30',
+    badge: 'bg-surface-alt text-ink border-line',
     nextAction: { status: 'served', label: 'Mark Served' },
   },
   served: {
     label: 'Served',
-    badge: 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/30',
+    badge: 'bg-accent/15 text-accent border-accent/30',
     nextAction: { status: 'completed', label: 'Complete Table Ticket' },
   },
   completed: {
     label: 'Completed',
-    badge: 'bg-[#FFF8F0] text-[#6C4832] border-[#7F5539]/25',
+    badge: 'bg-canvas text-muted border-line',
   },
   canceled: {
     label: 'Canceled',
-    badge: 'bg-red-700/12 text-red-800 border-red-700/30',
+    badge:
+      'bg-red-700/12 dark:bg-red-500/15 text-red-800 dark:text-red-300 border-red-700/30 dark:border-red-500/35',
   },
 };
 
@@ -402,8 +407,8 @@ export function WaiterDashboardPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FFF8F0] flex items-center justify-center">
-        <p className="text-sm text-[#6C4832]">Loading waiter console...</p>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <p className="text-sm text-muted">Loading waiter console...</p>
       </div>
     );
   }
@@ -413,21 +418,19 @@ export function WaiterDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF8F0] text-[#432818] flex flex-col">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col">
       {/* Compact Floor Service Top Bar */}
-      <header className="sticky top-0 z-40 h-14 sm:h-16 bg-[#E6CCB2]/95 backdrop-blur-md text-[#432818] border-b border-[#7F5539]/25 px-3 sm:px-6 flex items-center">
+      <header className="sticky top-0 z-40 h-14 sm:h-16 bg-surface/95 backdrop-blur-md text-ink border-b border-line px-3 sm:px-6 flex items-center">
         <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 sm:gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#432818] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              aria-label="VisionStack Home"
             >
-              <span className="w-6 h-6 rounded-md bg-[#7F5539] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                V
-              </span>
-              <span className="hidden xs:inline sm:inline">VisionStack</span>
+              <VisionStackLogo size="sm" />
             </Link>
-            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#7F5539]/15 border border-[#7F5539]/30 text-[11px] font-semibold uppercase tracking-wider text-[#7F5539] whitespace-nowrap shrink-0">
+            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-accent/15 border border-accent/30 text-[11px] font-semibold uppercase tracking-wider text-accent whitespace-nowrap shrink-0">
               Waiter Console
             </span>
 
@@ -436,7 +439,7 @@ export function WaiterDashboardPage() {
                 value={activeId}
                 onChange={(e) => setActiveId(e.target.value)}
                 aria-label="Select assigned restaurant"
-                className="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] focus:outline-none focus:border-[#7F5539] max-w-[132px] sm:max-w-[200px] truncate"
+                className="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink focus:outline-none focus:border-accent max-w-[132px] sm:max-w-[200px] truncate"
               >
                 {venues.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -448,19 +451,21 @@ export function WaiterDashboardPage() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle compact />
+
             <button
               type="button"
               onClick={() => setSoundEnabled((s) => !s)}
-              className={`inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-2.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2 sm:px-2.5 rounded-[var(--radius-input)] border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 soundEnabled
-                  ? 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818]'
-                  : 'border-[#7F5539]/25 bg-transparent text-[#6C4832]'
+                  ? 'border-line bg-canvas text-ink hover:bg-surface-hover'
+                  : 'border-line bg-transparent text-muted hover:text-ink'
               }`}
               title={soundEnabled ? 'Mute floor alerts' : 'Enable alert chime'}
               aria-label={soundEnabled ? 'Mute floor alerts' : 'Enable alert chime'}
             >
               {soundEnabled ? (
-                <Volume2 className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
+                <Volume2 className="w-3.5 h-3.5 text-accent shrink-0" />
               ) : (
                 <VolumeX className="w-3.5 h-3.5 shrink-0" />
               )}
@@ -470,7 +475,7 @@ export function WaiterDashboardPage() {
             {(ownedVenues.length > 0 || isAdmin) && (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-1 min-h-[36px] px-2 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#7F5539] hover:border-[#7F5539] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 min-h-[36px] px-2 sm:px-3 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-semibold text-accent hover:border-accent whitespace-nowrap shrink-0"
               >
                 <span>Owner</span>
                 <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
@@ -480,24 +485,24 @@ export function WaiterDashboardPage() {
             {isAdmin && (
               <Link
                 to="/admin"
-                className="inline-flex items-center justify-center gap-1 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1 min-h-[36px] min-w-[36px] px-2 sm:px-3 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent whitespace-nowrap shrink-0"
                 title="Super Admin Console"
                 aria-label="Super Admin Console"
               >
-                <Shield className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
+                <Shield className="w-3.5 h-3.5 text-accent shrink-0" />
                 <span className="hidden sm:inline">Super Admin</span>
               </Link>
             )}
 
-            <div className="hidden lg:flex items-center gap-2 pl-2 ml-1 border-l border-[#7F5539]/25 text-right">
+            <div className="hidden lg:flex items-center gap-2 pl-2 ml-1 border-l border-line text-right">
               <div className="leading-tight">
-                <p className="text-xs font-semibold text-[#432818] truncate max-w-[140px]">
+                <p className="text-xs font-semibold text-ink truncate max-w-[140px]">
                   {assignments.find((a) => a.restaurantId === activeId)?.staffName ||
                     profile?.displayName ||
                     firebaseUser.displayName ||
                     'Waiter'}
                 </p>
-                <p className="text-[11px] text-[#6C4832] truncate max-w-[160px]">
+                <p className="text-[11px] text-muted truncate max-w-[160px]">
                   {isOwnerOfActive ? 'Owner in Waiter Mode' : 'Floor Staff'}
                 </p>
               </div>
@@ -506,7 +511,7 @@ export function WaiterDashboardPage() {
             <button
               type="button"
               onClick={() => void logout()}
-              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] shrink-0 cursor-pointer"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-surface-hover shrink-0 cursor-pointer"
               title="Sign out"
               aria-label="Sign out"
             >
@@ -519,26 +524,26 @@ export function WaiterDashboardPage() {
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-3.5 sm:px-6 pt-4 pb-24 sm:py-6 md:pb-8 space-y-5 sm:space-y-6">
         {loadingVenues ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
-            <div className="h-24 rounded-xl bg-[#E6CCB2]" />
-            <div className="h-24 rounded-xl bg-[#E6CCB2]" />
-            <div className="h-24 rounded-xl bg-[#E6CCB2]" />
-            <div className="h-24 rounded-xl bg-[#E6CCB2]" />
+            <div className="h-24 rounded-[var(--radius-card)] bg-surface border border-line" />
+            <div className="h-24 rounded-[var(--radius-card)] bg-surface border border-line" />
+            <div className="h-24 rounded-[var(--radius-card)] bg-surface border border-line" />
+            <div className="h-24 rounded-[var(--radius-card)] bg-surface border border-line" />
           </div>
         ) : !activeRestaurant ? (
-          <div className="max-w-lg mx-auto mt-10 bg-[#E6CCB2] border border-[#7F5539]/25 rounded-2xl p-8 text-center shadow-lg">
-            <div className="w-12 h-12 rounded-xl bg-[#7F5539]/15 border border-[#7F5539]/30 text-[#7F5539] flex items-center justify-center mx-auto mb-4">
+          <div className="max-w-lg mx-auto mt-10 bg-surface border border-line rounded-[var(--radius-card)] p-8 text-center shadow-lg">
+            <div className="w-12 h-12 rounded-[var(--radius-button)] bg-accent/15 border border-accent/30 text-accent flex items-center justify-center mx-auto mb-4">
               <BellRing className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-bold text-[#432818]">
+            <h1 className="text-2xl font-bold text-ink">
               Waiting for floor shift access
             </h1>
-            <p className="text-sm text-[#6C4832] mt-2 leading-relaxed">
+            <p className="text-sm text-muted mt-2 leading-relaxed">
               You are signed in as{' '}
-              <span className="font-mono font-semibold text-[#432818]">
+              <span className="font-mono font-semibold text-ink">
                 {firebaseUser.email}
               </span>
               . Ask your restaurant owner to add this exact Google email under{' '}
-              <strong className="text-[#432818]">Settings → Waiters &amp; Floor Staff</strong>.
+              <strong className="text-ink">Settings → Waiters &amp; Floor Staff</strong>.
             </p>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -551,10 +556,10 @@ export function WaiterDashboardPage() {
                   window.setTimeout(() => setCopiedEmail(false), 1800);
                   toast.success('Copied your email.');
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent cursor-pointer"
               >
                 {copiedEmail ? (
-                  <Check className="w-3.5 h-3.5 text-[#7F5539]" />
+                  <Check className="w-3.5 h-3.5 text-accent" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
                 )}
@@ -564,16 +569,16 @@ export function WaiterDashboardPage() {
               <button
                 type="button"
                 onClick={() => void loadVenues()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Refresh Assignments</span>
               </button>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[#7F5539]/20 text-xs text-[#6C4832]">
+            <div className="mt-6 pt-5 border-t border-line text-xs text-muted">
               Are you the restaurant owner setting up a new venue?{' '}
-              <Link to="/dashboard" className="text-[#7F5539] font-semibold hover:underline">
+              <Link to="/dashboard" className="text-accent font-semibold hover:underline">
                 Open Owner Setup
               </Link>
             </div>
@@ -583,22 +588,22 @@ export function WaiterDashboardPage() {
             {/* Live Floor Strip */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7F5539]">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent">
                   Live Service Shift · {activeRestaurant.name}
                 </p>
-                <h1 className="text-2xl font-bold tracking-tight text-[#432818]">
+                <h1 className="text-2xl font-bold tracking-tight text-ink">
                   Table Service &amp; Floor Dispatch
                 </h1>
               </div>
 
               <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-[#6C4832] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter table #, dish, UTR..."
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-[var(--radius-input)] border border-line bg-surface text-ink placeholder:text-muted/70 focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
@@ -608,10 +613,10 @@ export function WaiterDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSection('calls')}
-                className={`text-left rounded-xl p-4 border transition-colors cursor-pointer ${
+                className={`text-left rounded-[var(--radius-card)] p-4 border transition-colors cursor-pointer ${
                   pendingCallsCount > 0
-                    ? 'bg-red-700/12 text-red-900 border-red-700/45'
-                    : 'bg-[#E6CCB2] text-[#432818] border-[#7F5539]/25 hover:border-[#7F5539]/45'
+                    ? 'bg-red-700/12 dark:bg-red-500/15 text-red-900 dark:text-red-200 border-red-700/45 dark:border-red-500/45'
+                    : 'bg-surface text-ink border-line hover:border-accent/45'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-medium opacity-85">
@@ -627,16 +632,16 @@ export function WaiterDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSection('orders')}
-                className="text-left rounded-xl p-4 border border-[#7F5539]/25 bg-[#E6CCB2] hover:border-[#7F5539]/45 transition-colors cursor-pointer"
+                className="text-left rounded-[var(--radius-card)] p-4 border border-line bg-surface hover:border-accent/45 transition-colors cursor-pointer"
               >
-                <div className="flex items-center justify-between text-xs font-medium text-[#6C4832]">
+                <div className="flex items-center justify-between text-xs font-medium text-muted">
                   <span>Active Table Orders</span>
-                  <ChefHat className="w-4 h-4 text-[#7F5539]" />
+                  <ChefHat className="w-4 h-4 text-accent" />
                 </div>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#432818] mt-1.5">
+                <p className="text-2xl font-bold font-mono tabular-nums text-ink mt-1.5">
                   {openOrders.length}
                 </p>
-                <p className="text-[11px] text-[#6C4832] mt-0.5">
+                <p className="text-[11px] text-muted mt-0.5">
                   {tableOrders.filter((o) => o.status === 'pending').length} new ·{' '}
                   {tableOrders.filter((o) => o.status === 'preparing').length} in kitchen
                 </p>
@@ -645,23 +650,23 @@ export function WaiterDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSection('tables')}
-                className="text-left rounded-xl p-4 border border-[#7F5539]/25 bg-[#E6CCB2] hover:border-[#7F5539]/45 transition-colors cursor-pointer"
+                className="text-left rounded-[var(--radius-card)] p-4 border border-line bg-surface hover:border-accent/45 transition-colors cursor-pointer"
               >
-                <div className="flex items-center justify-between text-xs font-medium text-[#6C4832]">
+                <div className="flex items-center justify-between text-xs font-medium text-muted">
                   <span>Active Floor Tables</span>
-                  <Users className="w-4 h-4 text-[#7F5539]" />
+                  <Users className="w-4 h-4 text-accent" />
                 </div>
-                <p className="text-2xl font-bold font-mono tabular-nums text-[#432818] mt-1.5">
+                <p className="text-2xl font-bold font-mono tabular-nums text-ink mt-1.5">
                   {
                     activeTables.filter(
                       (t) => t.status === 'occupied' || t.status === 'needs_service'
                     ).length
                   }
-                  <span className="text-sm font-normal text-[#6C4832]">
+                  <span className="text-sm font-normal text-muted">
                     /{activeTables.length}
                   </span>
                 </p>
-                <p className="text-[11px] text-[#6C4832] mt-0.5">
+                <p className="text-[11px] text-muted mt-0.5">
                   {needsServiceTablesCount > 0
                     ? `${needsServiceTablesCount} flagged needs service`
                     : `${activeTables.filter((t) => t.status === 'available').length} ready to seat`}
@@ -671,25 +676,25 @@ export function WaiterDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSection('payments')}
-                className={`text-left rounded-xl p-4 border transition-colors cursor-pointer ${
+                className={`text-left rounded-[var(--radius-card)] p-4 border transition-colors cursor-pointer ${
                   pendingPayments.length > 0
-                    ? 'bg-[#7F5539]/15 text-[#432818] border-[#7F5539]/50'
-                    : 'bg-[#E6CCB2] text-[#432818] border-[#7F5539]/25 hover:border-[#7F5539]/45'
+                    ? 'bg-accent/15 text-ink border-accent/45'
+                    : 'bg-surface text-ink border-line hover:border-accent/45'
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-medium text-[#6C4832]">
+                <div className="flex items-center justify-between text-xs font-medium text-muted">
                   <span>Verify Table Payments</span>
-                  <Wallet className="w-4 h-4 text-[#7F5539]" />
+                  <Wallet className="w-4 h-4 text-accent" />
                 </div>
                 <p className="text-2xl font-bold font-mono tabular-nums mt-1.5">
                   {pendingPayments.length}
                 </p>
-                <p className="text-[11px] text-[#6C4832] mt-0.5">Submitted via app / UPI</p>
+                <p className="text-[11px] text-muted mt-0.5">Submitted via app / UPI</p>
               </button>
             </div>
 
             {/* Desktop & Tablet Mode Tabs */}
-            <div className="hidden md:inline-flex items-center p-1 rounded-xl border border-[#7F5539]/25 bg-[#E6CCB2] overflow-x-auto no-scrollbar max-w-full">
+            <div className="hidden md:inline-flex items-center p-1 rounded-[var(--radius-button)] border border-line bg-surface overflow-x-auto no-scrollbar max-w-full">
               {(
                 [
                   { id: 'board', label: 'Live Floor Board', icon: Sparkles },
@@ -705,10 +710,10 @@ export function WaiterDashboardPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setSection(tab.id)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-input)] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       section === tab.id
-                        ? 'bg-[#7F5539] text-white'
-                        : 'text-[#6C4832] hover:text-[#432818]'
+                        ? 'bg-accent text-accent-fg'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -724,51 +729,51 @@ export function WaiterDashboardPage() {
                 {/* Left Column: Calls + Payments */}
                 <div className="lg:col-span-5 space-y-5">
                   {/* Urgent Waiter Calls */}
-                  <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-[#7F5539]/20 flex items-center justify-between">
+                  <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                    <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <BellRing className="w-4 h-4 text-[#7F5539]" />
-                        <h2 className="text-base font-semibold text-[#432818]">
+                        <BellRing className="w-4 h-4 text-accent" />
+                        <h2 className="text-base font-semibold text-ink">
                           Waiter Calls ({activeCalls.length})
                         </h2>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSection('calls')}
-                        className="text-xs font-medium text-[#7F5539] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-accent hover:underline cursor-pointer"
                       >
                         History
                       </button>
                     </div>
 
                     {activeCalls.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-[#6C4832]">
+                      <div className="p-6 text-center text-xs text-muted">
                         All tables attended. New calls ring here live.
                       </div>
                     ) : (
-                      <div className="divide-y divide-[#7F5539]/20">
+                      <div className="divide-y divide-line">
                         {activeCalls.map((call) => (
                           <div
                             key={call.id}
                             className={`p-4 space-y-2.5 ${
-                              call.status === 'pending' ? 'bg-[#7F5539]/10' : ''
+                              call.status === 'pending' ? 'bg-accent/10' : ''
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 rounded-md bg-[#7F5539] text-white text-xs font-mono font-bold">
+                                  <span className="px-2 py-0.5 rounded-md bg-accent text-accent-fg text-xs font-mono font-bold">
                                     Table #{call.tableNumber}
                                   </span>
-                                  <span className="text-xs font-semibold text-[#432818]">
+                                  <span className="text-xs font-semibold text-ink">
                                     {call.reason}
                                   </span>
                                 </div>
                                 {call.note && (
-                                  <p className="text-xs text-[#6C4832] mt-1">{call.note}</p>
+                                  <p className="text-xs text-muted mt-1">{call.note}</p>
                                 )}
                               </div>
-                              <span className="text-[11px] text-[#6C4832] inline-flex items-center gap-1 shrink-0">
+                              <span className="text-[11px] text-muted inline-flex items-center gap-1 shrink-0">
                                 <Clock className="w-3 h-3" />
                                 {formatTimeAgo(call.createdAt)}
                               </span>
@@ -780,7 +785,7 @@ export function WaiterDashboardPage() {
                                   type="button"
                                   disabled={busyId === call.id}
                                   onClick={() => void handleCallStatus(call.id, 'acknowledged')}
-                                  className="flex-1 min-h-[44px] sm:min-h-0 py-2 px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] cursor-pointer"
+                                  className="flex-1 min-h-[44px] sm:min-h-0 py-2 px-3 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent cursor-pointer"
                                 >
                                   On My Way
                                 </button>
@@ -789,7 +794,7 @@ export function WaiterDashboardPage() {
                                 type="button"
                                 disabled={busyId === call.id}
                                 onClick={() => void handleCallStatus(call.id, 'resolved')}
-                                className="flex-1 min-h-[44px] sm:min-h-0 py-2 px-3 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] inline-flex items-center justify-center gap-1 cursor-pointer"
+                                className="flex-1 min-h-[44px] sm:min-h-0 py-2 px-3 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover inline-flex items-center justify-center gap-1 cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Mark Resolved</span>
@@ -802,38 +807,38 @@ export function WaiterDashboardPage() {
                   </section>
 
                   {/* Pending Guest Payments */}
-                  <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-[#7F5539]/20 flex items-center justify-between">
+                  <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                    <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Wallet className="w-4 h-4 text-[#7F5539]" />
-                        <h2 className="text-base font-semibold text-[#432818]">
+                        <Wallet className="w-4 h-4 text-accent" />
+                        <h2 className="text-base font-semibold text-ink">
                           Payments to Confirm ({pendingPayments.length})
                         </h2>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSection('payments')}
-                        className="text-xs font-medium text-[#7F5539] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-accent hover:underline cursor-pointer"
                       >
                         View all
                       </button>
                     </div>
 
                     {pendingPayments.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-[#6C4832]">
+                      <div className="p-6 text-center text-xs text-muted">
                         No unverified app payments right now.
                       </div>
                     ) : (
-                      <div className="divide-y divide-[#7F5539]/20">
+                      <div className="divide-y divide-line">
                         {pendingPayments.map((payment) => (
-                          <div key={payment.id} className="p-4 space-y-2.5 bg-[#7F5539]/10">
+                          <div key={payment.id} className="p-4 space-y-2.5 bg-accent/10">
                             <div className="flex items-center justify-between gap-2">
                               <div>
-                                <p className="text-sm font-bold font-mono tabular-nums text-[#432818]">
+                                <p className="text-sm font-bold font-mono tabular-nums text-ink">
                                   {formatCurrency(payment.amount, currency)} · Table #
                                   {payment.tableNumber}
                                 </p>
-                                <p className="text-[11px] text-[#6C4832]">
+                                <p className="text-[11px] text-muted">
                                   {payment.method.replace('_', ' ').toUpperCase()}
                                   {payment.referenceId ? ` · UTR ${payment.referenceId}` : ''} ·{' '}
                                   {formatTimeAgo(payment.createdAt)}
@@ -845,7 +850,7 @@ export function WaiterDashboardPage() {
                                 type="button"
                                 disabled={busyId === payment.id}
                                 onClick={() => void handlePaymentAction(payment, 'verified')}
-                                className="flex-1 min-h-[44px] sm:min-h-0 py-2 px-3 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] inline-flex items-center justify-center gap-1 cursor-pointer"
+                                className="flex-1 min-h-[44px] sm:min-h-0 py-2 px-3 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover inline-flex items-center justify-center gap-1 cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Verify Received</span>
@@ -854,7 +859,7 @@ export function WaiterDashboardPage() {
                                 type="button"
                                 disabled={busyId === payment.id}
                                 onClick={() => void handlePaymentAction(payment, 'rejected')}
-                                className="min-h-[44px] sm:min-h-0 py-2 px-3.5 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:border-[#7F5539] cursor-pointer"
+                                className="min-h-[44px] sm:min-h-0 py-2 px-3.5 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink hover:border-accent cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -868,29 +873,29 @@ export function WaiterDashboardPage() {
 
                 {/* Right Column: Active Kitchen/Serving Queue + Floor Tables */}
                 <div className="lg:col-span-7 space-y-5">
-                  <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-                    <div className="px-5 py-3.5 border-b border-[#7F5539]/20 flex items-center justify-between">
+                  <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                    <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <ClipboardList className="w-4 h-4 text-[#7F5539]" />
-                        <h2 className="text-base font-semibold text-[#432818]">
+                        <ClipboardList className="w-4 h-4 text-accent" />
+                        <h2 className="text-base font-semibold text-ink">
                           Serving Queue ({openOrders.length})
                         </h2>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSection('orders')}
-                        className="text-xs font-medium text-[#7F5539] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-accent hover:underline cursor-pointer"
                       >
                         All orders
                       </button>
                     </div>
 
                     {openOrders.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-[#6C4832]">
+                      <div className="p-6 text-center text-xs text-muted">
                         No open table orders right now.
                       </div>
                     ) : (
-                      <div className="divide-y divide-[#7F5539]/20">
+                      <div className="divide-y divide-line">
                         {openOrders.map((order) => {
                           const meta = ORDER_STATUS_META[order.status] ?? ORDER_STATUS_META.pending;
                           return (
@@ -898,7 +903,7 @@ export function WaiterDashboardPage() {
                               <div className="flex items-start justify-between gap-2">
                                 <div>
                                   <div className="flex items-center flex-wrap gap-2">
-                                    <span className="px-2 py-0.5 rounded-md bg-[#7F5539] text-white text-xs font-mono font-bold">
+                                    <span className="px-2 py-0.5 rounded-md bg-accent text-accent-fg text-xs font-mono font-bold">
                                       Table #{order.tableNumber}
                                     </span>
                                     <span
@@ -907,15 +912,15 @@ export function WaiterDashboardPage() {
                                       {meta.label}
                                     </span>
                                     {order.guestName && (
-                                      <span className="text-xs text-[#6C4832]">
+                                      <span className="text-xs text-muted">
                                         · {order.guestName}
                                       </span>
                                     )}
                                   </div>
-                                  <ul className="mt-2 space-y-1 text-xs text-[#432818]">
+                                  <ul className="mt-2 space-y-1 text-xs text-ink">
                                     {order.items.map((item, idx) => (
                                       <li key={`${item.itemId}-${idx}`} className="font-medium">
-                                        <span className="font-mono text-[#7F5539]">
+                                        <span className="font-mono text-accent">
                                           {item.quantity}×
                                         </span>{' '}
                                         {item.name}
@@ -923,24 +928,24 @@ export function WaiterDashboardPage() {
                                     ))}
                                   </ul>
                                   {order.notes && (
-                                    <p className="mt-1.5 text-xs text-amber-900 font-medium">
+                                    <p className="mt-1.5 text-xs text-amber-800 dark:text-amber-300 font-medium">
                                       Note: {order.notes}
                                     </p>
                                   )}
                                 </div>
 
                                 <div className="text-right shrink-0">
-                                  <p className="text-sm font-bold font-mono tabular-nums text-[#432818]">
+                                  <p className="text-sm font-bold font-mono tabular-nums text-ink">
                                     {formatCurrency(order.totalAmount, currency)}
                                   </p>
-                                  <p className="text-[11px] text-[#6C4832]">
+                                  <p className="text-[11px] text-muted">
                                     {order.paymentStatus === 'paid'
                                       ? 'Paid'
                                       : order.paymentStatus === 'payment_sent'
                                       ? 'Payment sent'
                                       : 'Unpaid'}
                                   </p>
-                                  <p className="text-[11px] text-[#6C4832]/80 mt-0.5">
+                                  <p className="text-[11px] text-muted/80 mt-0.5">
                                     {formatTimeAgo(order.createdAt)}
                                   </p>
                                 </div>
@@ -956,7 +961,7 @@ export function WaiterDashboardPage() {
                                         status: meta.nextAction!.status,
                                       })
                                     }
-                                    className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-lg border border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] text-xs font-semibold hover:border-[#7F5539] cursor-pointer"
+                                    className="min-h-[44px] sm:min-h-0 px-3.5 py-2 rounded-[var(--radius-input)] border border-line bg-canvas text-ink text-xs font-semibold hover:border-accent cursor-pointer"
                                   >
                                     {meta.nextAction.label}
                                   </button>
@@ -968,7 +973,7 @@ export function WaiterDashboardPage() {
                                     onClick={() =>
                                       void handleOrderUpdate(order.id, { paymentStatus: 'paid' })
                                     }
-                                    className="min-h-[44px] sm:min-h-0 px-3 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] inline-flex items-center gap-1 cursor-pointer"
+                                    className="min-h-[44px] sm:min-h-0 px-3 py-2 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover inline-flex items-center gap-1 cursor-pointer"
                                   >
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                     <span>Mark Paid</span>
@@ -983,25 +988,25 @@ export function WaiterDashboardPage() {
                   </section>
 
                   {/* Quick Floor Status Tiles */}
-                  <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-5">
+                  <section className="bg-surface border border-line rounded-[var(--radius-card)] p-5">
                     <div className="flex items-center justify-between mb-3.5">
                       <div className="flex items-center gap-2">
-                        <LayoutGrid className="w-4 h-4 text-[#7F5539]" />
-                        <h2 className="text-base font-semibold text-[#432818]">
+                        <LayoutGrid className="w-4 h-4 text-accent" />
+                        <h2 className="text-base font-semibold text-ink">
                           Floor Tables ({activeTables.length})
                         </h2>
                       </div>
                       <button
                         type="button"
                         onClick={() => setSection('tables')}
-                        className="text-xs font-medium text-[#7F5539] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-accent hover:underline cursor-pointer"
                       >
                         Manage floor status
                       </button>
                     </div>
 
                     {activeTables.length === 0 ? (
-                      <p className="text-xs text-[#6C4832]">
+                      <p className="text-xs text-muted">
                         No active dining tables configured by the owner yet.
                       </p>
                     ) : (
@@ -1014,20 +1019,20 @@ export function WaiterDashboardPage() {
                           return (
                             <div
                               key={tbl.id}
-                              className={`rounded-xl border p-3 bg-[#FFF8F0] ${meta.cardBorder}`}
+                              className={`rounded-[var(--radius-card)] border p-3 bg-canvas ${meta.cardBorder}`}
                             >
                               <div className="flex items-center justify-between gap-1">
-                                <span className="font-semibold text-xs text-[#432818] truncate">
+                                <span className="font-semibold text-xs text-ink truncate">
                                   #{tbl.tableNumber} · {tbl.label}
                                 </span>
                                 {hasAlert && (
                                   <BellRing
-                                    className="w-3.5 h-3.5 text-red-700 shrink-0"
+                                    className="w-3.5 h-3.5 text-red-700 dark:text-red-400 shrink-0"
                                     aria-label="Active waiter call"
                                   />
                                 )}
                               </div>
-                              <p className="text-[11px] text-[#6C4832] mt-0.5 truncate">
+                              <p className="text-[11px] text-muted mt-0.5 truncate">
                                 {tbl.zone || 'Main Floor'} · {tbl.seats} seats
                               </p>
                               <select
@@ -1040,7 +1045,7 @@ export function WaiterDashboardPage() {
                                   )
                                 }
                                 aria-label={`Status for ${tbl.label}`}
-                                className="mt-2.5 w-full px-2 py-1.5 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-[11px] font-medium text-[#432818] focus:outline-none focus:border-[#7F5539] cursor-pointer"
+                                className="mt-2.5 w-full px-2 py-1.5 rounded-[var(--radius-input)] border border-line bg-surface text-[11px] font-medium text-ink focus:outline-none focus:border-accent cursor-pointer"
                               >
                                 <option value="available">Available</option>
                                 <option value="occupied">Seated</option>
@@ -1060,40 +1065,40 @@ export function WaiterDashboardPage() {
 
             {/* Dedicated Waiter Calls Feed */}
             {section === 'calls' && (
-              <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center gap-2">
-                  <BellRing className="w-4 h-4 text-[#7F5539]" />
-                  <h2 className="text-base font-semibold text-[#432818]">
+              <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                <div className="px-5 py-4 border-b border-line flex items-center gap-2">
+                  <BellRing className="w-4 h-4 text-accent" />
+                  <h2 className="text-base font-semibold text-ink">
                     All Waiter Calls ({filteredCalls.length})
                   </h2>
                 </div>
                 {filteredCalls.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#6C4832]">
+                  <div className="p-8 text-center text-xs text-muted">
                     No waiter calls recorded yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#7F5539]/20">
+                  <div className="divide-y divide-line">
                     {filteredCalls.map((call) => (
                       <div
                         key={call.id}
                         className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                          call.status === 'pending' ? 'bg-[#7F5539]/10' : ''
+                          call.status === 'pending' ? 'bg-accent/10' : ''
                         }`}
                       >
                         <div>
                           <div className="flex items-center flex-wrap gap-2">
-                            <span className="px-2 py-0.5 rounded-md bg-[#7F5539] text-white text-xs font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-accent text-accent-fg text-xs font-mono font-bold">
                               Table #{call.tableNumber}
                             </span>
-                            <span className="text-sm font-semibold text-[#432818]">
+                            <span className="text-sm font-semibold text-ink">
                               {call.reason}
                             </span>
-                            <span className="text-[11px] text-[#6C4832]">
+                            <span className="text-[11px] text-muted">
                               · {formatTimeAgo(call.createdAt)}
                             </span>
                           </div>
                           {call.note && (
-                            <p className="text-xs text-[#6C4832] mt-1">Note: {call.note}</p>
+                            <p className="text-xs text-muted mt-1">Note: {call.note}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
@@ -1102,7 +1107,7 @@ export function WaiterDashboardPage() {
                               type="button"
                               disabled={busyId === call.id}
                               onClick={() => void handleCallStatus(call.id, 'acknowledged')}
-                              className="px-3 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] cursor-pointer"
+                              className="px-3 py-2 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent cursor-pointer"
                             >
                               On My Way
                             </button>
@@ -1112,13 +1117,13 @@ export function WaiterDashboardPage() {
                               type="button"
                               disabled={busyId === call.id}
                               onClick={() => void handleCallStatus(call.id, 'resolved')}
-                              className="px-3.5 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] inline-flex items-center gap-1 cursor-pointer"
+                              className="px-3.5 py-2 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover inline-flex items-center gap-1 cursor-pointer"
                             >
                               <Check className="w-3.5 h-3.5" />
                               <span>Mark Resolved</span>
                             </button>
                           ) : (
-                            <span className="px-2.5 py-1 rounded-lg border border-[#7F5539]/30 bg-[#7F5539]/15 text-[11px] font-semibold text-[#7F5539]">
+                            <span className="px-2.5 py-1 rounded-[var(--radius-input)] border border-accent/30 bg-accent/15 text-[11px] font-semibold text-accent">
                               Resolved
                             </span>
                           )}
@@ -1132,19 +1137,19 @@ export function WaiterDashboardPage() {
 
             {/* Dedicated Table Orders Queue */}
             {section === 'orders' && (
-              <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center gap-2">
-                  <ClipboardList className="w-4 h-4 text-[#7F5539]" />
-                  <h2 className="text-base font-semibold text-[#432818]">
+              <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                <div className="px-5 py-4 border-b border-line flex items-center gap-2">
+                  <ClipboardList className="w-4 h-4 text-accent" />
+                  <h2 className="text-base font-semibold text-ink">
                     Table Orders ({filteredOrders.length})
                   </h2>
                 </div>
                 {filteredOrders.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#6C4832]">
+                  <div className="p-8 text-center text-xs text-muted">
                     No orders match your filter.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#7F5539]/20">
+                  <div className="divide-y divide-line">
                     {filteredOrders.map((order) => {
                       const meta = ORDER_STATUS_META[order.status] ?? ORDER_STATUS_META.pending;
                       return (
@@ -1152,23 +1157,23 @@ export function WaiterDashboardPage() {
                           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                             <div>
                               <div className="flex items-center flex-wrap gap-2">
-                                <span className="px-2 py-0.5 rounded-md bg-[#7F5539] text-white text-xs font-mono font-bold">
+                                <span className="px-2 py-0.5 rounded-md bg-accent text-accent-fg text-xs font-mono font-bold">
                                   Table #{order.tableNumber}
                                 </span>
                                 {order.guestName && (
-                                  <span className="text-xs font-medium text-[#6C4832]">
+                                  <span className="text-xs font-medium text-muted">
                                     · {order.guestName}
                                   </span>
                                 )}
-                                <span className="text-[11px] text-[#6C4832]/80">
+                                <span className="text-[11px] text-muted/80">
                                   · {formatTimeAgo(order.createdAt)}
                                 </span>
                               </div>
-                              <p className="text-xs text-[#432818] font-medium mt-1.5">
+                              <p className="text-xs text-ink font-medium mt-1.5">
                                 {order.items.map((i) => `${i.quantity}× ${i.name}`).join(' · ')}
                               </p>
                               {order.notes && (
-                                <p className="text-xs text-amber-900 mt-1 font-medium">
+                                <p className="text-xs text-amber-800 dark:text-amber-300 mt-1 font-medium">
                                   Kitchen note: {order.notes}
                                 </p>
                               )}
@@ -1176,10 +1181,10 @@ export function WaiterDashboardPage() {
 
                             <div className="flex items-center gap-3 shrink-0">
                               <div className="text-right">
-                                <p className="text-sm font-bold font-mono tabular-nums text-[#432818]">
+                                <p className="text-sm font-bold font-mono tabular-nums text-ink">
                                   {formatCurrency(order.totalAmount, currency)}
                                 </p>
-                                <p className="text-[11px] text-[#6C4832]">
+                                <p className="text-[11px] text-muted">
                                   {order.paymentStatus === 'paid'
                                     ? 'Paid'
                                     : order.paymentStatus === 'payment_sent'
@@ -1188,7 +1193,7 @@ export function WaiterDashboardPage() {
                                 </p>
                               </div>
                               <span
-                                className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${meta.badge}`}
+                                className={`px-2.5 py-1 rounded-[var(--radius-input)] border text-[11px] font-semibold ${meta.badge}`}
                               >
                                 {meta.label}
                               </span>
@@ -1209,10 +1214,10 @@ export function WaiterDashboardPage() {
                                     order.status === 'canceled'
                                   }
                                   onClick={() => void handleOrderUpdate(order.id, { status: st })}
-                                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:cursor-default ${
+                                  className={`px-2.5 py-1.5 rounded-[var(--radius-input)] text-[11px] font-semibold border transition-colors cursor-pointer disabled:cursor-default ${
                                     order.status === st
-                                      ? 'bg-[#7F5539] text-white border-[#7F5539]'
-                                      : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:text-[#432818]'
+                                      ? 'bg-accent text-accent-fg border-accent'
+                                      : 'border-line bg-canvas text-muted hover:text-ink'
                                   }`}
                                 >
                                   {ORDER_STATUS_META[st].label}
@@ -1227,7 +1232,7 @@ export function WaiterDashboardPage() {
                                 onClick={() =>
                                   void handleOrderUpdate(order.id, { paymentStatus: 'paid' })
                                 }
-                                className="px-3 py-1.5 rounded-lg bg-[#7F5539] text-white text-[11px] font-semibold hover:bg-[#6A452E] inline-flex items-center gap-1 cursor-pointer"
+                                className="px-3 py-1.5 rounded-[var(--radius-input)] bg-accent text-accent-fg text-[11px] font-semibold hover:bg-accent-hover inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Mark Paid</span>
@@ -1246,7 +1251,7 @@ export function WaiterDashboardPage() {
             {section === 'tables' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredTables.length === 0 ? (
-                  <div className="col-span-full bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl p-8 text-center text-xs text-[#6C4832]">
+                  <div className="col-span-full bg-surface border border-line rounded-[var(--radius-card)] p-8 text-center text-xs text-muted">
                     No active tables match your search.
                   </div>
                 ) : (
@@ -1262,22 +1267,22 @@ export function WaiterDashboardPage() {
                     return (
                       <div
                         key={tbl.id}
-                        className={`bg-[#E6CCB2] border rounded-xl p-4 space-y-3 ${meta.cardBorder}`}
+                        className={`bg-surface border rounded-[var(--radius-card)] p-4 space-y-3 ${meta.cardBorder}`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="px-2 py-0.5 rounded-md bg-[#7F5539] text-white text-xs font-mono font-bold">
+                              <span className="px-2 py-0.5 rounded-md bg-accent text-accent-fg text-xs font-mono font-bold">
                                 #{tbl.tableNumber}
                               </span>
-                              <h3 className="font-semibold text-[#432818]">{tbl.label}</h3>
+                              <h3 className="font-semibold text-ink">{tbl.label}</h3>
                             </div>
-                            <p className="text-xs text-[#6C4832] mt-1">
+                            <p className="text-xs text-muted mt-1">
                               {tbl.zone || 'Main Floor'} · {tbl.seats} seats
                             </p>
                           </div>
                           <span
-                            className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${meta.badge}`}
+                            className={`px-2.5 py-1 rounded-[var(--radius-input)] border text-[11px] font-semibold ${meta.badge}`}
                           >
                             {meta.label}
                           </span>
@@ -1286,12 +1291,12 @@ export function WaiterDashboardPage() {
                         {(tableCalls > 0 || tableOpenOrders > 0) && (
                           <div className="flex items-center gap-2 text-[11px] font-semibold">
                             {tableCalls > 0 && (
-                              <span className="px-2 py-0.5 rounded-md bg-red-700/12 text-red-800 border border-red-700/30">
+                              <span className="px-2 py-0.5 rounded-md bg-red-700/12 dark:bg-red-500/15 text-red-800 dark:text-red-300 border border-red-700/30 dark:border-red-500/35">
                                 {tableCalls} active call{tableCalls > 1 ? 's' : ''}
                               </span>
                             )}
                             {tableOpenOrders > 0 && (
-                              <span className="px-2 py-0.5 rounded-md bg-[#7F5539]/15 text-[#7F5539] border border-[#7F5539]/30">
+                              <span className="px-2 py-0.5 rounded-md bg-accent/15 text-accent border border-accent/30">
                                 {tableOpenOrders} open order{tableOpenOrders > 1 ? 's' : ''}
                               </span>
                             )}
@@ -1299,7 +1304,7 @@ export function WaiterDashboardPage() {
                         )}
 
                         {tbl.notes && (
-                          <p className="text-xs text-[#6C4832] bg-[#FFF8F0] border border-[#7F5539]/20 rounded-lg px-3 py-2">
+                          <p className="text-xs text-muted bg-canvas border border-line rounded-[var(--radius-input)] px-3 py-2">
                             {tbl.notes}
                           </p>
                         )}
@@ -1319,10 +1324,10 @@ export function WaiterDashboardPage() {
                               type="button"
                               disabled={busyId === tbl.id || tbl.status === st}
                               onClick={() => void handleTableStatusChange(tbl, st)}
-                              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer disabled:cursor-default ${
+                              className={`px-2.5 py-1.5 rounded-[var(--radius-input)] text-[11px] font-semibold border transition-colors cursor-pointer disabled:cursor-default ${
                                 tbl.status === st
-                                  ? 'bg-[#7F5539] text-white border-[#7F5539]'
-                                  : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:text-[#432818]'
+                                  ? 'bg-accent text-accent-fg border-accent'
+                                  : 'border-line bg-canvas text-muted hover:text-ink'
                               }`}
                             >
                               {TABLE_STATUS_META[st].label}
@@ -1330,14 +1335,14 @@ export function WaiterDashboardPage() {
                           ))}
                         </div>
 
-                        <div className="pt-2 border-t border-[#7F5539]/20 flex justify-end">
+                        <div className="pt-2 border-t border-line flex justify-end">
                           <button
                             type="button"
                             onClick={() => {
                               setEditingNoteTable(tbl);
                               setNoteDraft(tbl.notes || '');
                             }}
-                            className="text-xs font-medium text-[#6C4832] hover:text-[#432818] underline cursor-pointer"
+                            className="text-xs font-medium text-muted hover:text-ink underline cursor-pointer"
                           >
                             {tbl.notes ? 'Edit floor note' : 'Add floor note'}
                           </button>
@@ -1351,43 +1356,43 @@ export function WaiterDashboardPage() {
 
             {/* Dedicated Payments Verification View */}
             {section === 'payments' && (
-              <section className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#7F5539]/20 flex items-center gap-2">
-                  <Wallet className="w-4 h-4 text-[#7F5539]" />
-                  <h2 className="text-base font-semibold text-[#432818]">
+              <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                <div className="px-5 py-4 border-b border-line flex items-center gap-2">
+                  <Wallet className="w-4 h-4 text-accent" />
+                  <h2 className="text-base font-semibold text-ink">
                     Guest App &amp; UPI Payments ({filteredPayments.length})
                   </h2>
                 </div>
                 {filteredPayments.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#6C4832]">
+                  <div className="p-8 text-center text-xs text-muted">
                     No guest payment submissions yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#7F5539]/20">
+                  <div className="divide-y divide-line">
                     {filteredPayments.map((payment) => (
                       <div
                         key={payment.id}
                         className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                          payment.status === 'submitted' ? 'bg-[#7F5539]/10' : ''
+                          payment.status === 'submitted' ? 'bg-accent/10' : ''
                         }`}
                       >
                         <div>
                           <div className="flex items-center flex-wrap gap-2">
-                            <span className="text-sm font-bold font-mono tabular-nums text-[#432818]">
+                            <span className="text-sm font-bold font-mono tabular-nums text-ink">
                               {formatCurrency(payment.amount, currency)}
                             </span>
-                            <span className="px-2 py-0.5 rounded-md bg-[#7F5539] text-white text-xs font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded-md bg-accent text-accent-fg text-xs font-mono font-bold">
                               Table #{payment.tableNumber}
                             </span>
-                            <span className="text-xs text-[#6C4832] uppercase">
+                            <span className="text-xs text-muted uppercase">
                               · {payment.method.replace('_', ' ')}
                             </span>
-                            <span className="text-[11px] text-[#6C4832]/80">
+                            <span className="text-[11px] text-muted/80">
                               · {formatTimeAgo(payment.createdAt)}
                             </span>
                           </div>
                           {(payment.referenceId || payment.note) && (
-                            <p className="text-xs text-[#6C4832] mt-1">
+                            <p className="text-xs text-muted mt-1">
                               {payment.referenceId ? `UTR/Ref: ${payment.referenceId}` : ''}
                               {payment.referenceId && payment.note ? ' · ' : ''}
                               {payment.note || ''}
@@ -1402,7 +1407,7 @@ export function WaiterDashboardPage() {
                                 type="button"
                                 disabled={busyId === payment.id}
                                 onClick={() => void handlePaymentAction(payment, 'verified')}
-                                className="px-3.5 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] inline-flex items-center gap-1 cursor-pointer"
+                                className="px-3.5 py-2 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Verify Received</span>
@@ -1411,17 +1416,17 @@ export function WaiterDashboardPage() {
                                 type="button"
                                 disabled={busyId === payment.id}
                                 onClick={() => void handlePaymentAction(payment, 'rejected')}
-                                className="px-3 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:border-[#7F5539] cursor-pointer"
+                                className="px-3 py-2 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink hover:border-accent cursor-pointer"
                               >
                                 Reject
                               </button>
                             </>
                           ) : (
                             <span
-                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
+                              className={`px-2.5 py-1 rounded-[var(--radius-input)] border text-[11px] font-semibold ${
                                 payment.status === 'verified'
-                                  ? 'bg-[#7F5539]/15 text-[#7F5539] border-[#7F5539]/30'
-                                  : 'bg-red-700/12 text-red-800 border-red-700/30'
+                                  ? 'bg-accent/15 text-accent border-accent/30'
+                                  : 'bg-red-700/12 dark:bg-red-500/15 text-red-800 dark:text-red-300 border-red-700/30 dark:border-red-500/35'
                               }`}
                             >
                               {payment.status === 'verified' ? 'Verified' : 'Rejected'}
@@ -1442,7 +1447,7 @@ export function WaiterDashboardPage() {
       {activeRestaurant && (
         <nav
           aria-label="Floor navigation"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#E6CCB2]/95 backdrop-blur-md border-t border-[#7F5539]/25 px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
         >
           {(
             [
@@ -1460,14 +1465,14 @@ export function WaiterDashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setSection(item.id)}
-                className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 transition-colors cursor-pointer ${
-                  active ? 'text-[#7F5539] bg-[#7F5539]/15 font-semibold' : 'text-[#6C4832]'
+                className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[var(--radius-button)] px-1 transition-colors cursor-pointer ${
+                  active ? 'text-accent bg-accent/15 font-semibold' : 'text-muted'
                 }`}
               >
                 <div className="relative">
                   <Icon className="w-4 h-4 shrink-0" />
                   {item.count > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-700 text-white text-[9px] font-mono font-bold flex items-center justify-center leading-none tabular-nums">
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-700 dark:bg-red-600 text-white text-[9px] font-mono font-bold flex items-center justify-center leading-none tabular-nums">
                       {item.count > 99 ? '99+' : item.count}
                     </span>
                   )}
@@ -1482,22 +1487,22 @@ export function WaiterDashboardPage() {
       {/* Edit Table Floor Note Modal */}
       {editingNoteTable && (
         <div
-          className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#432818]/45 backdrop-blur-sm"
+          className="fixed inset-0 z-[75] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm"
           onClick={() => setEditingNoteTable(null)}
         >
           <div
-            className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-t-3xl sm:rounded-2xl max-w-sm w-full p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-5 shadow-2xl space-y-4"
+            className="bg-surface border border-line rounded-t-3xl sm:rounded-[var(--radius-card)] max-w-sm w-full p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-5 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1 bg-[#7F5539]/30 rounded-full mx-auto sm:hidden" />
+            <div className="w-10 h-1 bg-line rounded-full mx-auto sm:hidden" />
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#432818]">
+              <h3 className="text-base font-bold text-ink">
                 Note for {editingNoteTable.label}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingNoteTable(null)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#6C4832] hover:text-[#432818]"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-muted hover:text-ink"
                 aria-label="Close note dialog"
               >
                 <X className="w-4 h-4" />
@@ -1509,13 +1514,13 @@ export function WaiterDashboardPage() {
               value={noteDraft}
               onChange={(e) => setNoteDraft(e.target.value)}
               placeholder="e.g. Birthday party, high chair needed, allergy alert..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
+              className="w-full px-3 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/70 focus:outline-none focus:border-accent"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setEditingNoteTable(null)}
-                className="min-h-[42px] px-4 py-2 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#6C4832] hover:text-[#432818] cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-muted hover:text-ink cursor-pointer"
               >
                 Cancel
               </button>
@@ -1523,7 +1528,7 @@ export function WaiterDashboardPage() {
                 type="button"
                 disabled={busyId === editingNoteTable.id}
                 onClick={() => void handleSaveTableNote()}
-                className="min-h-[42px] px-4 py-2 rounded-lg bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-[var(--radius-input)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover cursor-pointer"
               >
                 Save Note
               </button>

@@ -148,7 +148,7 @@ export async function generateQrDataUrl(
     margin: 2,
     errorCorrectionLevel: 'M',
     color: {
-      dark: options?.dark ?? '#432818',
+      dark: options?.dark ?? '#142B24',
       light: options?.light ?? '#FFFFFF',
     },
   });

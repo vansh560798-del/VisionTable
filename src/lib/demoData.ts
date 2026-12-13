@@ -39,14 +39,14 @@ export interface ThemeTemplatePreset {
 export const THEME_TEMPLATES: ThemeTemplatePreset[] = [
   {
     id: 'atelier',
-    name: 'Warm Espresso & Cream',
-    description: 'Warm cream canvas with latte surfaces, roast umber accents, and deep espresso ink.',
+    name: 'VisionStack Forest & Cream',
+    description: 'Warm cream canvas with crisp white surfaces, deep forest accents, and charcoal type.',
     theme: {
       template: 'atelier',
-      primaryColor: '#7F5539',
-      backgroundColor: '#FFF8F0',
+      primaryColor: '#142B24',
+      backgroundColor: '#F4F0E6',
       mode: 'light',
-      fontFamily: 'fraunces',
+      fontFamily: 'jakarta',
       cardStyle: 'bordered',
       buttonShape: 'rounded',
       cardSpacing: 'comfortable',

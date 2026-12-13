@@ -12,6 +12,8 @@ import {
   Store,
   UtensilsCrossed,
 } from 'lucide-react';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { VisionStackLogo } from '../components/VisionStackLogo';
 import { useAuth } from '../context/AuthContext';
 import { ASSETS } from '../lib/demoData';
 import { ADMIN_EMAIL } from '../lib/firebase';
@@ -102,9 +104,9 @@ export function LoginPage() {
     authError;
 
   return (
-    <div className="min-h-screen bg-[#FFF8F0] text-[#432818] grid grid-cols-1 lg:grid-cols-12">
-      {/* Left Espresso & Photo Showcase */}
-      <div className="hidden lg:flex lg:col-span-6 relative bg-[#432818] overflow-hidden flex-col justify-between p-12 border-r border-[#7F5539]/25">
+    <div className="min-h-screen bg-canvas text-ink grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Brand Forest & Photo Showcase */}
+      <div className="hidden lg:flex lg:col-span-6 relative bg-forest overflow-hidden flex-col justify-between p-12 border-r border-line">
         {!imgFailed ? (
           <img
             src={ASSETS.grandCafeBanner}
@@ -114,20 +116,17 @@ export function LoginPage() {
             className="absolute inset-0 w-full h-full object-cover opacity-45"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#432818]">
-            <UtensilsCrossed className="w-14 h-14 text-[#E6CCB2]/50" />
+          <div className="absolute inset-0 flex items-center justify-center bg-forest">
+            <UtensilsCrossed className="w-14 h-14 text-sage/50" />
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#432818] via-[#432818]/55 to-[#432818]/70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/55 to-forest/70" />
 
         <div className="relative z-10 flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="text-xl font-bold tracking-tight text-[#FFF8F0] whitespace-nowrap shrink-0"
-          >
-            VisionStack
+          <Link to="/" className="whitespace-nowrap shrink-0">
+            <VisionStackLogo size="md" tone="cream" />
           </Link>
-          <span className="text-xs font-medium text-[#E6CCB2] whitespace-nowrap shrink-0">
+          <span className="text-xs font-medium text-sage whitespace-nowrap shrink-0">
             {portalRole === 'admin'
               ? 'Platform Governance'
               : portalRole === 'waiter'
@@ -136,48 +135,48 @@ export function LoginPage() {
           </span>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-4">
-          <p className="text-2xl font-semibold leading-snug text-[#FFF8F0] text-balance">
+        <div className="relative z-10 max-w-md space-y-3">
+          <p className="font-heading text-2xl font-semibold leading-snug text-cream text-balance">
             {portalRole === 'admin'
-              ? '“Monitor every live restaurant hub, billing cycle, MRR, and overdue payment reminder from one platform console.”'
+              ? 'Monitor every live restaurant hub, billing cycle, revenue metric, and overdue reminder from one platform console.'
               : portalRole === 'waiter'
-              ? '“Waiters respond to table bells, move dishes from kitchen to table, and verify UPI bills on one fast floor console.”'
-              : '“Guests confirm their table, order dishes, summon a server, and settle the UPI bill directly from the table card.”'}
+              ? 'Respond to table calls, advance kitchen tickets from preparing to served, and verify UPI payments on one floor console.'
+              : 'Bring your restaurant’s digital experience together with smart NFC and QR solutions — menus, reviews, payments, and links in one tap.'}
           </p>
-          <p className="text-xs font-medium text-[#E6CCB2]">
-            Elena Rostova · General Manager, The Grand Cafe
+          <p className="text-xs font-medium text-sage">
+            Every connection starts with a tap.
           </p>
         </div>
       </div>
 
-      {/* Right Warm Cream Auth Column */}
-      <div className="lg:col-span-6 flex flex-col justify-between p-5 sm:p-10 lg:p-12 bg-[#FFF8F0] text-[#432818] gap-6">
+      {/* Right Auth Column */}
+      <div className="lg:col-span-6 flex flex-col justify-between p-5 sm:p-10 lg:p-12 bg-canvas text-ink gap-6">
         <div className="flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="lg:hidden text-xl font-bold tracking-tight text-[#432818] whitespace-nowrap shrink-0"
-          >
-            VisionStack
+          <Link to="/" className="lg:hidden whitespace-nowrap shrink-0">
+            <VisionStackLogo size="md" />
           </Link>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6C4832] hover:text-[#432818] transition-colors ml-auto lg:ml-0 whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to home</span>
-          </Link>
+          <div className="flex items-center gap-3 ml-auto lg:ml-0 lg:w-full lg:justify-between">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-ink transition-colors whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to home</span>
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
-        <div className="max-w-md w-full mx-auto bg-[#E6CCB2] border border-[#7F5539]/25 rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div className="max-w-md w-full mx-auto bg-surface border border-line rounded-[var(--radius-card)] p-6 sm:p-8 shadow-lg">
           {/* 3-Role Portal Switcher */}
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#FFF8F0] border border-[#7F5539]/20 mb-6">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-[var(--radius-button)] bg-canvas border border-line mb-6">
             <button
               type="button"
               onClick={() => handleSelectRole('owner')}
-              className={`py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+              className={`py-2 px-2 rounded-[var(--radius-input)] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
                 portalRole === 'owner'
-                  ? 'bg-[#7F5539] text-white shadow-xs'
-                  : 'text-[#6C4832] hover:text-[#432818]'
+                  ? 'bg-accent text-accent-fg shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <Store className="w-3.5 h-3.5 shrink-0" />
@@ -186,10 +185,10 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => handleSelectRole('waiter')}
-              className={`py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+              className={`py-2 px-2 rounded-[var(--radius-input)] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
                 portalRole === 'waiter'
-                  ? 'bg-[#7F5539] text-white shadow-xs'
-                  : 'text-[#6C4832] hover:text-[#432818]'
+                  ? 'bg-accent text-accent-fg shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <BellRing className="w-3.5 h-3.5 shrink-0" />
@@ -198,10 +197,10 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => handleSelectRole('admin')}
-              className={`py-2 px-2 rounded-lg text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
+              className={`py-2 px-2 rounded-[var(--radius-input)] text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all whitespace-nowrap cursor-pointer ${
                 portalRole === 'admin'
-                  ? 'bg-[#7F5539] text-white shadow-xs'
-                  : 'text-[#6C4832] hover:text-[#432818]'
+                  ? 'bg-accent text-accent-fg shadow-xs'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <Shield className="w-3.5 h-3.5 shrink-0" />
@@ -209,21 +208,21 @@ export function LoginPage() {
             </button>
           </div>
 
-          <p className="text-xs font-semibold tracking-wider text-[#7F5539] mb-1.5">
+          <p className="text-xs font-semibold tracking-wider text-accent mb-1.5">
             {portalRole === 'admin'
               ? 'Platform Super Admin Console'
               : portalRole === 'waiter'
               ? 'Floor Service Console'
               : 'Restaurant Owner Console'}
           </p>
-          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[#432818] leading-tight">
+          <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-ink leading-tight">
             {portalRole === 'admin'
               ? 'Super Admin Sign-In'
               : portalRole === 'waiter'
               ? 'Waiter Floor Sign-In'
               : 'Owner Dashboard Sign-In'}
           </h1>
-          <p className="mt-2 text-sm text-[#6C4832] leading-relaxed">
+          <p className="mt-2 text-sm text-muted leading-relaxed">
             {portalRole === 'admin'
               ? 'Manage all registered venues, toggle active hubs, configure billing plans, and dispatch payment reminders.'
               : portalRole === 'waiter'
@@ -232,16 +231,16 @@ export function LoginPage() {
           </p>
 
           {/* 18+ Age Verification Gate */}
-          <div className="mt-5 p-4 rounded-xl bg-[#FFF8F0]/85 border border-[#7F5539]/25 space-y-2.5">
+          <div className="mt-5 p-4 rounded-[var(--radius-button)] bg-canvas border border-line space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="login-dob"
-                className="text-xs font-semibold text-[#432818] inline-flex items-center gap-1.5"
+                className="text-xs font-semibold text-ink inline-flex items-center gap-1.5"
               >
-                <Calendar className="w-3.5 h-3.5 text-[#7F5539]" />
+                <Calendar className="w-3.5 h-3.5 text-accent" />
                 <span>Date of Birth</span>
               </label>
-              <span className="text-[11px] font-semibold text-[#7F5539]">
+              <span className="text-[11px] font-semibold text-accent">
                 {MIN_SIGNIN_AGE}+ required
               </span>
             </div>
@@ -254,28 +253,28 @@ export function LoginPage() {
               max={maxDob}
               onChange={(e) => handleDobChange(e.target.value)}
               aria-describedby="dob-verification-note"
-              className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#FFF8F0] text-sm text-[#432818] border transition-colors focus:outline-none focus:ring-2 ${
+              className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-[var(--radius-input)] bg-surface text-sm text-ink border transition-colors focus:outline-none focus:ring-2 ${
                 isMinorBlocked
-                  ? 'border-red-700/60 focus:ring-red-700/25 focus:border-red-700'
-                  : 'border-[#7F5539]/30 focus:ring-[#7F5539]/30 focus:border-[#7F5539]'
+                  ? 'border-red-700/60 dark:border-red-400/60 focus:ring-red-700/25 focus:border-red-700'
+                  : 'border-line focus:ring-accent/30 focus:border-accent'
               }`}
             />
 
             <div id="dob-verification-note" className="text-xs leading-relaxed">
               {isMinorBlocked && dobCheck ? (
-                <p className="inline-flex items-start gap-1.5 text-red-900 font-medium">
-                  <ShieldAlert className="w-3.5 h-3.5 text-red-700 shrink-0 mt-0.5" />
+                <p className="inline-flex items-start gap-1.5 text-red-800 dark:text-red-300 font-medium">
+                  <ShieldAlert className="w-3.5 h-3.5 text-red-700 dark:text-red-400 shrink-0 mt-0.5" />
                   <span>
                     Age {dobCheck.age} detected — Minors under {MIN_SIGNIN_AGE} cannot sign in.
                   </span>
                 </p>
               ) : isAdultVerified && dobCheck ? (
-                <p className="inline-flex items-center gap-1.5 text-[#432818] font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
+                <p className="inline-flex items-center gap-1.5 text-ink font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
                   <span>Age {dobCheck.age} verified — Eligible to sign in.</span>
                 </p>
               ) : (
-                <p className="text-[#6C4832]">
+                <p className="text-muted">
                   Enter your date of birth to confirm you are {MIN_SIGNIN_AGE} or older before connecting with Google.
                 </p>
               )}
@@ -283,8 +282,8 @@ export function LoginPage() {
           </div>
 
           {displayError && (
-            <div className="mt-4 flex items-start gap-2.5 p-3.5 rounded-xl bg-red-700/12 border border-red-700/30 text-xs text-red-900">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-700" />
+            <div className="mt-4 flex items-start gap-2.5 p-3.5 rounded-[var(--radius-button)] bg-red-700/10 dark:bg-red-500/15 border border-red-700/30 dark:border-red-500/35 text-xs text-red-900 dark:text-red-200">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-700 dark:text-red-400" />
               <span>{displayError}</span>
             </div>
           )}
@@ -293,11 +292,11 @@ export function LoginPage() {
             type="button"
             onClick={handleGoogle}
             disabled={signingIn || !authReady || isMinorBlocked}
-            className="mt-5 w-full min-h-[48px] px-4 py-3 rounded-xl bg-[#7F5539] text-white text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-[#6A452E] transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer shadow-xs whitespace-nowrap"
+            className="mt-5 w-full min-h-[48px] px-4 py-3 rounded-[var(--radius-button)] bg-accent text-accent-fg text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-accent-hover transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer shadow-xs whitespace-nowrap"
           >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
-                fill="#FFFFFF"
+                fill="currentColor"
                 d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.69 4.35-5.27 4.35-3.17 0-5.76-2.62-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.01.77 3.7 1.43l2.52-2.43C16.77 4.1 14.68 3.2 12.17 3.2 7.21 3.2 3.2 7.21 3.2 12.17s4.01 8.97 8.97 8.97c5.18 0 8.61-3.64 8.61-8.77 0-.59-.07-1.04-.15-1.27z"
               />
             </svg>
@@ -314,8 +313,8 @@ export function LoginPage() {
             </span>
           </button>
 
-          <div className="mt-6 pt-5 border-t border-[#7F5539]/20 flex items-start gap-2.5 text-xs text-[#6C4832] leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-[#7F5539] shrink-0 mt-0.5" />
+          <div className="mt-6 pt-5 border-t border-line flex items-start gap-2.5 text-xs text-muted leading-relaxed">
+            <ShieldCheck className="w-4 h-4 text-accent shrink-0 mt-0.5" />
             <p>
               {portalRole === 'admin'
                 ? `Sign in with the platform administrator Google account (${ADMIN_EMAIL}) to open /admin.`
@@ -326,13 +325,13 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1 text-xs text-[#6C4832]">
+        <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-1 text-xs text-muted">
           <span>Preview guest flow:</span>
-          <Link to="/r/the-grand-cafe" className="text-[#7F5539] font-semibold hover:underline whitespace-nowrap">
+          <Link to="/r/the-grand-cafe" className="text-accent font-semibold hover:underline whitespace-nowrap">
             The Grand Cafe Hub
           </Link>
           <span aria-hidden="true">·</span>
-          <Link to="/r/the-grand-cafe?view=menu" className="text-[#7F5539] font-semibold hover:underline whitespace-nowrap">
+          <Link to="/r/the-grand-cafe?view=menu" className="text-accent font-semibold hover:underline whitespace-nowrap">
             Digital Menu
           </Link>
         </div>

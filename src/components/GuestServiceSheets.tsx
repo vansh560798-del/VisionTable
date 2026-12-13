@@ -114,7 +114,7 @@ export function TablePromptModal({
   return (
     <div
       className={`fixed inset-0 z-[72] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
-        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+        isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
       aria-modal="true"
@@ -125,17 +125,17 @@ export function TablePromptModal({
         className={`border w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
           isDark
             ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
-            : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+            : 'bg-[#F4F0E6] text-[#26312C] border-[#E6E1D5]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'}`} />
+        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#26312C]/20'}`} />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 id="table-prompt-title" className="text-lg font-semibold">
               What is your table number?
             </h3>
-            <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
               {navigatingToMenu
                 ? `Enter your table at ${restaurantName} to order dishes or call a waiter.`
                 : `Update your current table at ${restaurantName}.`}
@@ -147,7 +147,7 @@ export function TablePromptModal({
             className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
               isDark
                 ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
-                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+                : 'text-[#52645A] hover:text-[#26312C] hover:bg-[#EBE6D9]'
             }`}
             aria-label="Close table prompt"
           >
@@ -157,7 +157,7 @@ export function TablePromptModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+            <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
               Quick select table
             </p>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
@@ -181,7 +181,7 @@ export function TablePromptModal({
                         ? ''
                         : isDark
                         ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
-                        : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                        : 'border-[#E6E1D5] bg-white text-[#26312C] hover:bg-[#EBE6D9]'
                     }`}
                   >
                     {num}
@@ -194,7 +194,7 @@ export function TablePromptModal({
           <div>
             <label
               htmlFor="custom-table-input"
-              className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+              className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
             >
               Or enter table / booth name
             </label>
@@ -211,7 +211,7 @@ export function TablePromptModal({
               className={`w-full min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none ${
                 isDark
                   ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                  : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                  : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
               }`}
             />
             {error && <p className={`text-xs mt-1.5 ${isDark ? 'text-red-400' : 'text-red-700'}`}>{error}</p>}
@@ -232,7 +232,7 @@ export function TablePromptModal({
                 className={`min-h-[44px] px-4 rounded-xl border text-xs font-medium cursor-pointer ${
                   isDark
                     ? 'border-zinc-700 bg-[#09090B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-900'
-                    : 'border-[#7F5539]/30 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                    : 'border-[#E6E1D5] bg-white text-[#26312C] hover:bg-[#EBE6D9]'
                 }`}
               >
                 Browse only
@@ -310,7 +310,7 @@ export function CallWaiterModal({
   return (
     <div
       className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
-        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+        isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
       aria-modal="true"
@@ -321,11 +321,11 @@ export function CallWaiterModal({
         className={`border w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
           isDark
             ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
-            : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+            : 'bg-[#F4F0E6] text-[#26312C] border-[#E6E1D5]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'}`} />
+        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#26312C]/20'}`} />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-2.5">
             <div
@@ -338,7 +338,7 @@ export function CallWaiterModal({
               <h3 id="call-waiter-title" className="text-lg font-semibold">
                 Call Waiter to Table
               </h3>
-              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 Notify {restaurant.name} staff immediately
               </p>
             </div>
@@ -349,7 +349,7 @@ export function CallWaiterModal({
             className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
               isDark
                 ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
-                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+                : 'text-[#52645A] hover:text-[#26312C] hover:bg-[#EBE6D9]'
             }`}
             aria-label="Close call waiter modal"
           >
@@ -366,12 +366,12 @@ export function CallWaiterModal({
               <CheckCircle2 className="w-7 h-7" />
             </div>
             <div>
-              <h4 className={`text-base font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+              <h4 className={`text-base font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}`}>
                 Waiter notified for Table #{sentCall.tableNumber}
               </h4>
-              <p className={`text-xs mt-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs mt-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 Request:{' '}
-                <span className={`font-medium ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+                <span className={`font-medium ${isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}`}>
                   {sentCall.reason}
                 </span>
                 {sentCall.note ? ` · "${sentCall.note}"` : ''}
@@ -391,7 +391,7 @@ export function CallWaiterModal({
             <div>
               <label
                 htmlFor="waiter-table-input"
-                className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
               >
                 Your Table Number
               </label>
@@ -416,7 +416,7 @@ export function CallWaiterModal({
                           ? ''
                           : isDark
                           ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
-                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                          : 'border-[#E6E1D5] bg-white text-[#26312C] hover:bg-[#EBE6D9]'
                       }`}
                     >
                       {num}
@@ -437,13 +437,13 @@ export function CallWaiterModal({
                 className={`w-full min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none ${
                   isDark
                     ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                    : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                 }`}
               />
             </div>
 
             <div>
-              <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 What do you need?
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -468,7 +468,7 @@ export function CallWaiterModal({
                           ? ''
                           : isDark
                           ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
-                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                          : 'border-[#E6E1D5] bg-white text-[#26312C] hover:bg-[#EBE6D9]'
                       }`}
                     >
                       {r}
@@ -481,7 +481,7 @@ export function CallWaiterModal({
             <div>
               <label
                 htmlFor="waiter-note-input"
-                className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
               >
                 Quick note (optional)
               </label>
@@ -495,7 +495,7 @@ export function CallWaiterModal({
                 className={`w-full min-h-[44px] px-3.5 text-sm rounded-xl border focus:outline-none ${
                   isDark
                     ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                    : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                 }`}
               />
             </div>
@@ -660,7 +660,7 @@ export function DirectPayModal({
   return (
     <div
       className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
-        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+        isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
       aria-modal="true"
@@ -671,17 +671,17 @@ export function DirectPayModal({
         className={`border w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
           isDark
             ? 'bg-[#18181B] text-[#FAFAFA] border-zinc-800'
-            : 'bg-[#FFF8F0] text-[#432818] border-[#7F5539]/25'
+            : 'bg-[#F4F0E6] text-[#26312C] border-[#E6E1D5]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'}`} />
+        <div className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${isDark ? 'bg-zinc-700' : 'bg-[#26312C]/20'}`} />
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
             <h3 id="direct-pay-title" className="text-lg font-semibold">
               Pay {paymentMethod?.merchantName || restaurant.name}
             </h3>
-            <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+            <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
               Send your table bill amount directly through the app
             </p>
           </div>
@@ -691,7 +691,7 @@ export function DirectPayModal({
             className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
               isDark
                 ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
-                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+                : 'text-[#52645A] hover:text-[#26312C] hover:bg-[#EBE6D9]'
             }`}
             aria-label="Close payment modal"
           >
@@ -711,33 +711,33 @@ export function DirectPayModal({
               <h4 className="text-lg font-semibold tabular-nums">
                 {formatCurrency(receipt.amount, currency)} Sent
               </h4>
-              <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs mt-0.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 Recorded for Table #{receipt.tableNumber} · Awaiting staff verification
               </p>
             </div>
 
             <div
               className={`border rounded-2xl p-4 space-y-2 text-xs ${
-                isDark ? 'bg-[#09090B] border-zinc-800' : 'bg-[#E6CCB2] border-[#7F5539]/25'
+                isDark ? 'bg-[#09090B] border-zinc-800' : 'bg-white border-[#E6E1D5]'
               }`}
             >
               <div className="flex justify-between">
-                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Receipt ID</span>
+                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>Receipt ID</span>
                 <span className="font-mono">{receipt.id.slice(0, 12)}</span>
               </div>
               <div className="flex justify-between">
-                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Table</span>
+                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>Table</span>
                 <span className="font-medium">#{receipt.tableNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Amount</span>
-                <span className={`font-mono font-semibold tabular-nums ${isDark ? 'text-[#D4AF37]' : 'text-[#432818]'}`}>
+                <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>Amount</span>
+                <span className={`font-mono font-semibold tabular-nums ${isDark ? 'text-[#D4AF37]' : 'text-[#142B24]'}`}>
                   {formatCurrency(receipt.amount, currency)}
                 </span>
               </div>
               {receipt.referenceId && (
                 <div className="flex justify-between">
-                  <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>Ref / UTR</span>
+                  <span className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>Ref / UTR</span>
                   <span className="font-mono">{receipt.referenceId}</span>
                 </div>
               )}
@@ -758,7 +758,7 @@ export function DirectPayModal({
               <div>
                 <label
                   htmlFor="pay-table-input"
-                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
                 >
                   Table Number
                 </label>
@@ -775,14 +775,14 @@ export function DirectPayModal({
                   className={`w-full min-h-[44px] px-3 text-sm rounded-xl border focus:outline-none ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                      : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                   }`}
                 />
               </div>
               <div>
                 <label
                   htmlFor="pay-amount-input"
-                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                  className={`block text-xs font-medium mb-1.5 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
                 >
                   Amount ({currency})
                 </label>
@@ -801,7 +801,7 @@ export function DirectPayModal({
                   className={`w-full min-h-[44px] px-3 text-sm font-mono tabular-nums rounded-xl border focus:outline-none ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                      : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                   }`}
                 />
               </div>
@@ -820,7 +820,7 @@ export function DirectPayModal({
                     className={`min-h-[38px] px-1.5 rounded-lg border text-[11px] sm:text-xs font-mono font-medium tabular-nums whitespace-nowrap cursor-pointer ${
                       isDark
                         ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] hover:bg-zinc-900'
-                        : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#432818] hover:bg-[#DEC0A3]'
+                        : 'border-[#E6E1D5] bg-white text-[#26312C] hover:bg-[#EBE6D9]'
                     }`}
                   >
                     {currency}{preset}
@@ -830,7 +830,7 @@ export function DirectPayModal({
             )}
 
             <div>
-              <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs font-medium mb-2 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 Payment Method
               </p>
               <div className="grid grid-cols-4 gap-2">
@@ -856,7 +856,7 @@ export function DirectPayModal({
                           ? ''
                           : isDark
                           ? 'border-zinc-800 bg-[#09090B] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-900'
-                          : 'border-[#7F5539]/25 bg-[#E6CCB2] text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3]'
+                          : 'border-[#E6E1D5] bg-white text-[#52645A] hover:text-[#26312C] hover:bg-[#EBE6D9]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -870,19 +870,19 @@ export function DirectPayModal({
             {effectiveQr && (
               <div
                 className={`border rounded-2xl p-3.5 flex items-center gap-3.5 ${
-                  isDark ? 'bg-[#09090B] border-zinc-800' : 'bg-[#E6CCB2] border-[#7F5539]/25'
+                  isDark ? 'bg-[#09090B] border-zinc-800' : 'bg-white border-[#E6E1D5]'
                 }`}
               >
                 <img
                   src={effectiveQr}
                   alt="UPI payment QR code"
                   referrerPolicy="no-referrer"
-                  className="w-24 h-24 object-contain rounded-lg bg-white p-1 border border-[#7F5539]/25 shrink-0"
+                  className="w-24 h-24 object-contain rounded-lg bg-white p-1 border border-[#E6E1D5] shrink-0"
                 />
                 <div className="min-w-0 flex-1 space-y-2">
                   {paymentMethod?.upiId && (
                     <div>
-                      <p className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>UPI ID</p>
+                      <p className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>UPI ID</p>
                       <p className="text-xs font-mono font-medium truncate">{paymentMethod.upiId}</p>
                     </div>
                   )}
@@ -904,7 +904,7 @@ export function DirectPayModal({
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer ${
                           isDark
                             ? 'bg-[#18181B] border-zinc-700 text-[#FAFAFA] hover:bg-zinc-800'
-                            : 'bg-[#FFF8F0] border-[#7F5539]/30 text-[#432818] hover:bg-[#F5E8DA]'
+                            : 'bg-[#F4F0E6] border-[#E6E1D5] text-[#26312C] hover:bg-[#EBE6D9]'
                         }`}
                       >
                         {copiedUpi ? (
@@ -921,7 +921,7 @@ export function DirectPayModal({
                       className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium cursor-pointer ${
                         isDark
                           ? 'bg-[#18181B] border-zinc-700 text-[#FAFAFA] hover:bg-zinc-800'
-                          : 'bg-[#FFF8F0] border-[#7F5539]/30 text-[#432818] hover:bg-[#F5E8DA]'
+                          : 'bg-[#F4F0E6] border-[#E6E1D5] text-[#26312C] hover:bg-[#EBE6D9]'
                       }`}
                     >
                       <Download className="w-3 h-3" />
@@ -936,7 +936,7 @@ export function DirectPayModal({
               <div>
                 <label
                   htmlFor="pay-ref-input"
-                  className={`block text-xs font-medium mb-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                  className={`block text-xs font-medium mb-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
                 >
                   UTR / Transaction Ref (optional)
                 </label>
@@ -950,14 +950,14 @@ export function DirectPayModal({
                   className={`w-full min-h-[40px] px-3 text-xs font-mono rounded-xl border focus:outline-none ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                      : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                   }`}
                 />
               </div>
               <div>
                 <label
                   htmlFor="pay-note-input"
-                  className={`block text-xs font-medium mb-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}
+                  className={`block text-xs font-medium mb-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}
                 >
                   Note (optional)
                 </label>
@@ -971,14 +971,14 @@ export function DirectPayModal({
                   className={`w-full min-h-[40px] px-3 text-xs rounded-xl border focus:outline-none ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                      : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                   }`}
                 />
               </div>
             </div>
 
             {paymentMethod?.instructions && (
-              <p className={`text-[11px] leading-relaxed ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-[11px] leading-relaxed ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 {paymentMethod.instructions}
               </p>
             )}
@@ -1157,7 +1157,7 @@ export function OrderCheckoutSheet({
   return (
     <div
       className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
-        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+        isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
       aria-modal="true"
@@ -1168,13 +1168,13 @@ export function OrderCheckoutSheet({
         className={`w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[90dvh] overflow-y-auto ${
           isDark
             ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA]'
-            : 'bg-[#FFF8F0] border-[#7F5539]/25 text-[#432818]'
+            : 'bg-[#F4F0E6] border-[#E6E1D5] text-[#26312C]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${
-            isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'
+            isDark ? 'bg-zinc-700' : 'bg-[#26312C]/20'
           }`}
         />
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -1189,7 +1189,7 @@ export function OrderCheckoutSheet({
               <h3 id="checkout-title" className="text-lg font-semibold">
                 {confirmedOrder ? 'Order Confirmed' : 'Your Table Order'}
               </h3>
-              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 {confirmedOrder
                   ? `Sent to ${restaurant.name} kitchen`
                   : `Ordering directly from ${restaurant.name}`}
@@ -1202,7 +1202,7 @@ export function OrderCheckoutSheet({
             className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
               isDark
                 ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
-                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+                : 'text-[#52645A] hover:text-[#26312C] hover:bg-[#EBE6D9]'
             }`}
             aria-label="Close order drawer"
           >
@@ -1222,7 +1222,7 @@ export function OrderCheckoutSheet({
               <h4 className="text-base font-semibold">
                 Order placed for Table #{confirmedOrder.tableNumber}
               </h4>
-              <p className={`text-xs mt-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs mt-1 ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 {confirmedOrder.paymentStatus === 'payment_sent'
                   ? `Payment of ${formatCurrency(confirmedOrder.totalAmount, currency)} submitted to the restaurant.`
                   : `Total ${formatCurrency(confirmedOrder.totalAmount, currency)} · Pay at table or via app anytime.`}
@@ -1233,17 +1233,17 @@ export function OrderCheckoutSheet({
               className={`border rounded-2xl p-4 space-y-2 text-xs ${
                 isDark
                   ? 'bg-[#09090B] border-zinc-800'
-                  : 'bg-[#E6CCB2] border-[#7F5539]/25'
+                  : 'bg-white border-[#E6E1D5]'
               }`}
             >
               {confirmedOrder.items.map((it) => (
                 <div key={it.itemId} className="flex justify-between gap-3">
-                  <span className={isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}>
+                  <span className={isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}>
                     {it.quantity} × {it.name}
                   </span>
                   <span
                     className={`font-mono tabular-nums ${
-                      isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                      isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                     }`}
                   >
                     {formatCurrency(it.price * it.quantity, currency)}
@@ -1252,7 +1252,7 @@ export function OrderCheckoutSheet({
               ))}
               <div
                 className={`pt-2 border-t flex justify-between font-semibold text-sm ${
-                  isDark ? 'border-zinc-800' : 'border-[#7F5539]/25'
+                  isDark ? 'border-zinc-800' : 'border-[#E6E1D5]'
                 }`}
               >
                 <span>Total</span>
@@ -1277,16 +1277,16 @@ export function OrderCheckoutSheet({
         ) : entries.length === 0 ? (
           <div className="py-10 text-center space-y-3">
             <Utensils
-              className={`w-8 h-8 mx-auto ${isDark ? 'text-zinc-700' : 'text-[#7F5539]/40'}`}
+              className={`w-8 h-8 mx-auto ${isDark ? 'text-zinc-700' : 'text-[#52645A]/60'}`}
             />
             <p
               className={`text-sm font-medium ${
-                isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+                isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'
               }`}
             >
               Your order is empty
             </p>
-            <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+            <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
               Add dishes from the menu to place an order.
             </p>
           </div>
@@ -1297,7 +1297,7 @@ export function OrderCheckoutSheet({
               className={`border rounded-2xl divide-y max-h-56 overflow-y-auto ${
                 isDark
                   ? 'border-zinc-800 bg-[#09090B] divide-zinc-800'
-                  : 'border-[#7F5539]/25 bg-[#E6CCB2] divide-[#7F5539]/20'
+                  : 'border-[#E6E1D5] bg-white divide-[#E6E1D5]'
               }`}
             >
               {entries.map(({ item, quantity }) => (
@@ -1305,14 +1305,14 @@ export function OrderCheckoutSheet({
                   <div className="min-w-0 flex-1">
                     <p
                       className={`text-sm font-medium truncate ${
-                        isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'
+                        isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'
                       }`}
                     >
                       {item.name}
                     </p>
                     <p
                       className={`text-xs font-mono tabular-nums ${
-                        isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                        isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                       }`}
                     >
                       {formatCurrency(item.price, currency)} each
@@ -1323,7 +1323,7 @@ export function OrderCheckoutSheet({
                       className={`inline-flex items-center border rounded-xl ${
                         isDark
                           ? 'border-zinc-800 bg-[#18181B]'
-                          : 'border-[#7F5539]/25 bg-[#FFF8F0]'
+                          : 'border-[#E6E1D5] bg-[#F4F0E6]'
                       }`}
                     >
                       <button
@@ -1332,7 +1332,7 @@ export function OrderCheckoutSheet({
                         className={`w-8 h-8 flex items-center justify-center rounded-l-xl cursor-pointer ${
                           isDark
                             ? 'text-[#FAFAFA] hover:bg-zinc-800'
-                            : 'text-[#432818] hover:bg-[#DEC0A3]'
+                            : 'text-[#26312C] hover:bg-[#EBE6D9]'
                         }`}
                         aria-label={`Remove one ${item.name}`}
                       >
@@ -1351,7 +1351,7 @@ export function OrderCheckoutSheet({
                         className={`w-8 h-8 flex items-center justify-center rounded-r-xl cursor-pointer ${
                           isDark
                             ? 'text-[#FAFAFA] hover:bg-zinc-800'
-                            : 'text-[#432818] hover:bg-[#DEC0A3]'
+                            : 'text-[#26312C] hover:bg-[#EBE6D9]'
                         }`}
                         aria-label={`Add one ${item.name}`}
                       >
@@ -1360,7 +1360,7 @@ export function OrderCheckoutSheet({
                     </div>
                     <span
                       className="w-16 text-right text-xs font-mono font-semibold tabular-nums"
-                      style={{ color: isDark ? primaryColor : '#432818' }}
+                      style={{ color: isDark ? primaryColor : '#142B24' }}
                     >
                       {formatCurrency(item.price * quantity, currency)}
                     </span>
@@ -1375,7 +1375,7 @@ export function OrderCheckoutSheet({
                 <label
                   htmlFor="order-table-input"
                   className={`block text-xs font-medium mb-1 ${
-                    isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                    isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                   }`}
                 >
                   Table Number
@@ -1393,7 +1393,7 @@ export function OrderCheckoutSheet({
                   className={`w-full min-h-[42px] px-3 text-sm rounded-xl border focus:outline-none ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                      : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                   }`}
                 />
               </div>
@@ -1401,7 +1401,7 @@ export function OrderCheckoutSheet({
                 <label
                   htmlFor="order-guest-input"
                   className={`block text-xs font-medium mb-1 ${
-                    isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                    isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                   }`}
                 >
                   Your Name (optional)
@@ -1416,7 +1416,7 @@ export function OrderCheckoutSheet({
                   className={`w-full min-h-[42px] px-3 text-sm rounded-xl border focus:outline-none ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                      : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                      : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                   }`}
                 />
               </div>
@@ -1426,7 +1426,7 @@ export function OrderCheckoutSheet({
               <label
                 htmlFor="order-notes-input"
                 className={`block text-xs font-medium mb-1 ${
-                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                 }`}
               >
                 Kitchen Instructions (optional)
@@ -1441,7 +1441,7 @@ export function OrderCheckoutSheet({
                 className={`w-full min-h-[42px] px-3 text-sm rounded-xl border focus:outline-none ${
                   isDark
                     ? 'border-zinc-800 bg-[#09090B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                    : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                    : 'border-[#E6E1D5] bg-white text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                 }`}
               />
             </div>
@@ -1451,12 +1451,12 @@ export function OrderCheckoutSheet({
               className={`border rounded-2xl p-3.5 space-y-3 ${
                 isDark
                   ? 'border-zinc-800 bg-[#09090B]'
-                  : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                  : 'border-[#E6E1D5] bg-white'
               }`}
             >
               <div
                 className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl ${
-                  isDark ? 'bg-[#18181B]' : 'bg-[#FFF8F0] border border-[#7F5539]/20'
+                  isDark ? 'bg-[#18181B]' : 'bg-[#F4F0E6] border border-[#E6E1D5]'
                 }`}
               >
                 <button
@@ -1466,10 +1466,10 @@ export function OrderCheckoutSheet({
                     payNow
                       ? isDark
                         ? 'bg-[#09090B] text-[#FAFAFA] border border-zinc-700 shadow-xs'
-                        : 'bg-[#7F5539] text-white shadow-xs'
+                        : 'bg-[#142B24] text-[#F4F0E6] shadow-xs'
                       : isDark
                       ? 'text-[#A1A1AA]'
-                      : 'text-[#6C4832]'
+                      : 'text-[#52645A]'
                   }`}
                 >
                   Pay {formatCurrency(totalAmount, currency)} Now
@@ -1481,10 +1481,10 @@ export function OrderCheckoutSheet({
                     !payNow
                       ? isDark
                         ? 'bg-[#09090B] text-[#FAFAFA] border border-zinc-700 shadow-xs'
-                        : 'bg-[#7F5539] text-white shadow-xs'
+                        : 'bg-[#142B24] text-[#F4F0E6] shadow-xs'
                       : isDark
                       ? 'text-[#A1A1AA]'
-                      : 'text-[#6C4832]'
+                      : 'text-[#52645A]'
                   }`}
                 >
                   Pay Later at Table
@@ -1516,7 +1516,7 @@ export function OrderCheckoutSheet({
                               ? ''
                               : isDark
                               ? 'border-zinc-800 bg-[#18181B] text-[#A1A1AA] hover:border-zinc-700 hover:text-[#FAFAFA]'
-                              : 'border-[#7F5539]/25 bg-[#FFF8F0] text-[#6C4832] hover:bg-[#F5E8DA] hover:text-[#432818]'
+                              : 'border-[#E6E1D5] bg-[#F4F0E6] text-[#52645A] hover:bg-[#EBE6D9] hover:text-[#26312C]'
                           }`}
                         >
                           <Icon className="w-3.5 h-3.5" />
@@ -1531,20 +1531,20 @@ export function OrderCheckoutSheet({
                       className={`border rounded-xl p-2.5 flex items-center gap-3 ${
                         isDark
                           ? 'bg-[#18181B] border-zinc-800'
-                          : 'bg-[#FFF8F0] border-[#7F5539]/25'
+                          : 'bg-[#F4F0E6] border-[#E6E1D5]'
                       }`}
                     >
                       <img
                         src={effectiveQr}
                         alt="Order UPI QR"
                         referrerPolicy="no-referrer"
-                        className="w-16 h-16 rounded-lg bg-white p-1 border border-[#7F5539]/25 shrink-0"
+                        className="w-16 h-16 rounded-lg bg-white p-1 border border-[#E6E1D5] shrink-0"
                       />
                       <div className="min-w-0 flex-1 space-y-1.5">
                         {paymentMethod?.upiId && (
                           <p
                             className={`text-[11px] font-mono truncate ${
-                              isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                              isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                             }`}
                           >
                             {paymentMethod.upiId}
@@ -1573,7 +1573,7 @@ export function OrderCheckoutSheet({
                     className={`w-full min-h-[38px] px-3 text-xs font-mono rounded-xl border focus:outline-none ${
                       isDark
                         ? 'border-zinc-800 bg-[#18181B] text-[#FAFAFA] placeholder:text-zinc-600 focus:border-[#D4AF37]'
-                        : 'border-[#7F5539]/30 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:border-[#7F5539]'
+                        : 'border-[#E6E1D5] bg-[#F4F0E6] text-[#26312C] placeholder:text-[#52645A]/70 focus:border-[#142B24]'
                     }`}
                   />
                 </div>
@@ -1631,7 +1631,7 @@ export function GuestActivityModal({
   return (
     <div
       className={`fixed inset-0 z-[73] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
-        isDark ? 'bg-black/75' : 'bg-[#432818]/45'
+        isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
       aria-modal="true"
@@ -1642,13 +1642,13 @@ export function GuestActivityModal({
         className={`w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border p-5 sm:p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 shadow-2xl max-h-[88dvh] overflow-y-auto ${
           isDark
             ? 'bg-[#18181B] border-zinc-800 text-[#FAFAFA]'
-            : 'bg-[#FFF8F0] border-[#7F5539]/25 text-[#432818]'
+            : 'bg-[#F4F0E6] border-[#E6E1D5] text-[#26312C]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className={`w-10 h-1 rounded-full mx-auto mb-4 sm:hidden ${
-            isDark ? 'bg-zinc-700' : 'bg-[#7F5539]/30'
+            isDark ? 'bg-zinc-700' : 'bg-[#26312C]/20'
           }`}
         />
         <div className="flex items-start justify-between gap-3 mb-4">
@@ -1663,7 +1663,7 @@ export function GuestActivityModal({
               <h3 id="guest-activity-title" className="text-base font-semibold">
                 Your Table Activity
               </h3>
-              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+              <p className={`text-xs ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                 Orders, waiter calls & payments sent
               </p>
             </div>
@@ -1674,7 +1674,7 @@ export function GuestActivityModal({
             className={`min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg shrink-0 cursor-pointer ${
               isDark
                 ? 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-zinc-800'
-                : 'text-[#6C4832] hover:text-[#432818] hover:bg-[#E6CCB2]'
+                : 'text-[#52645A] hover:text-[#26312C] hover:bg-[#EBE6D9]'
             }`}
             aria-label="Close table activity"
           >
@@ -1687,7 +1687,7 @@ export function GuestActivityModal({
             <div className="space-y-2">
               <p
                 className={`text-xs font-semibold uppercase tracking-wider ${
-                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                 }`}
               >
                 Orders ({orders.length})
@@ -1698,25 +1698,25 @@ export function GuestActivityModal({
                   className={`border rounded-2xl p-3.5 space-y-2 text-xs ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B]'
-                      : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                      : 'border-[#E6E1D5] bg-white'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+                    <span className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}`}>
                       Table #{order.tableNumber}
                     </span>
                     <span
                       className="font-mono font-semibold tabular-nums"
-                      style={{ color: isDark ? primaryColor : '#432818' }}
+                      style={{ color: isDark ? primaryColor : '#142B24' }}
                     >
                       {formatCurrency(order.totalAmount, currency)}
                     </span>
                   </div>
-                  <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>
+                  <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>
                     {order.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}
                   </p>
                   <div className="flex items-center justify-between pt-1">
-                    <span className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                    <span className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                       {order.paymentStatus === 'payment_sent'
                         ? 'Payment sent'
                         : order.paymentStatus === 'paid'
@@ -1743,7 +1743,7 @@ export function GuestActivityModal({
             <div className="space-y-2">
               <p
                 className={`text-xs font-semibold uppercase tracking-wider ${
-                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                 }`}
               >
                 Direct Payments ({payments.length})
@@ -1754,15 +1754,15 @@ export function GuestActivityModal({
                   className={`border rounded-2xl p-3 flex items-center justify-between text-xs ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B]'
-                      : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                      : 'border-[#E6E1D5] bg-white'
                   }`}
                 >
                   <div>
-                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}`}>
                       Table #{p.tableNumber} · {p.method.replace('_', ' ').toUpperCase()}
                     </p>
                     {p.referenceId && (
-                      <p className={`text-[11px] font-mono ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                      <p className={`text-[11px] font-mono ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                         Ref: {p.referenceId}
                       </p>
                     )}
@@ -1782,7 +1782,7 @@ export function GuestActivityModal({
             <div className="space-y-2">
               <p
                 className={`text-xs font-semibold uppercase tracking-wider ${
-                  isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
                 }`}
               >
                 Waiter Calls ({calls.length})
@@ -1793,18 +1793,18 @@ export function GuestActivityModal({
                   className={`border rounded-2xl p-3 flex items-center justify-between text-xs ${
                     isDark
                       ? 'border-zinc-800 bg-[#09090B]'
-                      : 'border-[#7F5539]/25 bg-[#E6CCB2]'
+                      : 'border-[#E6E1D5] bg-white'
                   }`}
                 >
                   <div>
-                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#432818]'}`}>
+                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}`}>
                       Table #{c.tableNumber} · {c.reason}
                     </p>
                     {c.note && (
-                      <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}>{c.note}</p>
+                      <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>{c.note}</p>
                     )}
                   </div>
-                  <span className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'}`}>
+                  <span className={`text-[11px] ${isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}`}>
                     Sent
                   </span>
                 </div>
@@ -1815,7 +1815,7 @@ export function GuestActivityModal({
           {orders.length === 0 && payments.length === 0 && calls.length === 0 && (
             <p
               className={`text-xs text-center py-6 ${
-                isDark ? 'text-[#A1A1AA]' : 'text-[#6C4832]'
+                isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
               }`}
             >
               No orders, waiter calls, or payments sent in this session yet.

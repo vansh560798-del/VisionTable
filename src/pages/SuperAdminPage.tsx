@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { VisionStackLogo } from '../components/VisionStackLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import {
   adminUpdateSubscription,
   createPaymentReminder,
@@ -316,8 +318,8 @@ export function SuperAdminPage() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FFF8F0] flex items-center justify-center">
-        <p className="text-sm text-[#6C4832]">Verifying administrator access...</p>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <p className="text-sm text-muted">Verifying administrator access...</p>
       </div>
     );
   }
@@ -328,26 +330,26 @@ export function SuperAdminPage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#FFF8F0] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[#E6CCB2] border border-[#7F5539]/25 rounded-2xl p-7 text-center">
-          <div className="w-12 h-12 rounded-xl bg-red-700/12 border border-red-700/30 text-red-800 flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-surface border border-line rounded-[var(--radius-card)] p-7 text-center">
+          <div className="w-12 h-12 rounded-[var(--radius-button)] bg-red-700/12 dark:bg-red-500/15 border border-red-700/30 dark:border-red-500/35 text-red-800 dark:text-red-300 flex items-center justify-center mx-auto mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-bold text-[#432818]">Super Admin access required</h1>
-          <p className="text-xs sm:text-sm text-[#6C4832] mt-2 mb-5 leading-relaxed">
-            You are signed in as <span className="font-mono font-semibold text-[#432818]">{firebaseUser.email}</span>.
+          <h1 className="text-xl font-bold text-ink">Super Admin access required</h1>
+          <p className="text-xs sm:text-sm text-muted mt-2 mb-5 leading-relaxed">
+            You are signed in as <span className="font-mono font-semibold text-ink">{firebaseUser.email}</span>.
             Super Admin access is restricted to the platform administrator account ({ADMIN_EMAIL}).
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link
               to="/dashboard"
-              className="inline-flex px-4 py-2 rounded-xl bg-[#7F5539] text-white text-xs font-semibold hover:bg-[#6A452E] whitespace-nowrap"
+              className="inline-flex px-4 py-2 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover transition-colors whitespace-nowrap"
             >
               Owner Dashboard
             </Link>
             <Link
               to="/waiter"
-              className="inline-flex px-4 py-2 rounded-xl border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-semibold text-[#432818] hover:border-[#7F5539] whitespace-nowrap"
+              className="inline-flex px-4 py-2 rounded-[var(--radius-button)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent whitespace-nowrap"
             >
               Waiter Console
             </Link>
@@ -358,22 +360,22 @@ export function SuperAdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF8F0] text-[#432818]">
-      <header className="sticky top-0 z-30 h-14 sm:h-16 bg-[#E6CCB2]/95 backdrop-blur-md text-[#432818] border-b border-[#7F5539]/25 px-3.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-4">
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="sticky top-0 z-30 h-14 sm:h-16 bg-surface/95 backdrop-blur-md text-ink border-b border-line px-3.5 sm:px-6 lg:px-10 flex items-center justify-between gap-2 sm:gap-4">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm sm:text-lg font-bold tracking-tight text-[#432818] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+            aria-label="VisionStack Home"
           >
-            <span className="w-6 h-6 rounded-md bg-[#7F5539] text-white text-xs font-bold flex items-center justify-center shrink-0">
-              V
-            </span>
-            <span className="sm:hidden">Admin</span>
-            <span className="hidden sm:inline">VisionStack Admin</span>
+            <VisionStackLogo size="sm" />
           </Link>
+          <span className="hidden sm:inline text-xs font-medium text-muted border-l border-line pl-2.5">
+            Admin Console
+          </span>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#6C4832]">
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-muted">
           {(
             [
               ['restaurants', 'Restaurants'],
@@ -388,12 +390,12 @@ export function SuperAdminPage() {
               type="button"
               onClick={() => setSection(key)}
               className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                section === key ? 'text-[#7F5539] font-semibold' : 'hover:text-[#432818]'
+                section === key ? 'text-accent font-semibold' : 'hover:text-ink'
               }`}
             >
               <span>{label}</span>
               {key === 'reminders' && overdueRestaurants.length > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-md bg-red-700 text-white leading-none tabular-nums">
+                <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-md bg-red-700 dark:bg-red-600 text-white leading-none tabular-nums">
                   {overdueRestaurants.length}
                 </span>
               )}
@@ -402,28 +404,29 @@ export function SuperAdminPage() {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <ThemeToggle compact />
           <Link
             to="/dashboard"
-            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2.5 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:border-[#7F5539] whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2.5 sm:px-3 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink hover:border-accent whitespace-nowrap shrink-0"
             title="Owner Dashboard"
             aria-label="Owner Dashboard"
           >
-            <Store className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
+            <Store className="w-3.5 h-3.5 text-accent shrink-0" />
             <span className="hidden sm:inline">Owner</span>
           </Link>
           <Link
             to="/waiter"
-            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2.5 sm:px-3 rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-xs font-medium text-[#432818] hover:border-[#7F5539] whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] px-2.5 sm:px-3 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-medium text-ink hover:border-accent whitespace-nowrap shrink-0"
             title="Waiter Console"
             aria-label="Waiter Console"
           >
-            <BellRing className="w-3.5 h-3.5 text-[#7F5539] shrink-0" />
+            <BellRing className="w-3.5 h-3.5 text-accent shrink-0" />
             <span className="hidden sm:inline">Waiter</span>
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-[#6C4832] hover:text-[#432818] hover:bg-[#DEC0A3] shrink-0 cursor-pointer"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-surface-hover shrink-0 cursor-pointer"
             title="Sign out"
             aria-label="Sign out"
           >
@@ -435,10 +438,10 @@ export function SuperAdminPage() {
       <main className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-10 pt-5 pb-24 sm:py-8 lg:pb-10 space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[#432818]">
+            <h1 className="text-2xl font-bold tracking-tight text-ink">
               Super Admin Console
             </h1>
-            <p className="text-sm text-[#6C4832] mt-0.5">
+            <p className="text-sm text-muted mt-0.5">
               Monitor registered venues, activate/deactivate pages, and manage subscription plans.
             </p>
           </div>
@@ -446,18 +449,18 @@ export function SuperAdminPage() {
             type="button"
             onClick={() => void loadSnapshot()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#7F5539]/25 bg-[#E6CCB2] text-xs font-medium text-[#432818] hover:border-[#7F5539] self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-input)] border border-line bg-surface text-xs font-medium text-ink hover:border-accent self-start sm:self-auto cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#7F5539] ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-accent ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
         </div>
 
         {/* Overdue Payment Alert Banner */}
         {overdueRestaurants.length > 0 && section !== 'reminders' && (
-          <div className="rounded-xl bg-red-700/10 border border-red-700/30 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-2.5 text-red-900">
-              <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="rounded-[var(--radius-card)] bg-red-700/10 dark:bg-red-500/15 border border-red-700/30 dark:border-red-500/35 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-2.5 text-red-900 dark:text-red-200">
+              <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-400 shrink-0 mt-0.5 sm:mt-0" />
               <p className="text-xs sm:text-sm font-medium">
                 {overdueRestaurants.length} restaurant
                 {overdueRestaurants.length > 1 ? 's have' : ' has'} an overdue payment (
@@ -471,7 +474,7 @@ export function SuperAdminPage() {
             <button
               type="button"
               onClick={() => setSection('reminders')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-700 text-white text-xs font-medium hover:bg-red-800 self-start sm:self-auto whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-input)] bg-red-700 dark:bg-red-600 text-white text-xs font-medium hover:bg-red-800 dark:hover:bg-red-700 self-start sm:self-auto whitespace-nowrap cursor-pointer"
             >
               <BellRing className="w-3.5 h-3.5" />
               <span>Send Reminders</span>
@@ -498,16 +501,16 @@ export function SuperAdminPage() {
           ].map((k) => (
             <div
               key={k.label}
-              className={`border rounded-xl p-4 sm:p-5 ${
+              className={`border rounded-[var(--radius-card)] p-4 sm:p-5 ${
                 k.alert
-                  ? 'border-red-700/35 bg-red-700/10'
-                  : 'bg-[#E6CCB2] border-[#7F5539]/25'
+                  ? 'border-red-700/35 dark:border-red-500/40 bg-red-700/10 dark:bg-red-500/15'
+                  : 'bg-surface border-line'
               }`}
             >
-              <p className="text-[11px] sm:text-xs font-medium text-[#6C4832] truncate">{k.label}</p>
+              <p className="text-[11px] sm:text-xs font-medium text-muted truncate">{k.label}</p>
               <p
                 className={`mt-1.5 text-xl sm:text-2xl font-bold font-mono tabular-nums truncate ${
-                  k.alert ? 'text-red-800' : 'text-[#432818]'
+                  k.alert ? 'text-red-800 dark:text-red-300' : 'text-ink'
                 }`}
               >
                 {k.value}
@@ -559,19 +562,19 @@ export function SuperAdminPage() {
               onOpenFull={() => setSection('analytics')}
             />
 
-            <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-            <div className="p-4 border-b border-[#7F5539]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+            <div className="p-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 text-[#6C4832] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search restaurant, slug, or owner..."
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] placeholder:text-[#6C4832]/70 focus:outline-none focus:border-[#7F5539]"
+                  className="w-full pl-9 pr-3 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/70 focus:outline-none focus:border-accent"
                 />
               </div>
-              <div className="inline-flex items-center p-1 bg-[#FFF8F0] border border-[#7F5539]/25 rounded-lg self-start">
+              <div className="inline-flex items-center p-1 bg-canvas border border-line rounded-[var(--radius-input)] self-start">
                 {(
                   [
                     ['all', 'All'],
@@ -586,8 +589,8 @@ export function SuperAdminPage() {
                     onClick={() => setStatusFilter(s)}
                     className={`px-3 py-1 text-xs font-medium rounded-md whitespace-nowrap cursor-pointer ${
                       statusFilter === s
-                        ? 'bg-[#7F5539] text-white font-semibold'
-                        : 'text-[#6C4832] hover:text-[#432818]'
+                        ? 'bg-accent text-accent-fg font-semibold'
+                        : 'text-muted hover:text-ink'
                     }`}
                   >
                     {label}
@@ -597,13 +600,13 @@ export function SuperAdminPage() {
             </div>
 
             {filteredRestaurants.length === 0 ? (
-              <div className="p-10 text-center text-sm text-[#6C4832]">
+              <div className="p-10 text-center text-sm text-muted">
                 {loading ? 'Loading restaurants...' : 'No restaurants match this filter.'}
               </div>
             ) : (
               <>
                 {/* Mobile Restaurant Cards */}
-                <div className="md:hidden divide-y divide-[#7F5539]/20">
+                <div className="md:hidden divide-y divide-line">
                   {filteredRestaurants.map((r) => {
                     const sub = subMap[r.id];
                     const stats = statsByRestaurant[r.id] || {
@@ -623,51 +626,51 @@ export function SuperAdminPage() {
                       <div key={r.id} className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-semibold text-sm text-[#432818] truncate">{r.name}</p>
+                            <p className="font-semibold text-sm text-ink truncate">{r.name}</p>
                             <Link
                               to={`/r/${encodeURIComponent(r.slug)}`}
-                              className="inline-flex items-center gap-1 text-xs font-mono text-[#7F5539] hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-mono text-accent hover:underline"
                             >
                               <span className="truncate max-w-[180px]">/r/{r.slug}</span>
                               <ExternalLink className="w-3 h-3 shrink-0" />
                             </Link>
-                            <p className="text-[11px] text-[#6C4832] truncate mt-0.5">
+                            <p className="text-[11px] text-muted truncate mt-0.5">
                               {r.ownerEmail || r.ownerId}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => void toggleRestaurantActive(r)}
-                            className={`min-h-[38px] px-3 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            className={`min-h-[38px] px-3 rounded-[var(--radius-input)] text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                               r.isActive
-                                ? 'border-[#7F5539]/40 text-[#7F5539] bg-[#7F5539]/12 hover:bg-[#7F5539]/20'
-                                : 'border-[#7F5539]/25 text-[#6C4832] bg-[#FFF8F0] hover:bg-[#F5E8DA]'
+                                ? 'border-accent/40 text-accent bg-accent/12 hover:bg-accent/20'
+                                : 'border-line text-muted bg-canvas hover:bg-surface-hover'
                             }`}
                           >
                             {r.isActive ? 'Active · Pause' : 'Paused · Activate'}
                           </button>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-xs bg-[#FFF8F0] border border-[#7F5539]/20 rounded-xl p-2.5">
+                        <div className="grid grid-cols-2 gap-2 text-xs bg-canvas border border-line rounded-[var(--radius-button)] p-2.5">
                           <div>
-                            <span className="text-[11px] text-[#6C4832] block">Scans / Clicks</span>
-                            <span className="font-mono tabular-nums font-semibold text-[#432818]">
+                            <span className="text-[11px] text-muted block">Scans / Clicks</span>
+                            <span className="font-mono tabular-nums font-semibold text-ink">
                               {stats.views} / {stats.clicks}
                             </span>
-                            <span className="text-[11px] text-[#6C4832]/80"> · {stats.cards} cards</span>
+                            <span className="text-[11px] text-muted/80"> · {stats.cards} cards</span>
                           </div>
                           <div className="text-right">
-                            <span className="text-[11px] text-[#6C4832] block">Dining Volume</span>
-                            <span className="font-mono tabular-nums font-semibold text-[#432818]">
+                            <span className="text-[11px] text-muted block">Dining Volume</span>
+                            <span className="font-mono tabular-nums font-semibold text-ink">
                               ₹{Math.round(stats.diningRevenue).toLocaleString('en-IN')}
                             </span>
-                            <span className="text-[11px] text-[#6C4832]/80"> · {stats.orderCount} orders</span>
+                            <span className="text-[11px] text-muted/80"> · {stats.orderCount} orders</span>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] font-medium text-[#6C4832] mb-1">
+                            <label className="block text-[10px] font-medium text-muted mb-1">
                               Plan
                             </label>
                             <select
@@ -679,7 +682,7 @@ export function SuperAdminPage() {
                                   sub?.status ?? 'trial'
                                 )
                               }
-                              className="w-full min-h-[38px] px-2 py-1 text-xs rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] capitalize"
+                              className="w-full min-h-[38px] px-2 py-1 text-xs rounded-[var(--radius-input)] border border-line bg-canvas text-ink capitalize"
                             >
                               <option value="starter">
                                 Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')})
@@ -693,7 +696,7 @@ export function SuperAdminPage() {
                             </select>
                           </div>
                           <div>
-                            <label className="block text-[10px] font-medium text-[#6C4832] mb-1">
+                            <label className="block text-[10px] font-medium text-muted mb-1">
                               Billing
                             </label>
                             <select
@@ -705,10 +708,10 @@ export function SuperAdminPage() {
                                   e.target.value as SubscriptionStatus
                                 )
                               }
-                              className={`w-full min-h-[38px] px-2 py-1 text-xs rounded-lg border bg-[#FFF8F0] capitalize ${
+                              className={`w-full min-h-[38px] px-2 py-1 text-xs rounded-[var(--radius-input)] border bg-canvas capitalize ${
                                 overdue
-                                  ? 'border-red-700/50 text-red-800 font-medium'
-                                  : 'border-[#7F5539]/25 text-[#432818]'
+                                  ? 'border-red-700/50 dark:border-red-500/50 text-red-800 dark:text-red-300 font-medium'
+                                  : 'border-line text-ink'
                               }`}
                             >
                               <option value="trial">Trial</option>
@@ -720,7 +723,7 @@ export function SuperAdminPage() {
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-medium text-[#6C4832] mb-1">
+                          <label className="block text-[10px] font-medium text-muted mb-1">
                             Due Date
                           </label>
                           <input
@@ -734,8 +737,10 @@ export function SuperAdminPage() {
                                 e.target.value
                               )
                             }
-                            className={`w-full min-h-[38px] px-2.5 py-1 text-xs font-mono rounded-lg border bg-[#FFF8F0] ${
-                              overdue ? 'border-red-700/50 text-red-800' : 'border-[#7F5539]/25 text-[#432818]'
+                            className={`w-full min-h-[38px] px-2.5 py-1 text-xs font-mono rounded-[var(--radius-input)] border bg-canvas ${
+                              overdue
+                                ? 'border-red-700/50 dark:border-red-500/50 text-red-800 dark:text-red-300'
+                                : 'border-line text-ink'
                             }`}
                             aria-label={`Due date for ${r.name}`}
                           />
@@ -748,7 +753,7 @@ export function SuperAdminPage() {
                 {/* Desktop & Tablet Table */}
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-[#FFF8F0] border-b border-[#7F5539]/20 text-xs text-[#6C4832]">
+                    <thead className="bg-canvas border-b border-line text-xs text-muted">
                       <tr>
                         <th className="text-left font-medium px-5 py-3">Restaurant</th>
                         <th className="text-left font-medium px-5 py-3">Owner</th>
@@ -760,7 +765,7 @@ export function SuperAdminPage() {
                         <th className="text-right font-medium px-5 py-3">Page Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#7F5539]/15">
+                    <tbody className="divide-y divide-line">
                       {filteredRestaurants.map((r) => {
                         const sub = subMap[r.id];
                         const stats = statsByRestaurant[r.id] || {
@@ -777,31 +782,31 @@ export function SuperAdminPage() {
                         };
                         const overdue = isSubscriptionOverdue(sub);
                         return (
-                          <tr key={r.id} className="hover:bg-[#DEC0A3]/60">
+                          <tr key={r.id} className="hover:bg-surface-hover/60">
                             <td className="px-5 py-3.5">
-                              <p className="font-semibold text-[#432818]">{r.name}</p>
+                              <p className="font-semibold text-ink">{r.name}</p>
                               <Link
                                 to={`/r/${encodeURIComponent(r.slug)}`}
-                                className="inline-flex items-center gap-1 text-xs font-mono text-[#7F5539] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-mono text-accent hover:underline"
                               >
                                 <span>/r/{r.slug}</span>
                                 <ExternalLink className="w-3 h-3" />
                               </Link>
                             </td>
-                            <td className="px-5 py-3.5 text-xs text-[#6C4832]">
+                            <td className="px-5 py-3.5 text-xs text-muted">
                               {r.ownerEmail || r.ownerId}
                             </td>
                             <td className="px-5 py-3.5 text-right font-mono tabular-nums text-xs">
-                              <span className="text-[#432818] font-medium">{stats.views}</span>
-                              <span className="text-[#6C4832]/60"> / </span>
-                              <span className="text-[#6C4832]">{stats.clicks}</span>
-                              <p className="text-[11px] text-[#6C4832]/80">{stats.cards} cards</p>
+                              <span className="text-ink font-medium">{stats.views}</span>
+                              <span className="text-muted/60"> / </span>
+                              <span className="text-muted">{stats.clicks}</span>
+                              <p className="text-[11px] text-muted/80">{stats.cards} cards</p>
                             </td>
                             <td className="px-5 py-3.5 text-right font-mono tabular-nums text-xs">
-                              <span className="text-[#432818] font-medium">
+                              <span className="text-ink font-medium">
                                 ₹{Math.round(stats.diningRevenue).toLocaleString('en-IN')}
                               </span>
-                              <p className="text-[11px] text-[#6C4832]/80">{stats.orderCount} orders</p>
+                              <p className="text-[11px] text-muted/80">{stats.orderCount} orders</p>
                             </td>
                             <td className="px-5 py-3.5">
                               <select
@@ -813,7 +818,7 @@ export function SuperAdminPage() {
                                     sub?.status ?? 'trial'
                                   )
                                 }
-                                className="px-2 py-1 text-xs rounded-lg border border-[#7F5539]/25 bg-[#FFF8F0] text-[#432818] capitalize"
+                                className="px-2 py-1 text-xs rounded-[var(--radius-input)] border border-line bg-canvas text-ink capitalize"
                               >
                                 <option value="starter">
                                   Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')})
@@ -836,10 +841,10 @@ export function SuperAdminPage() {
                                     e.target.value as SubscriptionStatus
                                   )
                                 }
-                                className={`px-2 py-1 text-xs rounded-lg border bg-[#FFF8F0] capitalize ${
+                                className={`px-2 py-1 text-xs rounded-[var(--radius-input)] border bg-canvas capitalize ${
                                   overdue
-                                    ? 'border-red-700/50 text-red-800 font-medium'
-                                    : 'border-[#7F5539]/25 text-[#432818]'
+                                    ? 'border-red-700/50 dark:border-red-500/50 text-red-800 dark:text-red-300 font-medium'
+                                    : 'border-line text-ink'
                                 }`}
                               >
                                 <option value="trial">Trial</option>
@@ -860,8 +865,10 @@ export function SuperAdminPage() {
                                     e.target.value
                                   )
                                 }
-                                className={`px-2 py-1 text-xs font-mono rounded-lg border bg-[#FFF8F0] ${
-                                  overdue ? 'border-red-700/50 text-red-800' : 'border-[#7F5539]/25 text-[#432818]'
+                                className={`px-2 py-1 text-xs font-mono rounded-[var(--radius-input)] border bg-canvas ${
+                                  overdue
+                                    ? 'border-red-700/50 dark:border-red-500/50 text-red-800 dark:text-red-300'
+                                    : 'border-line text-ink'
                                 }`}
                                 aria-label={`Due date for ${r.name}`}
                               />
@@ -870,10 +877,10 @@ export function SuperAdminPage() {
                               <button
                                 type="button"
                                 onClick={() => void toggleRestaurantActive(r)}
-                                className={`px-3 py-1 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                                className={`px-3 py-1 rounded-[var(--radius-input)] text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
                                   r.isActive
-                                    ? 'border-[#7F5539]/40 text-[#7F5539] bg-[#7F5539]/12 hover:bg-[#7F5539]/20'
-                                    : 'border-[#7F5539]/25 text-[#6C4832] bg-[#FFF8F0] hover:bg-[#F5E8DA]'
+                                    ? 'border-accent/40 text-accent bg-accent/12 hover:bg-accent/20'
+                                    : 'border-line text-muted bg-canvas hover:bg-surface-hover'
                                 }`}
                               >
                                 {r.isActive ? 'Active · Pause' : 'Paused · Activate'}
@@ -892,20 +899,20 @@ export function SuperAdminPage() {
         )}
 
         {section === 'users' && (
-          <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
-            <div className="md:hidden divide-y divide-[#7F5539]/20">
+          <div className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+            <div className="md:hidden divide-y divide-line">
               {users.map((u) => {
                 const count = restaurants.filter((r) => r.ownerId === u.uid).length;
                 return (
                   <div key={u.uid} className="p-4 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-semibold text-sm text-[#432818] truncate">{u.displayName}</p>
-                      <p className="text-xs text-[#6C4832] truncate mt-0.5">{u.email}</p>
-                      <p className="text-[11px] capitalize text-[#6C4832]/80 mt-1">{u.role}</p>
+                      <p className="font-semibold text-sm text-ink truncate">{u.displayName}</p>
+                      <p className="text-xs text-muted truncate mt-0.5">{u.email}</p>
+                      <p className="text-[11px] capitalize text-muted/80 mt-1">{u.role}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="font-mono tabular-nums text-base font-bold text-[#432818]">{count}</p>
-                      <p className="text-[11px] text-[#6C4832]">venues</p>
+                      <p className="font-mono tabular-nums text-base font-bold text-ink">{count}</p>
+                      <p className="text-[11px] text-muted">venues</p>
                     </div>
                   </div>
                 );
@@ -913,7 +920,7 @@ export function SuperAdminPage() {
             </div>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-[#FFF8F0] border-b border-[#7F5539]/20 text-xs text-[#6C4832]">
+                <thead className="bg-canvas border-b border-line text-xs text-muted">
                   <tr>
                     <th className="text-left font-medium px-5 py-3">Name</th>
                     <th className="text-left font-medium px-5 py-3">Email</th>
@@ -921,15 +928,15 @@ export function SuperAdminPage() {
                     <th className="text-right font-medium px-5 py-3">Restaurants</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#7F5539]/15">
+                <tbody className="divide-y divide-line">
                   {users.map((u) => {
                     const count = restaurants.filter((r) => r.ownerId === u.uid).length;
                     return (
-                      <tr key={u.uid} className="hover:bg-[#DEC0A3]/60">
-                        <td className="px-5 py-3 font-medium text-[#432818]">{u.displayName}</td>
-                        <td className="px-5 py-3 text-[#6C4832]">{u.email}</td>
-                        <td className="px-5 py-3 text-xs capitalize text-[#6C4832]">{u.role}</td>
-                        <td className="px-5 py-3 text-right font-mono tabular-nums text-[#432818]">{count}</td>
+                      <tr key={u.uid} className="hover:bg-surface-hover/60">
+                        <td className="px-5 py-3 font-medium text-ink">{u.displayName}</td>
+                        <td className="px-5 py-3 text-muted">{u.email}</td>
+                        <td className="px-5 py-3 text-xs capitalize text-muted">{u.role}</td>
+                        <td className="px-5 py-3 text-right font-mono tabular-nums text-ink">{count}</td>
                       </tr>
                     );
                   })}
@@ -940,30 +947,30 @@ export function SuperAdminPage() {
         )}
 
         {section === 'activity' && (
-          <div className="bg-[#E6CCB2] border border-[#7F5539]/25 rounded-xl overflow-hidden">
+          <div className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
             {activities.length === 0 ? (
-              <div className="p-10 text-center text-sm text-[#6C4832]">
+              <div className="p-10 text-center text-sm text-muted">
                 No platform activity logged yet.
               </div>
             ) : (
               <>
-                <div className="md:hidden divide-y divide-[#7F5539]/20">
+                <div className="md:hidden divide-y divide-line">
                   {activities.map((a) => (
                     <div key={a.id} className="p-4 space-y-1">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="font-semibold text-sm text-[#432818]">{a.action}</p>
-                        <span className="text-[11px] font-mono tabular-nums text-[#6C4832] shrink-0">
+                        <p className="font-semibold text-sm text-ink">{a.action}</p>
+                        <span className="text-[11px] font-mono tabular-nums text-muted shrink-0">
                           {a.createdAt ? a.createdAt.toLocaleDateString() : '—'}
                         </span>
                       </div>
-                      <p className="text-xs text-[#6C4832]">{a.targetName}</p>
-                      <p className="text-[11px] text-[#6C4832]/80 truncate">{a.actorEmail}</p>
+                      <p className="text-xs text-muted">{a.targetName}</p>
+                      <p className="text-[11px] text-muted/80 truncate">{a.actorEmail}</p>
                     </div>
                   ))}
                 </div>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead className="bg-[#FFF8F0] border-b border-[#7F5539]/20 text-xs text-[#6C4832]">
+                    <thead className="bg-canvas border-b border-line text-xs text-muted">
                       <tr>
                         <th className="text-left font-medium px-5 py-3">Action</th>
                         <th className="text-left font-medium px-5 py-3">Target</th>
@@ -971,13 +978,13 @@ export function SuperAdminPage() {
                         <th className="text-right font-medium px-5 py-3">Timestamp</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#7F5539]/15">
+                    <tbody className="divide-y divide-line">
                       {activities.map((a) => (
-                        <tr key={a.id} className="hover:bg-[#DEC0A3]/60">
-                          <td className="px-5 py-3 font-medium text-[#432818]">{a.action}</td>
-                          <td className="px-5 py-3 text-[#6C4832]">{a.targetName}</td>
-                          <td className="px-5 py-3 text-xs text-[#6C4832]/85">{a.actorEmail}</td>
-                          <td className="px-5 py-3 text-right text-xs font-mono tabular-nums text-[#6C4832] whitespace-nowrap">
+                        <tr key={a.id} className="hover:bg-surface-hover/60">
+                          <td className="px-5 py-3 font-medium text-ink">{a.action}</td>
+                          <td className="px-5 py-3 text-muted">{a.targetName}</td>
+                          <td className="px-5 py-3 text-xs text-muted/85">{a.actorEmail}</td>
+                          <td className="px-5 py-3 text-right text-xs font-mono tabular-nums text-muted whitespace-nowrap">
                             {a.createdAt ? a.createdAt.toLocaleString() : '—'}
                           </td>
                         </tr>
@@ -994,7 +1001,7 @@ export function SuperAdminPage() {
       {/* Mobile / Tablet Bottom Super Admin Navigation */}
       <nav
         aria-label="Admin navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#E6CCB2]/95 backdrop-blur-md border-t border-[#7F5539]/25 px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
       >
         {(
           [
@@ -1009,13 +1016,13 @@ export function SuperAdminPage() {
             key={key}
             type="button"
             onClick={() => setSection(key)}
-            className={`relative min-h-[44px] flex items-center justify-center gap-1 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-              section === key ? 'bg-[#7F5539] text-white' : 'text-[#6C4832]'
+            className={`relative min-h-[44px] flex items-center justify-center gap-1 rounded-[var(--radius-button)] text-xs font-semibold transition-colors cursor-pointer ${
+              section === key ? 'bg-accent text-accent-fg' : 'text-muted'
             }`}
           >
             <span>{label}</span>
             {count > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-red-700 text-white leading-none tabular-nums">
+              <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-red-700 dark:bg-red-600 text-white leading-none tabular-nums">
                 {count}
               </span>
             )}
