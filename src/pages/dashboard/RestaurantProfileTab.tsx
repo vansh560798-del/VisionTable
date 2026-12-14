@@ -83,6 +83,7 @@ export function RestaurantProfileTab({ restaurant, onRestaurantChange }: Restaur
 
     const urlFields: [string, string][] = [
       ['Instagram URL', form.instagramUrl],
+      ['Website URL', form.websiteUrl],
       ['Google Maps URL', form.googleMapsUrl],
     ];
     for (const [label, val] of urlFields) {

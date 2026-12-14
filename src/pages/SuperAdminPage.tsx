@@ -449,7 +449,7 @@ export function SuperAdminPage() {
           <h1 className="text-xl font-bold text-ink">Super Admin access required</h1>
           <p className="text-xs sm:text-sm text-muted mt-2 mb-5 leading-relaxed">
             You are signed in as <span className="font-mono font-semibold text-ink">{firebaseUser.email}</span>.
-            Super Admin access is restricted to the platform administrator account ({ADMIN_EMAIL}).
+            Super Admin access is restricted to the authorized platform administrator account.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link

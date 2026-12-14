@@ -16,7 +16,6 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { VisionStackLogo } from '../components/VisionStackLogo';
 import { useAuth } from '../context/AuthContext';
 import { ASSETS } from '../lib/demoData';
-import { ADMIN_EMAIL } from '../lib/firebase';
 import {
   getTodayDateKey,
   MIN_SIGNIN_AGE,
@@ -365,7 +364,7 @@ export function LoginPage() {
             <ShieldCheck className="w-4 h-4 text-accent shrink-0 mt-0.5" />
             <p>
               {portalRole === 'admin'
-                ? `Sign in with the platform administrator Google account (${ADMIN_EMAIL}) to open /admin.`
+                ? 'Sign in with the authorized platform administrator Google account to open /admin.'
                 : portalRole === 'waiter'
                 ? 'Sign in with the Google email added by your restaurant owner under Settings → Waiters & Floor Staff.'
                 : 'Only essential account details are collected (DPDP Act, 2023). You can manage or delete your venue hub anytime from Settings.'}

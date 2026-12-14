@@ -34,13 +34,22 @@ export function isValidUpiId(upiId: string): boolean {
 export function sanitizeExternalUrl(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+  if (/[\u0000-\u001F\u007F]/.test(trimmed)) return null;
 
-  if (trimmed.startsWith('tel:') || trimmed.startsWith('mailto:')) {
-    return trimmed;
+  if (trimmed.startsWith('tel:')) {
+    return /^tel:[+0-9().\-\s]{5,40}$/.test(trimmed) ? trimmed : null;
   }
 
-  // Allow relative internal paths starting with /
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+  if (trimmed.startsWith('mailto:')) {
+    return /^mailto:[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}(?:\?[a-zA-Z0-9=&%+\-._~]*)?$/i.test(
+      trimmed
+    )
+      ? trimmed
+      : null;
+  }
+
+  // Allow relative internal paths starting with / (reject protocol-relative // and backslashes)
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes('\\')) {
     return trimmed;
   }
 
@@ -155,9 +164,14 @@ export async function generateQrDataUrl(
 }
 
 export function downloadDataUrl(dataUrl: string, filename: string): void {
+  const trimmed = dataUrl.trim();
+  if (!trimmed.startsWith('data:image/') && !trimmed.startsWith('blob:')) {
+    return;
+  }
+  const safeFilename = filename.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'download.png';
   const link = document.createElement('a');
-  link.href = dataUrl;
-  link.download = filename;
+  link.href = trimmed;
+  link.download = safeFilename;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

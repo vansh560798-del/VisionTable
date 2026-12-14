@@ -46,9 +46,48 @@ function sanitizeText(val: unknown, maxLen: number): string {
   return val.replace(/\s+/g, ' ').trim().slice(0, maxLen);
 }
 
+const API_RATE_WINDOW_MS = 60_000;
+const API_RATE_MAX_REQUESTS = 40;
+const apiRateStore = new Map<string, { count: number; resetAt: number }>();
+
+function apiRateLimiter(req: Request, res: Response, next: () => void) {
+  const now = Date.now();
+  if (apiRateStore.size > 5000) {
+    for (const [k, v] of apiRateStore.entries()) {
+      if (v.resetAt <= now) apiRateStore.delete(k);
+    }
+  }
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const entry = apiRateStore.get(key);
+  if (!entry || entry.resetAt <= now) {
+    apiRateStore.set(key, { count: 1, resetAt: now + API_RATE_WINDOW_MS });
+    next();
+    return;
+  }
+  if (entry.count >= API_RATE_MAX_REQUESTS) {
+    const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfterSec));
+    res.status(429).json({
+      error: 'Too many requests. Please wait a moment and try again.',
+    });
+    return;
+  }
+  entry.count += 1;
+  next();
+}
+
 async function startServer() {
   const app = express();
   const httpServer = http.createServer(app);
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), payment=()');
+    next();
+  });
+  app.use('/api', apiRateLimiter);
   app.use(express.json({ limit: '512kb' }));
 
   app.post('/api/dish-assistant', async (req: Request, res: Response) => {
@@ -234,6 +273,10 @@ async function startServer() {
         error: 'Unable to reach the AI dish assistant right now. Please try again.',
       });
     }
+  });
+
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   if (!IS_PROD) {

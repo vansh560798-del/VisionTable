@@ -418,6 +418,7 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId &&
         isValidUser(incoming(), userId) &&
+        (isAdmin() || incoming().email == request.auth.token.email) &&
         ('dateOfBirth' in incoming()) &&
         ('ageVerified' in incoming()) &&
         incoming().ageVerified == true &&
@@ -431,6 +432,7 @@ service cloud.firestore {
           isAdmin() ||
           (request.auth.uid == userId &&
             incoming().role == existing().role &&
+            (incoming().email == existing().email || incoming().email == request.auth.token.email) &&
             (!('dateOfBirth' in existing()) || incoming().dateOfBirth == existing().dateOfBirth) &&
             (!('ageVerified' in existing()) || incoming().ageVerified == existing().ageVerified) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'email', 'dateOfBirth', 'ageVerified', 'updatedAt']))
@@ -452,7 +454,13 @@ service cloud.firestore {
       allow create: if isVerified() && isValidSlug(slug) &&
         isValidSlugDoc(incoming(), slug) &&
         incoming().ownerId == request.auth.uid &&
-        (isAdmin() || incoming().isActive == false) &&
+        (isAdmin() ||
+          isRestaurantOwner(incoming().restaurantId) ||
+          getAfter(/databases/$(database)/documents/restaurants/$(incoming().restaurantId)).data.ownerId == request.auth.uid) &&
+        (isAdmin() ||
+          incoming().isActive == false ||
+          (isRestaurantOwner(incoming().restaurantId) &&
+            get(/databases/$(database)/documents/subscriptions/$(incoming().restaurantId)).data.status in ['active', 'trial'])) &&
         incoming().updatedAt == request.time;
       allow update: if isVerified() && isValidSlug(slug) &&
         isValidSlugDoc(incoming(), slug) &&
@@ -733,7 +741,8 @@ service cloud.firestore {
         allow create: if isValidId(restaurantId) && isValidId(orderId) &&
           isValidTableOrder(incoming()) &&
           incoming().status == 'pending' &&
-          incoming().paymentStatus in ['unpaid', 'payment_sent'] &&
+          ((incoming().paymentMethod == 'none' && incoming().paymentStatus == 'unpaid') ||
+            (incoming().paymentMethod in ['upi', 'app_direct'] && incoming().paymentStatus == 'payment_sent')) &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
           (isRestaurantActive(restaurantId) || isRestaurantOwner(restaurantId) || isAdmin());
@@ -822,6 +831,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt && (
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acknowledgedAt'])) ||
           (isVerified() && existing().ownerId == request.auth.uid &&
+            existing().status == 'unread' &&
             incoming().status == 'acknowledged' &&
             incoming().acknowledgedAt == request.time &&
             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acknowledgedAt']))
@@ -844,6 +854,11 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isVerified() && isValidId(activityId) &&
         isValidPlatformActivity(incoming()) &&
+        (isAdmin() || incoming().actorEmail == request.auth.token.email) &&
+        (!('restaurantId' in incoming()) ||
+          isAdmin() ||
+          isRestaurantOwner(incoming().restaurantId) ||
+          isRestaurantStaff(incoming().restaurantId)) &&
         incoming().createdAt == request.time;
       allow update, delete: if isAdmin();
     }

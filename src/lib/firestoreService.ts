@@ -535,14 +535,27 @@ export async function updateRestaurant(
       if (!avail) {
         throw new Error(`Slug "/r/${nextSlug}" is already in use.`);
       }
+      let resolvedOwnerId = ownerId;
+      let resolvedActive = patch.isActive;
+      if (!resolvedOwnerId || typeof resolvedActive !== 'boolean') {
+        const existingSnap = await getDoc(doc(db, 'restaurants', restaurantId));
+        if (existingSnap.exists()) {
+          const existingData = existingSnap.data();
+          if (!resolvedOwnerId) resolvedOwnerId = String(existingData.ownerId || '');
+          if (typeof resolvedActive !== 'boolean') resolvedActive = Boolean(existingData.isActive);
+        }
+      }
+      if (!resolvedOwnerId) {
+        throw new Error('Unable to verify restaurant ownership for slug update.');
+      }
       cleanPatch.slug = nextSlug;
       const batch = writeBatch(db);
       batch.update(doc(db, 'restaurants', restaurantId), cleanPatch);
       batch.set(doc(db, 'slugs', nextSlug), {
         slug: nextSlug,
         restaurantId,
-        ownerId: ownerId ?? '',
-        isActive: patch.isActive ?? true,
+        ownerId: resolvedOwnerId,
+        isActive: resolvedActive ?? false,
         updatedAt: serverTimestamp(),
       });
       batch.delete(doc(db, 'slugs', previousSlug));
