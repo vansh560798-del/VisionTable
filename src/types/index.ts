@@ -181,13 +181,16 @@ export interface LinkClickEvent {
   createdAt?: Date;
 }
 
-export type SubscriptionPlan = 'starter' | 'growth' | 'enterprise';
-export type SubscriptionStatus = 'trial' | 'active' | 'past_due' | 'canceled';
+export type SubscriptionPlan = 'starter' | 'enterprise';
+export type SubscriptionStatus = 'pending_approval' | 'trial' | 'active' | 'past_due' | 'canceled';
 
 export interface Subscription {
   restaurantId: string;
   ownerId: string;
   plan: SubscriptionPlan;
+  requestedPlan?: SubscriptionPlan;
+  requestNote?: string;
+  requestedAt?: Date;
   status: SubscriptionStatus;
   nfcCardLimit: number;
   monthlyPrice: number;

@@ -58,15 +58,16 @@ const ICON_MAP = Object.fromEntries(ICON_OPTIONS.map((i) => [i.id, i.Component])
 interface LinkIconProps {
   name: string;
   customIconUrl?: string;
+  alt?: string;
   className?: string;
 }
 
-export function LinkIcon({ name, customIconUrl, className = 'w-5 h-5' }: LinkIconProps) {
+export function LinkIcon({ name, customIconUrl, alt, className = 'w-5 h-5' }: LinkIconProps) {
   if (customIconUrl && isValidImageSrc(customIconUrl)) {
     return (
       <img
         src={customIconUrl}
-        alt=""
+        alt={alt || 'Custom link icon'}
         referrerPolicy="no-referrer"
         className={`${className} rounded object-cover`}
       />

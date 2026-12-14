@@ -2,6 +2,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -17,6 +18,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { ADMIN_EMAIL, db, handleFirestoreError, OperationType } from './firebase';
+import { isAnalyticsConsentAllowed } from '../context/CookieConsentContext';
 import {
   DEMO_CATEGORIES_SEED,
   DEMO_LINKS_SEED,
@@ -314,6 +316,8 @@ export async function createRestaurantWithStarterData(params: {
   address?: string;
   phone?: string;
   seedDemoMenu?: boolean;
+  requestedPlan?: SubscriptionPlan;
+  requestNote?: string;
 }): Promise<Restaurant> {
   const cleanSlug = slugify(params.slug || params.name);
   if (cleanSlug.length < 2) {
@@ -351,32 +355,42 @@ export async function createRestaurantWithStarterData(params: {
     websiteUrl: '',
     googleMapsUrl: '',
     currencySymbol: '₹',
-    isActive: true,
+    isActive: false,
     theme: DEMO_RESTAURANT_TEMPLATE.theme,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
 
+  const requestedPlan: SubscriptionPlan =
+    params.requestedPlan === 'enterprise' ? 'enterprise' : 'starter';
+  const cleanRequestNote = params.requestNote?.trim().slice(0, 300) || undefined;
+
   try {
-    // Batch 1: Core restaurant, slug lock, owner member, subscription, payment method
+    // Batch 1: Core restaurant, slug lock, subscription (always starts pending_approval on starter tier)
     const batch = writeBatch(db);
     batch.set(restaurantRef, baseData);
     batch.set(doc(db, 'slugs', cleanSlug), {
       slug: cleanSlug,
       restaurantId,
       ownerId: params.ownerId,
-      isActive: true,
+      isActive: false,
       updatedAt: serverTimestamp(),
     });
-    batch.set(doc(db, 'subscriptions', restaurantId), {
-      restaurantId,
-      ownerId: params.ownerId,
-      plan: 'starter',
-      status: 'trial',
-      nfcCardLimit: PLAN_CATALOG.starter.nfcCardLimit,
-      monthlyPrice: PLAN_CATALOG.starter.price,
-      updatedAt: serverTimestamp(),
-    });
+    batch.set(
+      doc(db, 'subscriptions', restaurantId),
+      stripUndefined({
+        restaurantId,
+        ownerId: params.ownerId,
+        plan: 'starter',
+        requestedPlan,
+        requestNote: cleanRequestNote,
+        requestedAt: serverTimestamp(),
+        status: 'pending_approval',
+        nfcCardLimit: PLAN_CATALOG.starter.nfcCardLimit,
+        monthlyPrice: PLAN_CATALOG.starter.price,
+        updatedAt: serverTimestamp(),
+      })
+    );
     await batch.commit();
 
     // Batch 2: Subcollections (now parent exists for isRestaurantOwner rule checks)
@@ -1090,7 +1104,7 @@ export async function recordPageView(
   source: TrafficSource,
   cardCode?: string
 ): Promise<void> {
-  if (restaurantId.startsWith('demo-')) return;
+  if (restaurantId.startsWith('demo-') || !isAnalyticsConsentAllowed()) return;
   try {
     await addDoc(
       collection(db, `restaurants/${restaurantId}/pageViews`),
@@ -1118,7 +1132,7 @@ export async function recordLinkClick(
     cardCode?: string;
   }
 ): Promise<void> {
-  if (restaurantId.startsWith('demo-')) return;
+  if (restaurantId.startsWith('demo-') || !isAnalyticsConsentAllowed()) return;
   try {
     await addDoc(
       collection(db, `restaurants/${restaurantId}/linkClicks`),
@@ -1418,7 +1432,7 @@ export async function getSubscription(restaurantId: string): Promise<Subscriptio
     if (!snap.exists()) return null;
     const data = snap.data();
     const plan: SubscriptionPlan =
-      data.plan === 'growth' || data.plan === 'enterprise' ? data.plan : 'starter';
+      data.plan === 'enterprise' ? 'enterprise' : 'starter';
     const rawMonthly = Number(data.monthlyPrice ?? 0);
     const monthlyPrice =
       !Number.isFinite(rawMonthly) ||
@@ -1431,11 +1445,18 @@ export async function getSubscription(restaurantId: string): Promise<Subscriptio
       rawMonthly === 9999
         ? PLAN_CATALOG[plan].price
         : rawMonthly;
+    const requestedPlan: SubscriptionPlan | undefined =
+      data.requestedPlan === 'enterprise' || data.requestedPlan === 'starter'
+        ? data.requestedPlan
+        : undefined;
     return {
       restaurantId: snap.id,
       ownerId: String(data.ownerId ?? ''),
       plan,
-      status: (data.status as SubscriptionStatus) ?? 'trial',
+      requestedPlan,
+      requestNote: data.requestNote ? String(data.requestNote) : undefined,
+      requestedAt: toDate(data.requestedAt),
+      status: (data.status as SubscriptionStatus) ?? 'pending_approval',
       nfcCardLimit: Number(data.nfcCardLimit ?? 10),
       monthlyPrice,
       dueDate: data.dueDate ? String(data.dueDate) : '',
@@ -1495,7 +1516,7 @@ export async function getAdminPlatformSnapshot(): Promise<{
     const subscriptions: Subscription[] = subsSnap.docs.map((d) => {
       const data = d.data();
       const plan: SubscriptionPlan =
-        data.plan === 'growth' || data.plan === 'enterprise' ? data.plan : 'starter';
+        data.plan === 'enterprise' ? 'enterprise' : 'starter';
       const rawMonthly = Number(data.monthlyPrice ?? 0);
       const monthlyPrice =
         !Number.isFinite(rawMonthly) ||
@@ -1508,11 +1529,18 @@ export async function getAdminPlatformSnapshot(): Promise<{
         rawMonthly === 9999
           ? PLAN_CATALOG[plan].price
           : rawMonthly;
+      const requestedPlan: SubscriptionPlan | undefined =
+        data.requestedPlan === 'enterprise' || data.requestedPlan === 'starter'
+          ? data.requestedPlan
+          : undefined;
       return {
         restaurantId: d.id,
         ownerId: String(data.ownerId ?? ''),
         plan,
-        status: (data.status as SubscriptionStatus) ?? 'trial',
+        requestedPlan,
+        requestNote: data.requestNote ? String(data.requestNote) : undefined,
+        requestedAt: toDate(data.requestedAt),
+        status: (data.status as SubscriptionStatus) ?? 'pending_approval',
         nfcCardLimit: Number(data.nfcCardLimit ?? 10),
         monthlyPrice,
         dueDate: data.dueDate ? String(data.dueDate) : '',
@@ -1664,11 +1692,31 @@ export async function getAdminPlatformSnapshot(): Promise<{
   }
 }
 
+export async function requestSubscriptionPlan(
+  restaurantId: string,
+  requestedPlan: SubscriptionPlan,
+  requestNote?: string
+): Promise<void> {
+  const path = `subscriptions/${restaurantId}`;
+  try {
+    const cleanNote = requestNote?.trim().slice(0, 300) || '';
+    await updateDoc(doc(db, path), {
+      requestedPlan,
+      requestNote: cleanNote ? cleanNote : deleteField(),
+      requestedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function adminUpdateSubscription(
   restaurantId: string,
   plan: SubscriptionPlan,
   status: SubscriptionStatus,
-  dueDate?: string
+  dueDate?: string,
+  clearRequest?: boolean
 ): Promise<void> {
   const path = `subscriptions/${restaurantId}`;
   try {
@@ -1681,9 +1729,61 @@ export async function adminUpdateSubscription(
         nfcCardLimit: spec.nfcCardLimit,
         monthlyPrice: spec.price,
         dueDate: dueDate !== undefined ? dueDate.slice(0, 10) : undefined,
+        requestedPlan: clearRequest ? deleteField() : undefined,
+        requestNote: clearRequest ? deleteField() : undefined,
+        requestedAt: clearRequest ? deleteField() : undefined,
         updatedAt: serverTimestamp(),
       })
     );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adminApproveSubscriptionRequest(params: {
+  restaurantId: string;
+  slug: string;
+  approvedPlan: SubscriptionPlan;
+}): Promise<void> {
+  const path = `subscriptions/${params.restaurantId}`;
+  try {
+    const spec = PLAN_CATALOG[params.approvedPlan];
+    const batch = writeBatch(db);
+    batch.update(doc(db, path), {
+      plan: params.approvedPlan,
+      status: 'active',
+      nfcCardLimit: spec.nfcCardLimit,
+      monthlyPrice: spec.price,
+      requestedPlan: deleteField(),
+      requestNote: deleteField(),
+      requestedAt: deleteField(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'restaurants', params.restaurantId), {
+      isActive: true,
+      updatedAt: serverTimestamp(),
+    });
+    if (params.slug) {
+      batch.update(doc(db, 'slugs', params.slug), {
+        isActive: true,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adminRejectPlanRequest(restaurantId: string): Promise<void> {
+  const path = `subscriptions/${restaurantId}`;
+  try {
+    await updateDoc(doc(db, path), {
+      requestedPlan: deleteField(),
+      requestNote: deleteField(),
+      requestedAt: deleteField(),
+      updatedAt: serverTimestamp(),
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }

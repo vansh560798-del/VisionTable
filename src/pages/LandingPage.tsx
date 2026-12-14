@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BarChart3,
   BellRing,
   Check,
-  CheckCircle2,
   Contact2,
   CreditCard,
   Instagram,
@@ -19,12 +18,15 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
+import { ContactFormBlock } from '../components/ContactFormBlock';
 import { LandingSceneCanvas } from '../components/LandingSceneCanvas';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { VisionStackLogo } from '../components/VisionStackLogo';
 import { useAuth } from '../context/AuthContext';
+import { useCookieConsent } from '../context/CookieConsentContext';
 import { useTheme } from '../context/ThemeContext';
 import { ASSETS, PLAN_CATALOG } from '../lib/demoData';
+import { ADMIN_EMAIL } from '../lib/firebase';
 
 type HeroTab = 'hub' | 'menu' | 'review' | 'pay';
 type ShowcaseTab = 'cards' | 'stands' | 'mobile' | 'dashboards';
@@ -52,6 +54,7 @@ const HERO_INDEX_ITEMS: ReadonlyArray<{
 
 export function LandingPage() {
   const { firebaseUser } = useAuth();
+  const { openPreferences } = useCookieConsent();
   const { isDark } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [heroTab, setHeroTab] = useState<HeroTab>('hub');
@@ -61,17 +64,6 @@ export function LandingPage() {
   // Camera choreography refs (updated without re-rendering React)
   const scrollProgressRef = useRef<number>(0);
   const focusIndexRef = useRef<number | null>(null);
-
-  // Contact form state
-  const [contactName, setContactName] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [contactVenue, setContactVenue] = useState('');
-  const [contactMessage, setContactMessage] = useState('');
-  const [contactError, setContactError] = useState<string | null>(null);
-  const [contactSubmitted, setContactSubmitted] = useState(false);
-
-  // Legal notice modal state
-  const [legalDialog, setLegalDialog] = useState<'privacy' | 'terms' | null>(null);
 
   // Continuous scroll progress + chapter tracking
   useEffect(() => {
@@ -113,29 +105,6 @@ export function LandingPage() {
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  };
-
-  const handleContactSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const trimmedName = contactName.trim();
-    const trimmedEmail = contactEmail.trim();
-    const trimmedMsg = contactMessage.trim();
-
-    if (!trimmedName) {
-      setContactError('Please enter your name.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setContactError('Please enter a valid email address.');
-      return;
-    }
-    if (trimmedMsg.length < 10) {
-      setContactError('Please include a brief note (at least 10 characters).');
-      return;
-    }
-
-    setContactError(null);
-    setContactSubmitted(true);
   };
 
   return (
@@ -1044,10 +1013,10 @@ export function LandingPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {(['starter', 'growth', 'enterprise'] as const).map((planKey) => {
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+                {(['starter', 'enterprise'] as const).map((planKey) => {
                   const plan = PLAN_CATALOG[planKey];
-                  const featured = planKey === 'growth';
+                  const featured = planKey === 'enterprise';
                   return (
                     <div
                       key={planKey}
@@ -1060,11 +1029,11 @@ export function LandingPage() {
                       <div>
                         <p className="text-xs font-semibold text-accent">{plan.audience}</p>
                         <h3 className="font-heading text-xl font-bold mt-1 text-ink">{plan.name}</h3>
-                        <div className="mt-4 flex items-baseline gap-1">
+                        <div className="mt-4 flex items-baseline gap-1.5">
                           <span className="text-3xl font-bold font-mono tabular-nums text-ink">
                             ₹{plan.price.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-xs text-muted">/ month</span>
+                          <span className="text-xs text-muted">/ month · No hidden fees</span>
                         </div>
                         <ul className="mt-6 space-y-2.5 text-sm">
                           {plan.features.map((feat) => (
@@ -1077,19 +1046,31 @@ export function LandingPage() {
                       </div>
 
                       <Link
-                        to={firebaseUser ? '/dashboard' : '/login'}
+                        to={
+                          firebaseUser
+                            ? `/dashboard?plan=${planKey}`
+                            : `/login?plan=${planKey}`
+                        }
                         className={`mt-7 min-h-[44px] py-2.5 px-4 rounded-[var(--radius-button)] text-xs font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap ${
                           featured
                             ? 'bg-accent text-accent-fg hover:bg-accent-hover'
                             : 'bg-canvas border border-line text-ink hover:bg-surface-hover'
                         }`}
                       >
-                        {firebaseUser ? 'Open Dashboard' : `Get Started with ${plan.name}`}
+                        {firebaseUser ? 'Request / Open Dashboard' : `Get Started with ${plan.name}`}
                       </Link>
                     </div>
                   );
                 })}
               </div>
+
+              <p className="text-xs text-muted">
+                All new venue plans start in <span className="font-semibold text-ink">Pending Approval</span> and activate once verified by the platform administrator. Zero hidden charges · See our{' '}
+                <Link to="/refund-policy" className="text-accent font-semibold hover:underline">
+                  Refund &amp; Cancellation Policy
+                </Link>
+                .
+              </p>
             </div>
           </div>
         </section>
@@ -1131,111 +1112,7 @@ export function LandingPage() {
               <p className="text-xs sm:text-sm text-muted mt-1">
                 Planning NFC deployments across multiple tables or locations? Send us a note.
               </p>
-
-              {contactSubmitted ? (
-                <div className="mt-6 p-5 rounded-[var(--radius-button)] bg-canvas border border-line space-y-3">
-                  <div className="flex items-center gap-2 text-ink font-semibold text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
-                    <span>Inquiry received</span>
-                  </div>
-                  <p className="text-xs text-muted leading-relaxed">
-                    Thank you, {contactName.trim()}. Your message for{' '}
-                    <span className="font-medium text-ink">
-                      {contactVenue.trim() || 'your business'}
-                    </span>{' '}
-                    has been recorded for <span className="font-medium text-ink">{contactEmail.trim()}</span>.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setContactSubmitted(false);
-                      setContactMessage('');
-                    }}
-                    className="text-xs font-semibold text-accent hover:underline cursor-pointer"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleContactSubmit} className="mt-5 space-y-4" noValidate>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="contact-name" className="block text-xs font-medium text-ink mb-1.5">
-                        Your name
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        maxLength={80}
-                        value={contactName}
-                        onChange={(e) => setContactName(e.target.value)}
-                        placeholder="Alex Verma"
-                        className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="contact-email" className="block text-xs font-medium text-ink mb-1.5">
-                        Work email
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        required
-                        maxLength={120}
-                        value={contactEmail}
-                        onChange={(e) => setContactEmail(e.target.value)}
-                        placeholder="alex@restaurant.com"
-                        className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-venue" className="block text-xs font-medium text-ink mb-1.5">
-                      Business or restaurant name (optional)
-                    </label>
-                    <input
-                      id="contact-venue"
-                      type="text"
-                      maxLength={100}
-                      value={contactVenue}
-                      onChange={(e) => setContactVenue(e.target.value)}
-                      placeholder="The Grand Cafe"
-                      className="w-full min-h-[42px] px-3.5 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-message" className="block text-xs font-medium text-ink mb-1.5">
-                      How can we help?
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={3}
-                      required
-                      maxLength={600}
-                      value={contactMessage}
-                      onChange={(e) => setContactMessage(e.target.value)}
-                      placeholder="Tell us about your number of tables, locations, or NFC stand needs..."
-                      className="w-full px-3.5 py-2.5 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {contactError && (
-                    <p className="text-xs font-medium text-red-700 dark:text-red-300">
-                      {contactError}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="min-h-[44px] px-5 py-2.5 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Send Message
-                  </button>
-                </form>
-              )}
+              <ContactFormBlock />
             </div>
           </div>
         </section>
@@ -1250,15 +1127,29 @@ export function LandingPage() {
               <p className="text-xs text-muted leading-relaxed max-w-xs">
                 Every connection starts with a tap. Smart digital experiences for modern businesses.
               </p>
+              <div className="pt-1 space-y-1 text-xs text-muted">
+                <p className="font-semibold text-ink">VisionStack Digital Platform</p>
+                <p>Operating Region: India</p>
+                <p>
+                  Support &amp; Grievance:{' '}
+                  <a
+                    href={`mailto:${ADMIN_EMAIL}`}
+                    className="text-accent hover:underline break-all"
+                  >
+                    {ADMIN_EMAIL}
+                  </a>
+                </p>
+              </div>
             </div>
 
             <div className="space-y-2.5 text-xs">
-              <p className="font-semibold text-ink">Product</p>
+              <p className="font-semibold text-ink">Company &amp; Product</p>
               <div className="flex flex-col space-y-2 text-muted">
                 <a href="#features" className="hover:text-ink">Features</a>
                 <a href="#solutions" className="hover:text-ink">Solutions</a>
-                <a href="#pricing" className="hover:text-ink">Pricing</a>
-                <a href="#contact" className="hover:text-ink">Contact</a>
+                <Link to="/about" className="hover:text-ink">About Us</Link>
+                <Link to="/pricing" className="hover:text-ink">Pricing</Link>
+                <Link to="/contact" className="hover:text-ink">Contact Us</Link>
               </div>
             </div>
 
@@ -1274,86 +1165,61 @@ export function LandingPage() {
                 <Link to={firebaseUser ? '/admin' : '/login?role=admin'} className="hover:text-ink">
                   Super Admin
                 </Link>
-              </div>
-            </div>
-
-            <div className="space-y-2.5 text-xs">
-              <p className="font-semibold text-ink">Live Examples &amp; Legal</p>
-              <div className="flex flex-col space-y-2 text-muted">
                 <Link to="/r/the-grand-cafe" className="hover:text-ink">
                   Guest Hub Demo
                 </Link>
                 <Link to="/r/the-grand-cafe?view=menu" className="hover:text-ink">
                   Digital Menu Demo
                 </Link>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <p className="font-semibold text-ink">Legal &amp; Compliance</p>
+              <div className="flex flex-col space-y-2 text-muted">
+                <Link to="/privacy" className="hover:text-ink">
+                  Privacy Policy (DPDP 2023)
+                </Link>
+                <Link to="/terms" className="hover:text-ink">
+                  Terms &amp; Conditions
+                </Link>
+                <Link to="/refund-policy" className="hover:text-ink">
+                  Refund &amp; Cancellation Policy
+                </Link>
+                <Link to="/privacy#grievance" className="hover:text-ink">
+                  Grievance Officer
+                </Link>
                 <button
                   type="button"
-                  onClick={() => setLegalDialog('privacy')}
+                  onClick={openPreferences}
                   className="text-left hover:text-ink cursor-pointer"
                 >
-                  Privacy Policy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLegalDialog('terms')}
-                  className="text-left hover:text-ink cursor-pointer"
-                >
-                  Terms of Service
+                  Cookie settings
                 </button>
               </div>
             </div>
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
-            <span>© {new Date().getFullYear()} visionstack</span>
-            <span className="font-mono text-[11px]">https://visionstack.ai.studio</span>
+            <span>© {new Date().getFullYear()} visionstack · All rights reserved</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/privacy" className="hover:text-ink transition-colors">
+                Privacy
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/terms" className="hover:text-ink transition-colors">
+                Terms
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/refund-policy" className="hover:text-ink transition-colors">
+                Refunds
+              </Link>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-[11px]">https://visionstack.ai.studio</span>
+            </div>
           </div>
         </div>
       </footer>
-
-      {/* Privacy / Terms Dialog (No backdrop-blur over WebGL) */}
-      {legalDialog && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
-          onClick={() => setLegalDialog(null)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="legal-dialog-title"
-            className="bg-surface border border-line rounded-[var(--radius-card)] max-w-md w-full p-6 shadow-xl space-y-3"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h3 id="legal-dialog-title" className="font-heading text-base font-bold text-ink">
-                {legalDialog === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setLegalDialog(null)}
-                className="p-1.5 rounded-[var(--radius-input)] text-muted hover:text-ink hover:bg-surface-hover cursor-pointer"
-                aria-label="Close legal dialog"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              {legalDialog === 'privacy'
-                ? 'VisionStack records anonymous guest tap counts, link clicks, table requests, and order events solely to power each restaurant’s own analytics and floor service consoles. Theme preferences are saved locally in your browser.'
-                : 'VisionStack accounts require age 18+ verification. Restaurant owners are responsible for keeping menu pricing, UPI merchant details, and published external links accurate for their guests.'}
-            </p>
-            <div className="pt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setLegalDialog(null)}
-                className="min-h-[38px] px-4 py-2 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

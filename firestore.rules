@@ -346,11 +346,17 @@ service cloud.firestore {
 
     function isValidSubscription(data, restaurantId) {
       return data.keys().hasAll(['restaurantId', 'ownerId', 'plan', 'status', 'nfcCardLimit', 'monthlyPrice', 'updatedAt']) &&
-        data.keys().hasOnly(['restaurantId', 'ownerId', 'plan', 'status', 'nfcCardLimit', 'monthlyPrice', 'dueDate', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'restaurantId', 'ownerId', 'plan', 'requestedPlan', 'requestNote', 'requestedAt',
+          'status', 'nfcCardLimit', 'monthlyPrice', 'dueDate', 'updatedAt'
+        ]) &&
         data.restaurantId == restaurantId &&
         isValidId(data.ownerId) &&
-        data.plan in ['starter', 'growth', 'enterprise'] &&
-        data.status in ['trial', 'active', 'past_due', 'canceled'] &&
+        data.plan in ['starter', 'enterprise'] &&
+        (!('requestedPlan' in data) || data.requestedPlan in ['starter', 'enterprise']) &&
+        isOptionalString(data, 'requestNote', 300) &&
+        (!('requestedAt' in data) || data.requestedAt is timestamp) &&
+        data.status in ['pending_approval', 'trial', 'active', 'past_due', 'canceled'] &&
         data.nfcCardLimit is number && data.nfcCardLimit >= 1 && data.nfcCardLimit <= 10000 &&
         data.monthlyPrice is number && data.monthlyPrice >= 0 && data.monthlyPrice <= 100000 &&
         isOptionalString(data, 'dueDate', 10) &&
@@ -446,6 +452,7 @@ service cloud.firestore {
       allow create: if isVerified() && isValidSlug(slug) &&
         isValidSlugDoc(incoming(), slug) &&
         incoming().ownerId == request.auth.uid &&
+        (isAdmin() || incoming().isActive == false) &&
         incoming().updatedAt == request.time;
       allow update: if isVerified() && isValidSlug(slug) &&
         isValidSlugDoc(incoming(), slug) &&
@@ -454,6 +461,9 @@ service cloud.firestore {
           (existing().ownerId == request.auth.uid &&
             incoming().ownerId == existing().ownerId &&
             incoming().restaurantId == existing().restaurantId &&
+            (incoming().isActive == false ||
+              existing().isActive == true ||
+              get(/databases/$(database)/documents/subscriptions/$(existing().restaurantId)).data.status in ['active', 'trial']) &&
             incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']))
         );
       allow delete: if isVerified() && isValidSlug(slug) && (existing().ownerId == request.auth.uid || isAdmin());
@@ -513,6 +523,7 @@ service cloud.firestore {
       allow create: if isVerified() && isValidId(restaurantId) &&
         isValidRestaurant(incoming()) &&
         incoming().ownerId == request.auth.uid &&
+        (isAdmin() || incoming().isActive == false) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isVerified() && isValidId(restaurantId) &&
@@ -522,6 +533,9 @@ service cloud.firestore {
         incoming().updatedAt == request.time && (
           isAdmin() ||
           (existing().ownerId == request.auth.uid &&
+            (incoming().isActive == false ||
+              existing().isActive == true ||
+              get(/databases/$(database)/documents/subscriptions/$(restaurantId)).data.status in ['active', 'trial']) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'slug', 'name', 'tagline', 'description', 'cuisineType',
               'address', 'openingHours', 'phone', 'contactEmail',
@@ -763,14 +777,33 @@ service cloud.firestore {
       allow list: if isAdmin() || (isSignedIn() && resource.data.ownerId == request.auth.uid);
       allow create: if isVerified() && isValidId(restaurantId) &&
         isValidSubscription(incoming(), restaurantId) &&
-        incoming().ownerId == request.auth.uid &&
-        incoming().plan == 'starter' &&
-        incoming().status in ['trial', 'active'] &&
-        incoming().updatedAt == request.time;
-      allow update: if isValidId(restaurantId) && isAdmin() &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            incoming().ownerId == request.auth.uid &&
+            incoming().plan == 'starter' &&
+            incoming().status == 'pending_approval' &&
+            incoming().nfcCardLimit == 10 &&
+            incoming().monthlyPrice == 499 &&
+            (!('requestedAt' in incoming()) || incoming().requestedAt == request.time)
+          )
+        );
+      allow update: if isVerified() && isValidId(restaurantId) &&
         isValidSubscription(incoming(), restaurantId) &&
-        incoming().updatedAt == request.time &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'status', 'nfcCardLimit', 'monthlyPrice', 'dueDate', 'updatedAt']);
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'plan', 'requestedPlan', 'requestNote', 'requestedAt',
+              'status', 'nfcCardLimit', 'monthlyPrice', 'dueDate', 'updatedAt'
+            ])) ||
+          (existing().ownerId == request.auth.uid &&
+            incoming().plan == existing().plan &&
+            incoming().status == existing().status &&
+            incoming().nfcCardLimit == existing().nfcCardLimit &&
+            incoming().monthlyPrice == existing().monthlyPrice &&
+            (!('requestedAt' in incoming()) || incoming().requestedAt == request.time) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['requestedPlan', 'requestNote', 'requestedAt', 'updatedAt']))
+        );
       allow delete: if isValidId(restaurantId) && isAdmin();
     }
 

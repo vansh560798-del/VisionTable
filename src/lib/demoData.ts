@@ -214,13 +214,6 @@ export const PLAN_CATALOG: Record<
     nfcCardLimit: 10,
     features: ['1 restaurant hub page', 'Up to 10 tracked NFC/QR cards', 'Full digital menu & UPI QR', '30-day click & view analytics'],
   },
-  growth: {
-    name: 'Growth',
-    audience: 'For busy dining rooms',
-    price: 1299,
-    nfcCardLimit: 50,
-    features: ['Up to 3 restaurant locations', 'Up to 50 tracked NFC/QR cards', 'Custom branding templates', 'Card-level tap attribution'],
-  },
   enterprise: {
     name: 'Enterprise',
     audience: 'For hotel & hospitality groups',

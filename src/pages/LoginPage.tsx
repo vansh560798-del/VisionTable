@@ -42,6 +42,7 @@ export function LoginPage() {
     parseRoleParam(searchParams.get('role'))
   );
   const [dateOfBirth, setDateOfBirth] = useState('');
+  const [acceptedPolicy, setAcceptedPolicy] = useState(false);
   const [localAgeError, setLocalAgeError] = useState<string | null>(null);
   const dobInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -57,8 +58,20 @@ export function LoginPage() {
     setPortalRole(parseRoleParam(searchParams.get('role')));
   }, [searchParams]);
 
+  const requestedPlanParam = searchParams.get('plan');
+  const validPlanParam =
+    requestedPlanParam === 'enterprise' || requestedPlanParam === 'starter'
+      ? requestedPlanParam
+      : null;
+
   const targetDestination =
-    portalRole === 'waiter' ? '/waiter' : portalRole === 'admin' ? '/admin' : '/dashboard';
+    portalRole === 'waiter'
+      ? '/waiter'
+      : portalRole === 'admin'
+      ? '/admin'
+      : validPlanParam
+      ? `/dashboard?plan=${validPlanParam}`
+      : '/dashboard';
 
   useEffect(() => {
     if (authReady && firebaseUser) {
@@ -68,7 +81,10 @@ export function LoginPage() {
 
   const handleSelectRole = (nextRole: LoginPortalRole) => {
     setPortalRole(nextRole);
-    setSearchParams(nextRole === 'owner' ? {} : { role: nextRole }, { replace: true });
+    const nextParams: Record<string, string> = {};
+    if (nextRole !== 'owner') nextParams.role = nextRole;
+    if (validPlanParam && nextRole === 'owner') nextParams.plan = validPlanParam;
+    setSearchParams(nextParams, { replace: true });
   };
 
   const handleDobChange = (nextDob: string) => {
@@ -86,6 +102,12 @@ export function LoginPage() {
           `Access denied: You must be at least ${MIN_SIGNIN_AGE} years old to sign in.`
       );
       dobInputRef.current?.focus();
+      return;
+    }
+    if (!acceptedPolicy) {
+      setLocalAgeError(
+        'Please accept the Privacy Policy and Terms & Conditions (DPDP Act, 2023) before signing in.'
+      );
       return;
     }
 
@@ -281,6 +303,32 @@ export function LoginPage() {
             </div>
           </div>
 
+          {/* DPDP Act 2023 Consent & Data Disclosure */}
+          <div className="mt-4 space-y-2.5">
+            <label className="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedPolicy}
+                onChange={(e) => {
+                  setAcceptedPolicy(e.target.checked);
+                  if (localAgeError) setLocalAgeError(null);
+                }}
+                className="mt-0.5 h-4 w-4 rounded border-line accent-accent shrink-0"
+              />
+              <span>
+                I agree to the{' '}
+                <Link to="/terms" className="text-accent font-semibold hover:underline">
+                  Terms &amp; Conditions
+                </Link>{' '}
+                and{' '}
+                <Link to="/privacy" className="text-accent font-semibold hover:underline">
+                  Privacy Policy
+                </Link>
+                , and consent to collecting only essential sign-in data (Google email &amp; 18+ verification) under the DPDP Act, 2023.
+              </span>
+            </label>
+          </div>
+
           {displayError && (
             <div className="mt-4 flex items-start gap-2.5 p-3.5 rounded-[var(--radius-button)] bg-red-700/10 dark:bg-red-500/15 border border-red-700/30 dark:border-red-500/35 text-xs text-red-900 dark:text-red-200">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-700 dark:text-red-400" />
@@ -320,7 +368,7 @@ export function LoginPage() {
                 ? `Sign in with the platform administrator Google account (${ADMIN_EMAIL}) to open /admin.`
                 : portalRole === 'waiter'
                 ? 'Sign in with the Google email added by your restaurant owner under Settings → Waiters & Floor Staff.'
-                : 'New venue hubs initialize automatically on first sign-in with sample dishes, UPI QR setup, and table NFC codes.'}
+                : 'Only essential account details are collected (DPDP Act, 2023). You can manage or delete your venue hub anytime from Settings.'}
             </p>
           </div>
         </div>
@@ -331,8 +379,16 @@ export function LoginPage() {
             The Grand Cafe Hub
           </Link>
           <span aria-hidden="true">·</span>
-          <Link to="/r/the-grand-cafe?view=menu" className="text-accent font-semibold hover:underline whitespace-nowrap">
-            Digital Menu
+          <Link to="/privacy" className="hover:text-ink hover:underline whitespace-nowrap">
+            Privacy
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms" className="hover:text-ink hover:underline whitespace-nowrap">
+            Terms
+          </Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/refund-policy" className="hover:text-ink hover:underline whitespace-nowrap">
+            Refund Policy
           </Link>
         </div>
       </div>

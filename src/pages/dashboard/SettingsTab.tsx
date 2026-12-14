@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Check,
+  Clock,
   Copy,
   ExternalLink,
   Trash2,
@@ -13,12 +14,14 @@ import type {
   RestaurantMember,
   StaffAssignment,
   Subscription,
+  SubscriptionPlan,
 } from '../../types';
 import { PLAN_CATALOG } from '../../lib/demoData';
 import {
   addWaiterAssignment,
   deleteRestaurant,
   removeWaiterAssignment,
+  requestSubscriptionPlan,
   updateRestaurant,
 } from '../../lib/firestoreService';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -30,6 +33,7 @@ interface SettingsTabProps {
   members: RestaurantMember[];
   staffAssignments: StaffAssignment[];
   onStaffAssignmentsChange: (next: StaffAssignment[]) => void;
+  onSubscriptionChange: (next: Subscription) => void;
   onRestaurantChange: (next: Restaurant) => void;
   onRestaurantDeleted: (deletedId: string) => void;
 }
@@ -40,6 +44,7 @@ export function SettingsTab({
   members,
   staffAssignments,
   onStaffAssignmentsChange,
+  onSubscriptionChange,
   onRestaurantChange,
   onRestaurantDeleted,
 }: SettingsTabProps) {
@@ -53,8 +58,15 @@ export function SettingsTab({
   const [addingWaiter, setAddingWaiter] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [copiedWaiterLink, setCopiedWaiterLink] = useState(false);
+  const [requestedPlanInput, setRequestedPlanInput] = useState<SubscriptionPlan>(
+    subscription?.requestedPlan ?? (subscription?.plan === 'starter' ? 'enterprise' : 'starter')
+  );
+  const [requestNoteInput, setRequestNoteInput] = useState(subscription?.requestNote ?? '');
+  const [planConsent, setPlanConsent] = useState(false);
+  const [submittingPlanRequest, setSubmittingPlanRequest] = useState(false);
 
-  const plan = PLAN_CATALOG[subscription?.plan ?? 'starter'];
+  const plan = PLAN_CATALOG[subscription?.plan === 'enterprise' ? 'enterprise' : 'starter'];
+  const isPendingApproval = subscription?.status === 'pending_approval';
   const waiterLoginUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/login?role=waiter`
@@ -113,9 +125,13 @@ export function SettingsTab({
   };
 
   const handleToggleActive = async () => {
+    const nextActive = !restaurant.isActive;
+    if (nextActive && isPendingApproval) {
+      toast.error('Your plan must be approved by the Super Admin before going live.');
+      return;
+    }
     setToggling(true);
     try {
-      const nextActive = !restaurant.isActive;
       await updateRestaurant(
         restaurant.id,
         { isActive: nextActive },
@@ -128,6 +144,33 @@ export function SettingsTab({
       toast.error('Could not update page status.');
     } finally {
       setToggling(false);
+    }
+  };
+
+  const handleRequestPlan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subscription) return;
+    if (!planConsent) {
+      toast.error('Please accept the Terms & Conditions and Refund Policy before submitting a plan request.');
+      return;
+    }
+    setSubmittingPlanRequest(true);
+    try {
+      await requestSubscriptionPlan(restaurant.id, requestedPlanInput, requestNoteInput);
+      onSubscriptionChange({
+        ...subscription,
+        requestedPlan: requestedPlanInput,
+        requestNote: requestNoteInput.trim() || undefined,
+        requestedAt: new Date(),
+      });
+      setPlanConsent(false);
+      toast.success(
+        `Submitted ${PLAN_CATALOG[requestedPlanInput].name} plan request for Super Admin approval.`
+      );
+    } catch {
+      toast.error('Could not submit plan request.');
+    } finally {
+      setSubmittingPlanRequest(false);
     }
   };
 
@@ -281,30 +324,107 @@ export function SettingsTab({
         </div>
       </section>
 
-      {/* Subscription Plan */}
-      <section className="bg-surface border border-line rounded-[var(--radius-card)] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-muted">Current subscription</p>
-          <h2 className="text-lg font-semibold text-ink mt-0.5">
-            {plan.name} ·{' '}
-            <span className="font-mono tabular-nums text-accent">
-              ₹{(subscription?.monthlyPrice ?? plan.price).toLocaleString('en-IN')}/mo
-            </span>
-          </h2>
-          <p className="text-xs text-muted mt-1">
-            Status:{' '}
-            <span className="capitalize font-semibold text-ink">
-              {subscription?.status ?? 'trial'}
-            </span>{' '}
-            · Up to{' '}
-            <span className="font-mono tabular-nums text-ink">
-              {subscription?.nfcCardLimit ?? plan.nfcCardLimit}
-            </span>{' '}
-            NFC/QR cards
-          </p>
+      {/* Subscription Plan & Approval Request */}
+      <section className="bg-surface border border-line rounded-[var(--radius-card)] p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-muted">Current subscription</p>
+            <h2 className="text-lg font-semibold text-ink mt-0.5">
+              {plan.name} ·{' '}
+              <span className="font-mono tabular-nums text-accent">
+                ₹{(subscription?.monthlyPrice ?? plan.price).toLocaleString('en-IN')}/mo
+              </span>
+            </h2>
+            <p className="text-xs text-muted mt-1">
+              Status:{' '}
+              <span className="capitalize font-semibold text-ink">
+                {(subscription?.status ?? 'pending_approval').replace('_', ' ')}
+              </span>{' '}
+              · Up to{' '}
+              <span className="font-mono tabular-nums text-ink">
+                {subscription?.nfcCardLimit ?? plan.nfcCardLimit}
+              </span>{' '}
+              NFC/QR cards
+            </p>
+          </div>
+          {subscription?.requestedPlan && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-input)] border border-accent/40 bg-accent/10 text-xs font-semibold text-accent self-start sm:self-center">
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                Requested: {PLAN_CATALOG[subscription.requestedPlan].name} (Awaiting Approval)
+              </span>
+            </div>
+          )}
         </div>
-        <p className="text-xs text-muted max-w-xs">
-          Plan upgrades and card quota adjustments are managed by your platform administrator.
+
+        <form
+          onSubmit={handleRequestPlan}
+          className="pt-4 border-t border-line space-y-3"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div className="sm:col-span-4">
+              <label className="block text-xs font-medium text-ink mb-1">
+                Request plan / upgrade
+              </label>
+              <select
+                value={requestedPlanInput}
+                onChange={(e) => setRequestedPlanInput(e.target.value as SubscriptionPlan)}
+                className="w-full min-h-[40px] px-3 py-2 text-xs rounded-[var(--radius-input)] border border-line bg-canvas text-ink"
+              >
+                <option value="starter">
+                  Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')}/mo)
+                </option>
+                <option value="enterprise">
+                  Enterprise (₹{PLAN_CATALOG.enterprise.price.toLocaleString('en-IN')}/mo)
+                </option>
+              </select>
+            </div>
+            <div className="sm:col-span-5">
+              <label className="block text-xs font-medium text-ink mb-1">
+                Payment / verification note (optional)
+              </label>
+              <input
+                type="text"
+                maxLength={300}
+                value={requestNoteInput}
+                onChange={(e) => setRequestNoteInput(e.target.value)}
+                placeholder="UPI ref or number of outlets..."
+                className="w-full min-h-[40px] px-3 py-2 text-xs rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent"
+              />
+            </div>
+            <div className="sm:col-span-3">
+              <button
+                type="submit"
+                disabled={submittingPlanRequest || !subscription}
+                className="w-full min-h-[40px] px-4 py-2 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover disabled:opacity-55 cursor-pointer whitespace-nowrap"
+              >
+                {submittingPlanRequest ? 'Submitting...' : 'Submit Plan Request'}
+              </button>
+            </div>
+          </div>
+
+          <label className="flex items-start gap-2 text-xs text-muted cursor-pointer">
+            <input
+              type="checkbox"
+              checked={planConsent}
+              onChange={(e) => setPlanConsent(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-line accent-accent shrink-0"
+            />
+            <span>
+              I agree to the{' '}
+              <Link to="/terms" className="text-accent font-semibold hover:underline">
+                Terms &amp; Conditions
+              </Link>{' '}
+              and{' '}
+              <Link to="/refund-policy" className="text-accent font-semibold hover:underline">
+                Refund &amp; Cancellation Policy
+              </Link>{' '}
+              (no hidden fees; activates only after Super Admin approval).
+            </span>
+          </label>
+        </form>
+        <p className="text-[11px] text-muted">
+          Plans only become active and unlock quotas after approval by the Super Admin.
         </p>
       </section>
 
@@ -344,19 +464,23 @@ export function SettingsTab({
           <p className="text-xs text-muted mt-0.5">
             {restaurant.isActive
               ? 'Your NFC hub is currently live and accessible to guests.'
+              : isPendingApproval
+              ? 'Public hub activation unlocks automatically once your plan is approved by the Super Admin.'
               : 'Your NFC hub is paused. Guests tapping cards will see a maintenance notice.'}
           </p>
         </div>
         <button
           type="button"
           onClick={handleToggleActive}
-          disabled={toggling}
-          className="px-4 py-2 rounded-[var(--radius-button)] border border-line bg-canvas text-sm font-medium text-ink hover:bg-surface-hover whitespace-nowrap self-start sm:self-auto cursor-pointer"
+          disabled={toggling || (!restaurant.isActive && isPendingApproval)}
+          className="px-4 py-2 rounded-[var(--radius-button)] border border-line bg-canvas text-sm font-medium text-ink hover:bg-surface-hover disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap self-start sm:self-auto cursor-pointer"
         >
           {toggling
             ? 'Updating...'
             : restaurant.isActive
             ? 'Pause public page'
+            : isPendingApproval
+            ? 'Awaiting Approval'
             : 'Activate public page'}
         </button>
       </section>

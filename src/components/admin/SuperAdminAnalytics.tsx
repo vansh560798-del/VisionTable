@@ -171,7 +171,7 @@ export function SuperAdminAnalytics({
     ];
 
     // Subscription MRR & Billing Health by Plan
-    const planKeys: SubscriptionPlan[] = ['starter', 'growth', 'enterprise'];
+    const planKeys: SubscriptionPlan[] = ['starter', 'enterprise'];
     const planSeries = planKeys.map((plan) => {
       const matching = subscriptions.filter((s) => s.plan === plan);
       const activeMrr = matching
@@ -503,7 +503,7 @@ export function SuperAdminAnalytics({
                     Subscription MRR by Plan
                   </h3>
                   <p className="text-xs text-muted mt-0.5">
-                    Monthly recurring revenue split by Starter, Growth &amp; Enterprise tiers
+                    Monthly recurring revenue split by Starter &amp; Enterprise tiers
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums shrink-0">

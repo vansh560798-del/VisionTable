@@ -204,15 +204,19 @@
     },
     "Subscription": {
       "title": "Subscription",
-      "description": "Restaurant SaaS subscription plan and card quota.",
+      "description": "Restaurant SaaS subscription plan, approval status, and card quota.",
       "type": "object",
       "properties": {
         "restaurantId": { "type": "string", "maxLength": 128 },
         "ownerId": { "type": "string", "maxLength": 128 },
-        "plan": { "type": "string", "enum": ["starter", "growth", "enterprise"] },
-        "status": { "type": "string", "enum": ["trial", "active", "past_due", "canceled"] },
+        "plan": { "type": "string", "enum": ["starter", "enterprise"] },
+        "requestedPlan": { "type": "string", "enum": ["starter", "enterprise"] },
+        "requestNote": { "type": "string", "maxLength": 300 },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending_approval", "trial", "active", "past_due", "canceled"] },
         "nfcCardLimit": { "type": "number" },
         "monthlyPrice": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 10 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["restaurantId", "ownerId", "plan", "status", "nfcCardLimit", "monthlyPrice", "updatedAt"]

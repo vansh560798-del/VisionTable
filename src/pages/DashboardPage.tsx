@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
   BellRing,
   Check,
+  Clock,
   ExternalLink,
   LayoutDashboard,
   LayoutGrid,
@@ -65,6 +66,7 @@ import type {
   RestaurantMember,
   StaffAssignment,
   Subscription,
+  SubscriptionPlan,
   TableOrder,
   WaiterCall,
 } from '../types';
@@ -113,6 +115,10 @@ const PREVIEW_TABS: TabKey[] = ['profile', 'links', 'menu', 'payment', 'appearan
 export function DashboardPage() {
   const { firebaseUser, profile, isAdmin, authReady, logout } = useAuth();
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const planParamRaw = searchParams.get('plan');
+  const requestedPlanFromUrl: SubscriptionPlan | null =
+    planParamRaw === 'enterprise' || planParamRaw === 'starter' ? planParamRaw : null;
 
   const [tab, setTab] = useState<TabKey>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -143,13 +149,26 @@ export function DashboardPage() {
 
   // Create restaurant modal
   const [createOpen, setCreateOpen] = useState(false);
-  const [createForm, setCreateForm] = useState({
+  const [createForm, setCreateForm] = useState<{
+    name: string;
+    slug: string;
+    cuisineType: string;
+    address: string;
+    phone: string;
+    seedDemoMenu: boolean;
+    requestedPlan: SubscriptionPlan;
+    requestNote: string;
+    acceptedTerms: boolean;
+  }>({
     name: '',
     slug: '',
     cuisineType: 'Cafe & Bistro',
     address: '',
     phone: '',
     seedDemoMenu: true,
+    requestedPlan: requestedPlanFromUrl ?? 'starter',
+    requestNote: '',
+    acceptedTerms: false,
   });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -188,6 +207,17 @@ export function DashboardPage() {
       void loadRestaurants();
     }
   }, [authReady, firebaseUser, loadRestaurants]);
+
+  useEffect(() => {
+    if (!requestedPlanFromUrl || loadingList) return;
+    if (restaurants.length === 0) {
+      setCreateForm((p) => ({ ...p, requestedPlan: requestedPlanFromUrl }));
+      setCreateOpen(true);
+    } else if (requestedPlanFromUrl === 'enterprise') {
+      setTab('settings');
+    }
+    setSearchParams({}, { replace: true });
+  }, [requestedPlanFromUrl, loadingList, restaurants.length, setSearchParams]);
 
   const loadRestaurantData = useCallback(
     async (restaurantId: string) => {
@@ -316,6 +346,10 @@ export function DashboardPage() {
       setCreateError('URL slug must be at least 2 characters.');
       return;
     }
+    if (!createForm.acceptedTerms) {
+      setCreateError('Please accept the Terms & Conditions and Privacy Policy to create your venue hub.');
+      return;
+    }
 
     setCreating(true);
     try {
@@ -329,6 +363,8 @@ export function DashboardPage() {
         address: createForm.address,
         phone: createForm.phone,
         seedDemoMenu: createForm.seedDemoMenu,
+        requestedPlan: createForm.requestedPlan,
+        requestNote: createForm.requestNote,
       });
       setRestaurants((prev) => [created, ...prev]);
       setActiveId(created.id);
@@ -340,8 +376,13 @@ export function DashboardPage() {
         address: '',
         phone: '',
         seedDemoMenu: true,
+        requestedPlan: 'starter',
+        requestNote: '',
+        acceptedTerms: false,
       });
-      toast.success(`"${created.name}" is live at /r/${created.slug}`);
+      toast.success(
+        `"${created.name}" created (Pending Admin Approval). Configure your hub while we verify your plan.`
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to create restaurant.';
       setCreateError(msg);
@@ -729,6 +770,47 @@ export function DashboardPage() {
                         </div>
                       );
                     })()}
+                    {subscription &&
+                      (subscription.status === 'pending_approval' ||
+                        (subscription.requestedPlan &&
+                          subscription.requestedPlan !== subscription.plan)) && (
+                        <div className="mb-6 rounded-[var(--radius-button)] bg-surface border border-accent/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-accent/15 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                              <Clock className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-ink">
+                                {subscription.status === 'pending_approval'
+                                  ? `Plan Approval Pending · Requested: ${
+                                      PLAN_CATALOG[subscription.requestedPlan ?? subscription.plan].name
+                                    } (₹${PLAN_CATALOG[
+                                      subscription.requestedPlan ?? subscription.plan
+                                    ].price.toLocaleString('en-IN')}/mo)`
+                                  : `Upgrade Request Pending · ${
+                                      PLAN_CATALOG[subscription.requestedPlan!].name
+                                    } (₹${PLAN_CATALOG[subscription.requestedPlan!].price.toLocaleString(
+                                      'en-IN'
+                                    )}/mo)`}
+                              </p>
+                              <p className="text-xs text-muted mt-1 leading-relaxed">
+                                {subscription.status === 'pending_approval'
+                                  ? 'Your workspace is in setup mode. Public hub access and requested plan quotas will activate once approved by the Super Admin.'
+                                  : `Your hub remains active on ${PLAN_CATALOG[subscription.plan].name} while the Super Admin reviews your ${
+                                      PLAN_CATALOG[subscription.requestedPlan!].name
+                                    } upgrade request.`}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setTab('settings')}
+                            className="px-3.5 py-2 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent whitespace-nowrap self-start sm:self-center cursor-pointer"
+                          >
+                            Plan Settings
+                          </button>
+                        </div>
+                      )}
                     {tab === 'overview' && (
                       <DashboardOverview
                         restaurant={activeRestaurant}
@@ -822,11 +904,13 @@ export function DashboardPage() {
                     )}
                     {tab === 'settings' && (
                       <SettingsTab
+                        key={activeRestaurant.id}
                         restaurant={activeRestaurant}
                         subscription={subscription}
                         members={members}
                         staffAssignments={staffAssignments}
                         onStaffAssignmentsChange={setStaffAssignments}
+                        onSubscriptionChange={setSubscription}
                         onRestaurantChange={handleRestaurantUpdateLocal}
                         onRestaurantDeleted={handleRestaurantDeleted}
                       />
@@ -1064,7 +1148,56 @@ export function DashboardPage() {
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-xs text-muted pt-1">
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1.5">
+                  Requested plan (requires admin approval)
+                </label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {(['starter', 'enterprise'] as const).map((planKey) => {
+                    const spec = PLAN_CATALOG[planKey];
+                    const selected = createForm.requestedPlan === planKey;
+                    return (
+                      <button
+                        key={planKey}
+                        type="button"
+                        onClick={() => setCreateForm((p) => ({ ...p, requestedPlan: planKey }))}
+                        className={`p-3 rounded-[var(--radius-input)] border text-left transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-accent bg-accent/10'
+                            : 'border-line bg-canvas hover:bg-surface-hover'
+                        }`}
+                      >
+                        <p className="text-xs font-bold text-ink">{spec.name}</p>
+                        <p className="font-mono text-xs text-accent font-semibold mt-0.5">
+                          ₹{spec.price.toLocaleString('en-IN')}/mo
+                        </p>
+                        <p className="text-[11px] text-muted mt-0.5">
+                          Up to {spec.nfcCardLimit} cards
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-muted mt-1.5">
+                  Your hub starts in Pending Approval and activates once approved by the platform administrator.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-ink mb-1.5">
+                  Approval / payment note (optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={300}
+                  value={createForm.requestNote}
+                  onChange={(e) => setCreateForm((p) => ({ ...p, requestNote: e.target.value }))}
+                  placeholder="e.g. Paid via UPI ref #..., 2 locations"
+                  className="w-full px-3 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/70 focus:outline-none focus:border-accent"
+                />
+              </div>
+
+              <label className="flex items-start gap-2.5 text-xs text-muted pt-1 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={createForm.seedDemoMenu}
@@ -1074,6 +1207,30 @@ export function DashboardPage() {
                 <span>
                   Pre-populate with sample menu categories, dish photos, default hospitality links,
                   and 2 starter NFC/QR cards (recommended for quick setup).
+                </span>
+              </label>
+
+              <label className="flex items-start gap-2.5 text-xs text-muted cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={createForm.acceptedTerms}
+                  onChange={(e) => setCreateForm((p) => ({ ...p, acceptedTerms: e.target.checked }))}
+                  className="rounded border-line bg-canvas mt-0.5 accent-accent shrink-0"
+                />
+                <span>
+                  I agree to the{' '}
+                  <Link to="/terms" className="text-accent font-semibold hover:underline">
+                    Terms &amp; Conditions
+                  </Link>
+                  ,{' '}
+                  <Link to="/privacy" className="text-accent font-semibold hover:underline">
+                    Privacy Policy
+                  </Link>
+                  , and{' '}
+                  <Link to="/refund-policy" className="text-accent font-semibold hover:underline">
+                    Refund Policy
+                  </Link>
+                  .
                 </span>
               </label>
 

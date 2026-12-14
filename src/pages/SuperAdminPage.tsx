@@ -3,18 +3,23 @@ import { Link, Navigate } from 'react-router-dom';
 import {
   AlertTriangle,
   BellRing,
+  CheckCircle2,
+  Clock,
   ExternalLink,
   LogOut,
   RefreshCw,
   Search,
   ShieldAlert,
   Store,
+  XCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { VisionStackLogo } from '../components/VisionStackLogo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import {
+  adminApproveSubscriptionRequest,
+  adminRejectPlanRequest,
   adminUpdateSubscription,
   createPaymentReminder,
   getAdminAlertSettings,
@@ -58,7 +63,9 @@ export function SuperAdminPage() {
   >('restaurants');
   const [analyticsDays, setAnalyticsDays] = useState<7 | 14 | 30>(14);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'paused' | 'past_due'>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'pending_approval' | 'active' | 'paused' | 'past_due'
+  >('all');
   const [loading, setLoading] = useState(true);
 
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -131,12 +138,35 @@ export function SuperAdminPage() {
     [restaurants, subMap]
   );
 
+  const pendingApprovalItems = useMemo(
+    () =>
+      restaurants
+        .map((r) => ({ restaurant: r, sub: subMap[r.id] }))
+        .filter(
+          ({ sub }) =>
+            Boolean(sub) &&
+            (sub!.status === 'pending_approval' ||
+              (Boolean(sub!.requestedPlan) && sub!.requestedPlan !== sub!.plan))
+        ),
+    [restaurants, subMap]
+  );
+
   const filteredRestaurants = useMemo(() => {
     const q = search.trim().toLowerCase();
     return restaurants.filter((r) => {
+      const sub = subMap[r.id];
+      if (
+        statusFilter === 'pending_approval' &&
+        !(
+          sub?.status === 'pending_approval' ||
+          (sub?.requestedPlan && sub.requestedPlan !== sub.plan)
+        )
+      ) {
+        return false;
+      }
       if (statusFilter === 'active' && !r.isActive) return false;
       if (statusFilter === 'paused' && r.isActive) return false;
-      if (statusFilter === 'past_due' && !isSubscriptionOverdue(subMap[r.id])) return false;
+      if (statusFilter === 'past_due' && !isSubscriptionOverdue(sub)) return false;
       if (q) {
         const hay = `${r.name} ${r.slug} ${r.ownerEmail || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -272,13 +302,22 @@ export function SuperAdminPage() {
   ) => {
     const prevStatus = subMap[restaurant.id]?.status;
     const effectiveDueDate = dueDate !== undefined ? dueDate : subMap[restaurant.id]?.dueDate;
+    const shouldClearRequest = status === 'active';
     try {
-      await adminUpdateSubscription(restaurant.id, plan, status, effectiveDueDate);
+      await adminUpdateSubscription(
+        restaurant.id,
+        plan,
+        status,
+        effectiveDueDate,
+        shouldClearRequest
+      );
       const spec = PLAN_CATALOG[plan];
       const nextSub: Subscription = {
         restaurantId: restaurant.id,
         ownerId: restaurant.ownerId,
         plan,
+        requestedPlan: shouldClearRequest ? undefined : subMap[restaurant.id]?.requestedPlan,
+        requestNote: shouldClearRequest ? undefined : subMap[restaurant.id]?.requestNote,
         status,
         nfcCardLimit: spec.nfcCardLimit,
         monthlyPrice: spec.price,
@@ -313,6 +352,78 @@ export function SuperAdminPage() {
       toast.success(`Updated subscription for ${restaurant.name}.`);
     } catch {
       toast.error('Could not update subscription.');
+    }
+  };
+
+  const handleApproveRequest = async (
+    restaurant: Restaurant,
+    approvedPlan: SubscriptionPlan
+  ) => {
+    try {
+      await adminApproveSubscriptionRequest({
+        restaurantId: restaurant.id,
+        slug: restaurant.slug,
+        approvedPlan,
+      });
+      const spec = PLAN_CATALOG[approvedPlan];
+      setSubscriptions((prev) =>
+        prev.map((s) =>
+          s.restaurantId === restaurant.id
+            ? {
+                ...s,
+                plan: approvedPlan,
+                status: 'active',
+                nfcCardLimit: spec.nfcCardLimit,
+                monthlyPrice: spec.price,
+                requestedPlan: undefined,
+                requestNote: undefined,
+                requestedAt: undefined,
+              }
+            : s
+        )
+      );
+      setRestaurants((prev) =>
+        prev.map((x) => (x.id === restaurant.id ? { ...x, isActive: true } : x))
+      );
+      if (firebaseUser?.email) {
+        void logPlatformActivity({
+          actorUid: firebaseUser.uid,
+          actorEmail: firebaseUser.email,
+          action: `Approved ${approvedPlan} plan & activated hub`,
+          targetName: restaurant.name,
+          restaurantId: restaurant.id,
+        });
+      }
+      toast.success(
+        `Approved ${PLAN_CATALOG[approvedPlan].name} plan and activated ${restaurant.name}.`
+      );
+    } catch {
+      toast.error('Could not approve plan request.');
+    }
+  };
+
+  const handleRejectRequest = async (restaurant: Restaurant) => {
+    try {
+      await adminRejectPlanRequest(restaurant.id);
+      setSubscriptions((prev) =>
+        prev.map((s) =>
+          s.restaurantId === restaurant.id
+            ? { ...s, requestedPlan: undefined, requestNote: undefined, requestedAt: undefined }
+            : s
+        )
+      );
+      if (firebaseUser?.email) {
+        void logPlatformActivity({
+          actorUid: firebaseUser.uid,
+          actorEmail: firebaseUser.email,
+          action: 'Declined plan upgrade request',
+          targetName: restaurant.name,
+          restaurantId: restaurant.id,
+        });
+      }
+      toast.success(`Cleared plan request for ${restaurant.name}.`);
+    } catch {
+      toast.error('Could not dismiss plan request.');
     }
   };
 
@@ -562,6 +673,88 @@ export function SuperAdminPage() {
               onOpenFull={() => setSection('analytics')}
             />
 
+            {pendingApprovalItems.length > 0 && (
+              <div className="bg-surface border border-accent/40 rounded-[var(--radius-card)] overflow-hidden">
+                <div className="px-5 py-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-accent/10">
+                  <div className="flex items-center gap-2.5">
+                    <Clock className="w-4 h-4 text-accent shrink-0" />
+                    <div>
+                      <h2 className="text-sm font-bold text-ink">
+                        Pending Plan Approvals ({pendingApprovalItems.length})
+                      </h2>
+                      <p className="text-xs text-muted">
+                        New hubs and Enterprise requests remain inactive until you approve them.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="divide-y divide-line">
+                  {pendingApprovalItems.map(({ restaurant: r, sub }) => {
+                    const reqPlan: SubscriptionPlan =
+                      sub?.requestedPlan === 'enterprise' ? 'enterprise' : 'starter';
+                    const reqSpec = PLAN_CATALOG[reqPlan];
+                    return (
+                      <div
+                        key={r.id}
+                        className="p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold text-sm text-ink">{r.name}</p>
+                            <span className="font-mono text-xs text-muted">/r/{r.slug}</span>
+                            <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-accent/15 text-accent border border-accent/35">
+                              Requested: {reqSpec.name} (₹{reqSpec.price.toLocaleString('en-IN')}/mo)
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted">
+                            Owner: {r.ownerEmail || r.ownerId} · Current status:{' '}
+                            <span className="font-medium text-ink capitalize">
+                              {(sub?.status ?? 'pending_approval').replace('_', ' ')}
+                            </span>
+                          </p>
+                          {sub?.requestNote && (
+                            <p className="text-xs text-ink bg-canvas border border-line rounded-[var(--radius-input)] px-3 py-1.5 mt-1.5 inline-block">
+                              Note: {sub.requestNote}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void handleApproveRequest(r, reqPlan)}
+                            className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-[var(--radius-button)] bg-accent text-accent-fg text-xs font-semibold hover:bg-accent-hover cursor-pointer whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Approve {reqSpec.name} &amp; Activate</span>
+                          </button>
+                          {reqPlan === 'enterprise' && sub?.status === 'pending_approval' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleApproveRequest(r, 'starter')}
+                              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[var(--radius-button)] border border-line bg-canvas text-xs font-semibold text-ink hover:bg-surface-hover cursor-pointer whitespace-nowrap"
+                            >
+                              <span>Approve Starter Instead</span>
+                            </button>
+                          )}
+                          {sub?.status !== 'pending_approval' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleRejectRequest(r)}
+                              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[var(--radius-button)] border border-line bg-canvas text-xs font-medium text-muted hover:text-ink cursor-pointer whitespace-nowrap"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>Dismiss</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
             <div className="p-4 border-b border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
@@ -574,10 +767,14 @@ export function SuperAdminPage() {
                   className="w-full pl-9 pr-3 py-2 text-sm rounded-[var(--radius-input)] border border-line bg-canvas text-ink placeholder:text-muted/70 focus:outline-none focus:border-accent"
                 />
               </div>
-              <div className="inline-flex items-center p-1 bg-canvas border border-line rounded-[var(--radius-input)] self-start">
+              <div className="inline-flex flex-wrap items-center p-1 bg-canvas border border-line rounded-[var(--radius-input)] self-start">
                 {(
                   [
                     ['all', 'All'],
+                    [
+                      'pending_approval',
+                      `Pending (${pendingApprovalItems.length})`,
+                    ],
                     ['active', 'Active'],
                     ['paused', 'Paused'],
                     ['past_due', 'Past due'],
@@ -687,9 +884,6 @@ export function SuperAdminPage() {
                               <option value="starter">
                                 Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')})
                               </option>
-                              <option value="growth">
-                                Growth (₹{PLAN_CATALOG.growth.price.toLocaleString('en-IN')})
-                              </option>
                               <option value="enterprise">
                                 Enterprise (₹{PLAN_CATALOG.enterprise.price.toLocaleString('en-IN')})
                               </option>
@@ -714,6 +908,7 @@ export function SuperAdminPage() {
                                   : 'border-line text-ink'
                               }`}
                             >
+                              <option value="pending_approval">Pending approval</option>
                               <option value="trial">Trial</option>
                               <option value="active">Active</option>
                               <option value="past_due">Past due</option>
@@ -823,9 +1018,6 @@ export function SuperAdminPage() {
                                 <option value="starter">
                                   Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')})
                                 </option>
-                                <option value="growth">
-                                  Growth (₹{PLAN_CATALOG.growth.price.toLocaleString('en-IN')})
-                                </option>
                                 <option value="enterprise">
                                   Enterprise (₹{PLAN_CATALOG.enterprise.price.toLocaleString('en-IN')})
                                 </option>
@@ -847,6 +1039,7 @@ export function SuperAdminPage() {
                                     : 'border-line text-ink'
                                 }`}
                               >
+                                <option value="pending_approval">Pending approval</option>
                                 <option value="trial">Trial</option>
                                 <option value="active">Active</option>
                                 <option value="past_due">Past due</option>
