@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   BellRing,
+  Calendar,
   Check,
   ChevronRight,
   Clock,
@@ -31,6 +32,7 @@ import type {
   Restaurant,
   RestaurantLink,
   TableOrder,
+  TableReservation,
   WaiterCall,
 } from '../types';
 import { DishAssistantDrawer } from './DishAssistantDrawer';
@@ -42,6 +44,7 @@ import {
   OrderCheckoutSheet,
   TablePromptModal,
 } from './GuestServiceSheets';
+import { TableReservationWidget } from './TableReservationWidget';
 import { LinkIcon } from './LinkIcon';
 import {
   buildTelUrl,
@@ -187,6 +190,17 @@ export function RestaurantHubView({
       return [];
     }
   });
+  const [sessionReservations, setSessionReservations] = useState<TableReservation[]>(() => {
+    if (compactPreview || typeof window === 'undefined') return [];
+    try {
+      const raw = sessionStorage.getItem(activityStorageKey);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed.reservations) ? parsed.reservations : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>('all');
   const [dietaryFilter, setDietaryFilter] = useState<'all' | DietaryType>('all');
@@ -211,12 +225,20 @@ export function RestaurantHubView({
           calls: sessionCalls.slice(0, 20),
           orders: sessionOrders.slice(0, 20),
           payments: sessionPayments.slice(0, 20),
+          reservations: sessionReservations.slice(0, 20),
         })
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [activityStorageKey, compactPreview, sessionCalls, sessionOrders, sessionPayments]);
+  }, [
+    activityStorageKey,
+    compactPreview,
+    sessionCalls,
+    sessionOrders,
+    sessionPayments,
+    sessionReservations,
+  ]);
 
   const confirmTableValue = (nextTable: string) => {
     const clean = nextTable.trim().slice(0, 20);
@@ -327,6 +349,11 @@ export function RestaurantHubView({
     if (link.type === 'pay_online') {
       setPayPrefill(null);
       setPayOpen(true);
+      return;
+    }
+
+    if (link.type === 'reservation') {
+      document.getElementById('reserve-table-widget')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
 
@@ -635,7 +662,7 @@ export function RestaurantHubView({
             >
               {!compactPreview && (
                 <div className="mb-5 space-y-2.5">
-                  <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={openMenuWithTablePrompt}
@@ -644,6 +671,20 @@ export function RestaurantHubView({
                     >
                       <UtensilsCrossed className="w-4 h-4 shrink-0" />
                       <span className="whitespace-nowrap">Open Menu</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById('reserve-table-widget')
+                          ?.scrollIntoView({ behavior: 'smooth' })
+                      }
+                      className={`min-h-[62px] px-2 py-2.5 ${cardRadius} border ${surfaceBorder} ${surfaceBg} flex flex-col items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold leading-tight text-center transition-colors cursor-pointer ${
+                        isDark ? 'hover:bg-zinc-800/80 text-[#FAFAFA]' : 'hover:bg-[#EBE6D9] text-[#26312C]'
+                      }`}
+                    >
+                      <Calendar className="w-4 h-4 shrink-0" style={{ color: theme.primaryColor }} />
+                      <span className="whitespace-nowrap">Reserve Table</span>
                     </button>
                     <button
                       type="button"
@@ -683,7 +724,10 @@ export function RestaurantHubView({
                     >
                       {tableConfirmed && tableNumber ? `Seated at Table #${tableNumber} · Change` : 'Set your table number'}
                     </button>
-                    {(sessionOrders.length > 0 || sessionCalls.length > 0 || sessionPayments.length > 0) && (
+                    {(sessionOrders.length > 0 ||
+                      sessionCalls.length > 0 ||
+                      sessionPayments.length > 0 ||
+                      sessionReservations.length > 0) && (
                       <button
                         type="button"
                         onClick={() => setActivityOpen(true)}
@@ -692,7 +736,12 @@ export function RestaurantHubView({
                       >
                         <ReceiptText className="w-3.5 h-3.5 shrink-0" />
                         <span>
-                          Activity ({sessionOrders.length + sessionCalls.length + sessionPayments.length})
+                          Activity (
+                          {sessionOrders.length +
+                            sessionCalls.length +
+                            sessionPayments.length +
+                            sessionReservations.length}
+                          )
                         </span>
                       </button>
                     )}
@@ -774,6 +823,17 @@ export function RestaurantHubView({
                       </button>
                     );
                   })}
+                </div>
+              )}
+
+              {!compactPreview && (
+                <div className="mt-6">
+                  <TableReservationWidget
+                    restaurant={restaurant}
+                    onReservationCreated={(res) =>
+                      setSessionReservations((prev) => [res, ...prev])
+                    }
+                  />
                 </div>
               )}
 
@@ -1258,6 +1318,7 @@ export function RestaurantHubView({
           calls={sessionCalls}
           orders={sessionOrders}
           payments={sessionPayments}
+          reservations={sessionReservations}
           onPayOrder={(order) => {
             setActivityOpen(false);
             setPayPrefill({ amount: order.totalAmount, orderId: order.id });

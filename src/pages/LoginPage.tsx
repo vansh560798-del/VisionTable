@@ -59,7 +59,9 @@ export function LoginPage() {
 
   const requestedPlanParam = searchParams.get('plan');
   const validPlanParam =
-    requestedPlanParam === 'enterprise' || requestedPlanParam === 'starter'
+    requestedPlanParam === 'enterprise' ||
+    requestedPlanParam === 'pro' ||
+    requestedPlanParam === 'starter'
       ? requestedPlanParam
       : null;
 

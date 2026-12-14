@@ -171,7 +171,7 @@ export function SuperAdminAnalytics({
     ];
 
     // Subscription MRR & Billing Health by Plan
-    const planKeys: SubscriptionPlan[] = ['starter', 'enterprise'];
+    const planKeys: SubscriptionPlan[] = ['starter', 'pro', 'enterprise'];
     const planSeries = planKeys.map((plan) => {
       const matching = subscriptions.filter((s) => s.plan === plan);
       const activeMrr = matching

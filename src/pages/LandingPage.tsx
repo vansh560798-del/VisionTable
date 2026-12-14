@@ -1003,20 +1003,20 @@ export function LandingPage() {
             <div className="space-y-8">
               <div className="landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 max-w-3xl space-y-2">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-                  Transparent subscriptions
+                  Transparent software subscriptions
                 </p>
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-ink">
                   Plans sized for cafes, dining rooms, and hospitality groups
                 </h2>
                 <p className="text-sm sm:text-base text-muted leading-relaxed">
-                  Every plan includes your customizable NFC and QR hub, digital menu editor, and live floor tools.
+                  Every monthly plan includes your digital menu hub, QR generator, table reservations widget, and live floor consoles. Physical NFC cards and acrylic table stands are priced separately and are not included in plan fees.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-                {(['starter', 'enterprise'] as const).map((planKey) => {
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl">
+                {(['starter', 'pro', 'enterprise'] as const).map((planKey) => {
                   const plan = PLAN_CATALOG[planKey];
-                  const featured = planKey === 'enterprise';
+                  const featured = planKey === 'pro';
                   return (
                     <div
                       key={planKey}
@@ -1027,14 +1027,24 @@ export function LandingPage() {
                       }`}
                     >
                       <div>
-                        <p className="text-xs font-semibold text-accent">{plan.audience}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-accent">{plan.audience}</p>
+                          {featured && (
+                            <span className="text-[11px] font-mono font-semibold text-accent uppercase tracking-wider">
+                              Popular
+                            </span>
+                          )}
+                        </div>
                         <h3 className="font-heading text-xl font-bold mt-1 text-ink">{plan.name}</h3>
                         <div className="mt-4 flex items-baseline gap-1.5">
                           <span className="text-3xl font-bold font-mono tabular-nums text-ink">
                             ₹{plan.price.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-xs text-muted">/ month · No hidden fees</span>
+                          <span className="text-xs text-muted">/ month · Software only</span>
                         </div>
+                        <p className="mt-1.5 text-[11px] font-medium text-muted">
+                          {plan.hardwareNote}
+                        </p>
                         <ul className="mt-6 space-y-2.5 text-sm">
                           {plan.features.map((feat) => (
                             <li key={feat} className="flex items-start gap-2.5">
@@ -1065,7 +1075,7 @@ export function LandingPage() {
               </div>
 
               <p className="text-xs text-muted">
-                All new venue plans start in <span className="font-semibold text-ink">Pending Approval</span> and activate once verified by the platform administrator. Zero hidden charges · See our{' '}
+                All new venue plans start in <span className="font-semibold text-ink">Pending Approval</span> and activate once verified by the platform administrator. Physical NFC cards &amp; table stands are billed separately based on quantity · See our{' '}
                 <Link to="/refund-policy" className="text-accent font-semibold hover:underline">
                   Refund &amp; Cancellation Policy
                 </Link>

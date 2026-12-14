@@ -54,6 +54,7 @@ import type {
   RestaurantBundle,
   RestaurantLink,
   RestaurantMember,
+  SeatingPreference,
   StaffAssignment,
   Subscription,
   SubscriptionPlan,
@@ -62,6 +63,8 @@ import type {
   TableOrderPaymentMethod,
   TableOrderPaymentStatus,
   TableOrderStatus,
+  TableReservation,
+  TableReservationStatus,
   TableServiceStatus,
   TrafficSource,
   UserProfile,
@@ -362,7 +365,11 @@ export async function createRestaurantWithStarterData(params: {
   };
 
   const requestedPlan: SubscriptionPlan =
-    params.requestedPlan === 'enterprise' ? 'enterprise' : 'starter';
+    params.requestedPlan === 'enterprise'
+      ? 'enterprise'
+      : params.requestedPlan === 'pro'
+      ? 'pro'
+      : 'starter';
   const cleanRequestNote = params.requestNote?.trim().slice(0, 300) || undefined;
 
   try {
@@ -1445,7 +1452,11 @@ export async function getSubscription(restaurantId: string): Promise<Subscriptio
     if (!snap.exists()) return null;
     const data = snap.data();
     const plan: SubscriptionPlan =
-      data.plan === 'enterprise' ? 'enterprise' : 'starter';
+      data.plan === 'enterprise'
+        ? 'enterprise'
+        : data.plan === 'pro'
+        ? 'pro'
+        : 'starter';
     const rawMonthly = Number(data.monthlyPrice ?? 0);
     const monthlyPrice =
       !Number.isFinite(rawMonthly) ||
@@ -1453,13 +1464,14 @@ export async function getSubscription(restaurantId: string): Promise<Subscriptio
       rawMonthly === 19 ||
       rawMonthly === 49 ||
       rawMonthly === 149 ||
-      rawMonthly === 1499 ||
       rawMonthly === 3999 ||
       rawMonthly === 9999
         ? PLAN_CATALOG[plan].price
         : rawMonthly;
     const requestedPlan: SubscriptionPlan | undefined =
-      data.requestedPlan === 'enterprise' || data.requestedPlan === 'starter'
+      data.requestedPlan === 'enterprise' ||
+      data.requestedPlan === 'pro' ||
+      data.requestedPlan === 'starter'
         ? data.requestedPlan
         : undefined;
     return {
@@ -1529,7 +1541,11 @@ export async function getAdminPlatformSnapshot(): Promise<{
     const subscriptions: Subscription[] = subsSnap.docs.map((d) => {
       const data = d.data();
       const plan: SubscriptionPlan =
-        data.plan === 'enterprise' ? 'enterprise' : 'starter';
+        data.plan === 'enterprise'
+          ? 'enterprise'
+          : data.plan === 'pro'
+          ? 'pro'
+          : 'starter';
       const rawMonthly = Number(data.monthlyPrice ?? 0);
       const monthlyPrice =
         !Number.isFinite(rawMonthly) ||
@@ -1537,13 +1553,14 @@ export async function getAdminPlatformSnapshot(): Promise<{
         rawMonthly === 19 ||
         rawMonthly === 49 ||
         rawMonthly === 149 ||
-        rawMonthly === 1499 ||
         rawMonthly === 3999 ||
         rawMonthly === 9999
           ? PLAN_CATALOG[plan].price
           : rawMonthly;
       const requestedPlan: SubscriptionPlan | undefined =
-        data.requestedPlan === 'enterprise' || data.requestedPlan === 'starter'
+        data.requestedPlan === 'enterprise' ||
+        data.requestedPlan === 'pro' ||
+        data.requestedPlan === 'starter'
           ? data.requestedPlan
           : undefined;
       return {
@@ -2346,3 +2363,165 @@ export async function deleteDirectPayment(
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function createTableReservation(
+  restaurantId: string,
+  input: {
+    reservationDate: string;
+    timeSlot: string;
+    partySize: number;
+    guestName: string;
+    guestPhone: string;
+    seatingPreference?: SeatingPreference;
+    notes?: string;
+  }
+): Promise<TableReservation> {
+  const reservationDate = input.reservationDate.trim().slice(0, 10);
+  const timeSlot = input.timeSlot.trim().slice(0, 20);
+  const partySize = Math.max(1, Math.min(20, Math.round(Number(input.partySize) || 2)));
+  const guestName = input.guestName.trim().slice(0, 80);
+  const guestPhone = input.guestPhone.trim().slice(0, 24);
+  const seatingPreference: SeatingPreference = input.seatingPreference || 'any';
+  const notes = (input.notes || '').trim().slice(0, 200);
+  const visitorId = getAnonymousVisitorId().slice(0, 64);
+  const now = new Date();
+
+  if (!/^(19|20)\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(reservationDate)) {
+    throw new Error('Please choose a valid reservation date.');
+  }
+  if (timeSlot.length < 3) {
+    throw new Error('Please select a reservation time slot.');
+  }
+  if (guestName.length < 1) {
+    throw new Error('Please enter your name.');
+  }
+  if (guestPhone.length < 5) {
+    throw new Error('Please enter a valid contact phone number.');
+  }
+
+  if (restaurantId.startsWith('demo-')) {
+    return {
+      id: `demo-res-${Date.now()}`,
+      reservationDate,
+      timeSlot,
+      partySize,
+      guestName,
+      guestPhone,
+      seatingPreference,
+      notes: notes || undefined,
+      status: 'pending',
+      visitorId,
+      createdAt: now,
+      updatedAt: now,
+    };
+  }
+
+  const path = `restaurants/${restaurantId}/reservations`;
+  try {
+    const payload = stripUndefined({
+      reservationDate,
+      timeSlot,
+      partySize,
+      guestName,
+      guestPhone,
+      seatingPreference,
+      notes: notes || undefined,
+      status: 'pending' as TableReservationStatus,
+      visitorId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    const ref = await addDoc(collection(db, path), payload);
+    return {
+      id: ref.id,
+      reservationDate,
+      timeSlot,
+      partySize,
+      guestName,
+      guestPhone,
+      seatingPreference,
+      notes: notes || undefined,
+      status: 'pending',
+      visitorId,
+      createdAt: now,
+      updatedAt: now,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeTableReservations(
+  restaurantId: string,
+  onData: (reservations: TableReservation[]) => void,
+  onError?: (err: unknown) => void
+): () => void {
+  const path = `restaurants/${restaurantId}/reservations`;
+  const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(80));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const reservations: TableReservation[] = snap.docs.map((d) => {
+        const data = d.data();
+        return {
+          id: d.id,
+          reservationDate: String(data.reservationDate ?? ''),
+          timeSlot: String(data.timeSlot ?? ''),
+          partySize: Number(data.partySize ?? 2),
+          guestName: String(data.guestName ?? ''),
+          guestPhone: String(data.guestPhone ?? ''),
+          seatingPreference: (data.seatingPreference as SeatingPreference) ?? 'any',
+          notes: data.notes ? String(data.notes) : '',
+          assignedTable: data.assignedTable ? String(data.assignedTable) : '',
+          status: (data.status as TableReservationStatus) ?? 'pending',
+          visitorId: String(data.visitorId ?? ''),
+          createdAt: toDate(data.createdAt),
+          updatedAt: toDate(data.updatedAt),
+        };
+      });
+      onData(reservations);
+    },
+    (error) => {
+      if (onError) onError(error);
+      else console.error('Table reservations listener error:', error);
+    }
+  );
+}
+
+export async function updateTableReservation(
+  restaurantId: string,
+  reservationId: string,
+  patch: {
+    status?: TableReservationStatus;
+    assignedTable?: string;
+  }
+): Promise<void> {
+  const path = `restaurants/${restaurantId}/reservations/${reservationId}`;
+  try {
+    const cleanPatch: Record<string, unknown> = {
+      updatedAt: serverTimestamp(),
+    };
+    if (patch.status !== undefined) {
+      cleanPatch.status = patch.status;
+    }
+    if (patch.assignedTable !== undefined) {
+      cleanPatch.assignedTable = patch.assignedTable.trim().slice(0, 20);
+    }
+    await updateDoc(doc(db, path), cleanPatch);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteTableReservation(
+  restaurantId: string,
+  reservationId: string
+): Promise<void> {
+  const path = `restaurants/${restaurantId}/reservations/${reservationId}`;
+  try {
+    await deleteDoc(doc(db, path));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

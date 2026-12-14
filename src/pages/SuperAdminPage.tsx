@@ -691,7 +691,11 @@ export function SuperAdminPage() {
                 <div className="divide-y divide-line">
                   {pendingApprovalItems.map(({ restaurant: r, sub }) => {
                     const reqPlan: SubscriptionPlan =
-                      sub?.requestedPlan === 'enterprise' ? 'enterprise' : 'starter';
+                      sub?.requestedPlan === 'enterprise'
+                        ? 'enterprise'
+                        : sub?.requestedPlan === 'pro'
+                        ? 'pro'
+                        : 'starter';
                     const reqSpec = PLAN_CATALOG[reqPlan];
                     return (
                       <div
@@ -728,7 +732,7 @@ export function SuperAdminPage() {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Approve {reqSpec.name} &amp; Activate</span>
                           </button>
-                          {reqPlan === 'enterprise' && sub?.status === 'pending_approval' && (
+                          {reqPlan !== 'starter' && sub?.status === 'pending_approval' && (
                             <button
                               type="button"
                               onClick={() => void handleApproveRequest(r, 'starter')}
@@ -884,6 +888,9 @@ export function SuperAdminPage() {
                               <option value="starter">
                                 Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')})
                               </option>
+                              <option value="pro">
+                                Pro (₹{PLAN_CATALOG.pro.price.toLocaleString('en-IN')})
+                              </option>
                               <option value="enterprise">
                                 Enterprise (₹{PLAN_CATALOG.enterprise.price.toLocaleString('en-IN')})
                               </option>
@@ -1017,6 +1024,9 @@ export function SuperAdminPage() {
                               >
                                 <option value="starter">
                                   Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')})
+                                </option>
+                                <option value="pro">
+                                  Pro (₹{PLAN_CATALOG.pro.price.toLocaleString('en-IN')})
                                 </option>
                                 <option value="enterprise">
                                   Enterprise (₹{PLAN_CATALOG.enterprise.price.toLocaleString('en-IN')})

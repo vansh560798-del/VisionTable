@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import {
   ArrowUpRight,
   BellRing,
+  Calendar,
   Check,
   CheckCircle2,
   ChefHat,
@@ -11,6 +12,7 @@ import {
   Copy,
   LayoutGrid,
   LogOut,
+  Phone,
   RefreshCw,
   Search,
   Shield,
@@ -31,10 +33,12 @@ import {
   subscribeDiningTables,
   subscribeDirectPayments,
   subscribeTableOrders,
+  subscribeTableReservations,
   subscribeWaiterCalls,
   updateDiningTable,
   updateDirectPaymentStatus,
   updateTableOrder,
+  updateTableReservation,
   updateWaiterCallStatus,
 } from '../lib/firestoreService';
 import { formatCurrency, normalizeCurrencySymbol } from '../lib/validation';
@@ -45,11 +49,41 @@ import type {
   StaffAssignment,
   TableOrder,
   TableOrderStatus,
+  TableReservation,
+  TableReservationStatus,
   TableServiceStatus,
   WaiterCall,
 } from '../types';
 
-type WaiterSection = 'board' | 'calls' | 'orders' | 'tables' | 'payments';
+type WaiterSection = 'board' | 'calls' | 'orders' | 'reservations' | 'tables' | 'payments';
+
+const RESERVATION_STATUS_META: Record<
+  TableReservationStatus,
+  { label: string; badge: string }
+> = {
+  pending: {
+    label: 'Pending',
+    badge:
+      'bg-amber-700/12 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300 border-amber-700/30 dark:border-amber-400/40',
+  },
+  confirmed: {
+    label: 'Confirmed',
+    badge: 'bg-accent/15 text-accent border-accent/30',
+  },
+  seated: {
+    label: 'Seated',
+    badge: 'bg-surface-alt text-ink border-line',
+  },
+  completed: {
+    label: 'Completed',
+    badge: 'bg-canvas text-muted border-line',
+  },
+  canceled: {
+    label: 'Canceled',
+    badge:
+      'bg-red-700/12 dark:bg-red-500/15 text-red-800 dark:text-red-300 border-red-700/30 dark:border-red-500/35',
+  },
+};
 
 const TABLE_STATUS_META: Record<
   TableServiceStatus,
@@ -166,6 +200,8 @@ export function WaiterDashboardPage() {
   const [waiterCalls, setWaiterCalls] = useState<WaiterCall[]>([]);
   const [tableOrders, setTableOrders] = useState<TableOrder[]>([]);
   const [directPayments, setDirectPayments] = useState<DirectPayment[]>([]);
+  const [reservations, setReservations] = useState<TableReservation[]>([]);
+  const [reservationTables, setReservationTables] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [editingNoteTable, setEditingNoteTable] = useState<DiningTable | null>(null);
@@ -228,6 +264,7 @@ export function WaiterDashboardPage() {
       setWaiterCalls([]);
       setTableOrders([]);
       setDirectPayments([]);
+      setReservations([]);
       prevPendingCallsRef.current = null;
       prevPendingOrdersRef.current = null;
       return;
@@ -259,12 +296,14 @@ export function WaiterDashboardPage() {
       setTableOrders(orders);
     });
     const unsubPayments = subscribeDirectPayments(activeId, setDirectPayments);
+    const unsubReservations = subscribeTableReservations(activeId, setReservations);
 
     return () => {
       unsubTables();
       unsubCalls();
       unsubOrders();
       unsubPayments();
+      unsubReservations();
     };
   }, [authReady, firebaseUser, activeId, soundEnabled]);
 
@@ -281,6 +320,10 @@ export function WaiterDashboardPage() {
   const pendingPayments = useMemo(
     () => directPayments.filter((p) => p.status === 'submitted'),
     [directPayments]
+  );
+  const openReservations = useMemo(
+    () => reservations.filter((r) => r.status === 'pending' || r.status === 'confirmed'),
+    [reservations]
   );
   const activeTables = useMemo(() => tables.filter((t) => t.isActive), [tables]);
 
@@ -317,6 +360,15 @@ export function WaiterDashboardPage() {
         .includes(q)
     );
   }, [directPayments, q]);
+
+  const filteredReservations = useMemo(() => {
+    if (!q) return reservations;
+    return reservations.filter((r) =>
+      `${r.guestName} ${r.guestPhone} ${r.reservationDate} ${r.timeSlot} ${r.assignedTable || ''} ${r.notes || ''}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [reservations, q]);
 
   const pendingCallsCount = waiterCalls.filter((c) => c.status === 'pending').length;
   const needsServiceTablesCount = activeTables.filter((t) => t.status === 'needs_service').length;
@@ -400,6 +452,22 @@ export function WaiterDashboardPage() {
       );
     } catch {
       toast.error('Could not verify payment.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleReservationUpdate = async (
+    reservationId: string,
+    patch: Parameters<typeof updateTableReservation>[2]
+  ) => {
+    if (!activeRestaurant) return;
+    setBusyId(reservationId);
+    try {
+      await updateTableReservation(activeRestaurant.id, reservationId, patch);
+      toast.success('Reservation updated.');
+    } catch {
+      toast.error('Could not update reservation.');
     } finally {
       setBusyId(null);
     }
@@ -700,6 +768,11 @@ export function WaiterDashboardPage() {
                   { id: 'board', label: 'Live Floor Board', icon: Sparkles },
                   { id: 'calls', label: `Waiter Calls (${activeCalls.length})`, icon: BellRing },
                   { id: 'orders', label: `Table Orders (${openOrders.length})`, icon: ClipboardList },
+                  {
+                    id: 'reservations',
+                    label: `Reservations (${openReservations.length})`,
+                    icon: Calendar,
+                  },
                   { id: 'tables', label: `Tables (${activeTables.length})`, icon: LayoutGrid },
                   { id: 'payments', label: `Payments (${pendingPayments.length})`, icon: Wallet },
                 ] as const
@@ -1439,6 +1512,137 @@ export function WaiterDashboardPage() {
                 )}
               </section>
             )}
+            {/* Dedicated Table Reservations View */}
+            {section === 'reservations' && (
+              <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+                <div className="px-5 py-4 border-b border-line flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-accent" />
+                  <h2 className="text-base font-semibold text-ink">
+                    Table Reservations ({filteredReservations.length})
+                  </h2>
+                </div>
+                {filteredReservations.length === 0 ? (
+                  <div className="p-8 text-center text-xs text-muted">
+                    No table reservations yet. Bookings from guests appear here live.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-line">
+                    {filteredReservations.map((res) => {
+                      const meta =
+                        RESERVATION_STATUS_META[res.status] ?? RESERVATION_STATUS_META.pending;
+                      const isTerminal =
+                        res.status === 'completed' || res.status === 'canceled';
+                      const draftTable =
+                        reservationTables[res.id] !== undefined
+                          ? reservationTables[res.id]
+                          : res.assignedTable || '';
+                      return (
+                        <div key={res.id} className="p-4 space-y-3">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex items-center flex-wrap gap-2">
+                                <span className="text-sm font-bold text-ink">
+                                  {res.guestName}
+                                </span>
+                                <span className="text-xs font-mono text-ink tabular-nums">
+                                  · {res.reservationDate} · {res.timeSlot}
+                                </span>
+                                <span className="text-xs text-muted tabular-nums">
+                                  · {res.partySize} {res.partySize === 1 ? 'guest' : 'guests'}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+                                <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                                  <Phone className="w-3 h-3" />
+                                  {res.guestPhone}
+                                </span>
+                                {res.seatingPreference && res.seatingPreference !== 'any' && (
+                                  <span className="capitalize">
+                                    · {res.seatingPreference} seating
+                                  </span>
+                                )}
+                                {res.assignedTable && (
+                                  <span className="font-semibold text-ink">
+                                    · Table #{res.assignedTable}
+                                  </span>
+                                )}
+                              </div>
+                              {res.notes && (
+                                <p className="text-xs text-amber-900 dark:text-amber-300 font-medium">
+                                  Note: {res.notes}
+                                </p>
+                              )}
+                            </div>
+
+                            <span
+                              className={`px-2.5 py-1 rounded-[var(--radius-input)] border text-[11px] font-semibold self-start shrink-0 ${meta.badge}`}
+                            >
+                              {meta.label}
+                            </span>
+                          </div>
+
+                          {!isTerminal && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {(['confirmed', 'seated', 'completed', 'canceled'] as const).map(
+                                  (st) => (
+                                    <button
+                                      key={st}
+                                      type="button"
+                                      disabled={busyId === res.id || res.status === st}
+                                      onClick={() =>
+                                        void handleReservationUpdate(res.id, { status: st })
+                                      }
+                                      className={`px-3 py-1.5 rounded-[var(--radius-input)] text-xs font-semibold border transition-colors cursor-pointer disabled:cursor-default ${
+                                        res.status === st
+                                          ? 'bg-accent text-accent-fg border-accent'
+                                          : 'border-line bg-canvas text-ink hover:border-accent'
+                                      }`}
+                                    >
+                                      {RESERVATION_STATUS_META[st].label}
+                                    </button>
+                                  )
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="text"
+                                  maxLength={20}
+                                  value={draftTable}
+                                  onChange={(e) =>
+                                    setReservationTables((p) => ({
+                                      ...p,
+                                      [res.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="Table #"
+                                  className="w-20 px-2.5 py-1.5 text-xs rounded-[var(--radius-input)] border border-line bg-canvas text-ink"
+                                />
+                                <button
+                                  type="button"
+                                  disabled={busyId === res.id || !draftTable.trim()}
+                                  onClick={() =>
+                                    void handleReservationUpdate(res.id, {
+                                      assignedTable: draftTable.trim(),
+                                      status:
+                                        res.status === 'pending' ? 'confirmed' : res.status,
+                                    })
+                                  }
+                                  className="px-3 py-1.5 rounded-[var(--radius-input)] border border-line bg-canvas text-xs font-semibold text-ink hover:border-accent disabled:opacity-50 cursor-pointer"
+                                >
+                                  Assign
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
           </>
         )}
       </main>
@@ -1447,13 +1651,14 @@ export function WaiterDashboardPage() {
       {activeRestaurant && (
         <nav
           aria-label="Floor navigation"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line px-1.5 pt-1.5 pb-safe grid grid-cols-5 gap-1"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line px-1 pt-1.5 pb-safe grid grid-cols-6 gap-0.5"
         >
           {(
             [
               { id: 'board', label: 'Board', icon: Sparkles, count: 0 },
               { id: 'calls', label: 'Calls', icon: BellRing, count: activeCalls.length },
               { id: 'orders', label: 'Orders', icon: ClipboardList, count: openOrders.length },
+              { id: 'reservations', label: 'Book', icon: Calendar, count: openReservations.length },
               { id: 'tables', label: 'Tables', icon: LayoutGrid, count: 0 },
               { id: 'payments', label: 'Pay', icon: Wallet, count: pendingPayments.length },
             ] as const

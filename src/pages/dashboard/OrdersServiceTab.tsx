@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
   BellRing,
+  Calendar,
   Check,
   CheckCircle2,
   ClipboardList,
   Clock,
+  Phone,
   Search,
   Trash2,
   Wallet,
@@ -15,12 +17,15 @@ import type {
   Restaurant,
   TableOrder,
   TableOrderStatus,
+  TableReservation,
+  TableReservationStatus,
   WaiterCall,
 } from '../../types';
 import {
   deleteWaiterCall,
   updateDirectPaymentStatus,
   updateTableOrder,
+  updateTableReservation,
   updateWaiterCallStatus,
 } from '../../lib/firestoreService';
 import { formatCurrency, normalizeCurrencySymbol } from '../../lib/validation';
@@ -32,9 +37,36 @@ interface OrdersServiceTabProps {
   waiterCalls: WaiterCall[];
   tableOrders: TableOrder[];
   directPayments: DirectPayment[];
+  reservations?: TableReservation[];
 }
 
-type ServiceFilter = 'all' | 'calls' | 'orders' | 'payments';
+type ServiceFilter = 'all' | 'calls' | 'orders' | 'reservations' | 'payments';
+
+const RESERVATION_STATUS_META: Record<
+  TableReservationStatus,
+  { label: string; styleClass: string }
+> = {
+  pending: {
+    label: 'Pending',
+    styleClass: 'bg-amber-700/12 dark:bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-700/30 dark:border-amber-400/35',
+  },
+  confirmed: {
+    label: 'Confirmed',
+    styleClass: 'bg-accent/15 text-accent border-accent/35',
+  },
+  seated: {
+    label: 'Seated',
+    styleClass: 'bg-surface-alt text-ink border-line',
+  },
+  completed: {
+    label: 'Completed',
+    styleClass: 'bg-canvas text-muted border-line',
+  },
+  canceled: {
+    label: 'Canceled',
+    styleClass: 'bg-red-700/12 dark:bg-red-500/15 text-red-800 dark:text-red-300 border-red-700/30 dark:border-red-400/35',
+  },
+};
 
 const ORDER_STATUS_META: Record<
   TableOrderStatus,
@@ -78,6 +110,7 @@ export function OrdersServiceTab({
   waiterCalls,
   tableOrders,
   directPayments,
+  reservations = [],
 }: OrdersServiceTabProps) {
   const toast = useToast();
   const currency = normalizeCurrencySymbol(restaurant.currencySymbol);
@@ -85,6 +118,7 @@ export function OrdersServiceTab({
   const [sectionFilter, setSectionFilter] = useState<ServiceFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [tableAssignDrafts, setTableAssignDrafts] = useState<Record<string, string>>({});
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -115,6 +149,15 @@ export function OrdersServiceTab({
     );
   }, [directPayments, q]);
 
+  const filteredReservations = useMemo(() => {
+    if (!q) return reservations;
+    return reservations.filter((r) =>
+      `${r.guestName} ${r.guestPhone} ${r.reservationDate} ${r.timeSlot} ${r.assignedTable || ''} ${r.notes || ''}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [reservations, q]);
+
   const activeCallsCount = useMemo(
     () => waiterCalls.filter((c) => c.status !== 'resolved').length,
     [waiterCalls]
@@ -129,6 +172,12 @@ export function OrdersServiceTab({
   const pendingPaymentsCount = useMemo(
     () => directPayments.filter((p) => p.status === 'submitted').length,
     [directPayments]
+  );
+
+  const openReservationsCount = useMemo(
+    () =>
+      reservations.filter((r) => r.status === 'pending' || r.status === 'confirmed').length,
+    [reservations]
   );
 
   const revenueSummary = useMemo(
@@ -203,8 +252,24 @@ export function OrdersServiceTab({
     }
   };
 
+  const handleReservationUpdate = async (
+    reservationId: string,
+    patch: Parameters<typeof updateTableReservation>[2]
+  ) => {
+    setBusyId(reservationId);
+    try {
+      await updateTableReservation(restaurant.id, reservationId, patch);
+      toast.success('Reservation updated.');
+    } catch {
+      toast.error('Could not update reservation.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const showCalls = sectionFilter === 'all' || sectionFilter === 'calls';
   const showOrders = sectionFilter === 'all' || sectionFilter === 'orders';
+  const showReservations = sectionFilter === 'all' || sectionFilter === 'reservations';
   const showPayments = sectionFilter === 'all' || sectionFilter === 'payments';
 
   return (
@@ -277,6 +342,7 @@ export function OrdersServiceTab({
               { id: 'all', label: 'All Live' },
               { id: 'calls', label: `Waiter Calls (${activeCallsCount})` },
               { id: 'orders', label: `Orders (${openOrdersCount})` },
+              { id: 'reservations', label: `Reservations (${openReservationsCount})` },
               { id: 'payments', label: `Payments (${pendingPaymentsCount})` },
             ] as const
           ).map((tab) => (
@@ -648,6 +714,134 @@ export function OrdersServiceTab({
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </section>
+      )}
+      {/* Table Reservations Section */}
+      {showReservations && (
+        <section className="bg-surface border border-line rounded-[var(--radius-card)] overflow-hidden">
+          <div className="px-5 py-4 border-b border-line flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-accent" />
+              <h2 className="text-base font-semibold text-ink">
+                Table Reservations ({filteredReservations.length})
+              </h2>
+            </div>
+          </div>
+
+          {filteredReservations.length === 0 ? (
+            <div className="p-8 text-center text-xs text-muted">
+              No table reservations yet. Bookings made on your public landing page appear here live.
+            </div>
+          ) : (
+            <div className="divide-y divide-line">
+              {filteredReservations.map((res) => {
+                const statusMeta =
+                  RESERVATION_STATUS_META[res.status] ?? RESERVATION_STATUS_META.pending;
+                const isTerminal = res.status === 'completed' || res.status === 'canceled';
+                const draftTable =
+                  tableAssignDrafts[res.id] !== undefined
+                    ? tableAssignDrafts[res.id]
+                    : res.assignedTable || '';
+                return (
+                  <div key={res.id} className="p-4 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center flex-wrap gap-2">
+                          <span className="text-sm font-semibold text-ink">
+                            {res.guestName}
+                          </span>
+                          <span className="text-xs font-mono text-ink tabular-nums">
+                            · {res.reservationDate} at {res.timeSlot}
+                          </span>
+                          <span className="text-xs text-muted tabular-nums">
+                            · {res.partySize} {res.partySize === 1 ? 'guest' : 'guests'}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+                          <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                            <Phone className="w-3 h-3" />
+                            {res.guestPhone}
+                          </span>
+                          {res.seatingPreference && res.seatingPreference !== 'any' && (
+                            <span className="capitalize">· {res.seatingPreference} seating</span>
+                          )}
+                          {res.assignedTable && (
+                            <span className="font-semibold text-ink">
+                              · Assigned Table #{res.assignedTable}
+                            </span>
+                          )}
+                        </div>
+                        {res.notes && (
+                          <p className="text-xs text-amber-900 dark:text-amber-300 font-medium">
+                            Guest note: {res.notes}
+                          </p>
+                        )}
+                      </div>
+
+                      <span
+                        className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium self-start shrink-0 ${statusMeta.styleClass}`}
+                      >
+                        {statusMeta.label}
+                      </span>
+                    </div>
+
+                    {!isTerminal && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {(['pending', 'confirmed', 'seated', 'completed', 'canceled'] as const).map(
+                            (st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                disabled={busyId === res.id || res.status === st}
+                                onClick={() =>
+                                  void handleReservationUpdate(res.id, { status: st })
+                                }
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer disabled:cursor-default ${
+                                  res.status === st
+                                    ? 'bg-accent text-accent-fg border-accent font-semibold'
+                                    : 'border-line bg-canvas text-muted hover:text-ink'
+                                }`}
+                              >
+                                {RESERVATION_STATUS_META[st].label}
+                              </button>
+                            )
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="text"
+                            maxLength={20}
+                            value={draftTable}
+                            onChange={(e) =>
+                              setTableAssignDrafts((p) => ({ ...p, [res.id]: e.target.value }))
+                            }
+                            placeholder="Table #"
+                            aria-label={`Assign table for ${res.guestName}`}
+                            className="w-20 px-2.5 py-1 text-xs rounded-lg border border-line bg-canvas text-ink"
+                          />
+                          <button
+                            type="button"
+                            disabled={busyId === res.id || !draftTable.trim()}
+                            onClick={() =>
+                              void handleReservationUpdate(res.id, {
+                                assignedTable: draftTable.trim(),
+                                status: res.status === 'pending' ? 'confirmed' : res.status,
+                              })
+                            }
+                            className="px-2.5 py-1 rounded-lg border border-line bg-canvas text-[11px] font-semibold text-ink hover:border-accent disabled:opacity-50 cursor-pointer"
+                          >
+                            Assign
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

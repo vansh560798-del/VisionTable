@@ -205,21 +205,53 @@ export const VISIBLE_LINK_TYPES: LinkType[] = [
 
 export const PLAN_CATALOG: Record<
   SubscriptionPlan,
-  { name: string; audience: string; price: number; nfcCardLimit: number; features: string[] }
+  {
+    name: string;
+    audience: string;
+    price: number;
+    nfcCardLimit: number;
+    hardwareNote: string;
+    features: string[];
+  }
 > = {
   starter: {
     name: 'Starter',
     audience: 'For single-location cafes',
     price: 499,
     nfcCardLimit: 10,
-    features: ['1 restaurant hub page', 'Up to 10 tracked NFC/QR cards', 'Full digital menu & UPI QR', '30-day click & view analytics'],
+    hardwareNote: 'Software only · Physical NFC cards billed separately',
+    features: [
+      '1 restaurant hub page',
+      'Up to 10 tracked NFC/QR card slots',
+      'Full digital menu & UPI QR checkout',
+      '30-day click & view analytics',
+    ],
+  },
+  pro: {
+    name: 'Pro',
+    audience: 'For busy dining rooms',
+    price: 1499,
+    nfcCardLimit: 75,
+    hardwareNote: 'Software only · Physical NFC cards billed separately',
+    features: [
+      'Up to 3 restaurant hub pages',
+      'Up to 75 tracked NFC/QR card slots',
+      'Live table orders, waiter & reservations console',
+      'Custom branding themes & PDF menus',
+    ],
   },
   enterprise: {
     name: 'Enterprise',
     audience: 'For hotel & hospitality groups',
     price: 2999,
     nfcCardLimit: 500,
-    features: ['Unlimited restaurant hubs', 'Up to 500 NFC/QR table cards', 'Priority onboarding & PDF menus', 'Multi-manager team access'],
+    hardwareNote: 'Software only · Physical NFC cards billed separately',
+    features: [
+      'Unlimited restaurant hubs',
+      'Up to 500 tracked NFC/QR card slots',
+      'Priority onboarding & custom integrations',
+      'Multi-manager & waiter team access',
+    ],
   },
 };
 

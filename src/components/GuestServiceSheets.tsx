@@ -26,6 +26,7 @@ import type {
   Restaurant,
   TableOrder,
   TableOrderPaymentMethod,
+  TableReservation,
   WaiterCall,
 } from '../types';
 import {
@@ -1609,6 +1610,7 @@ interface GuestActivityModalProps {
   calls: WaiterCall[];
   orders: TableOrder[];
   payments: DirectPayment[];
+  reservations?: TableReservation[];
   onPayOrder: (order: TableOrder) => void;
   onClose: () => void;
 }
@@ -1619,6 +1621,7 @@ export function GuestActivityModal({
   calls,
   orders,
   payments,
+  reservations = [],
   onPayOrder,
   onClose,
 }: GuestActivityModalProps) {
@@ -1812,13 +1815,47 @@ export function GuestActivityModal({
             </div>
           )}
 
-          {orders.length === 0 && payments.length === 0 && calls.length === 0 && (
+          {reservations.length > 0 && (
+            <div className="space-y-2">
+              <p
+                className={`text-xs font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
+                }`}
+              >
+                Table Reservations ({reservations.length})
+              </p>
+              {reservations.map((r) => (
+                <div
+                  key={r.id}
+                  className={`border rounded-2xl p-3 flex items-center justify-between gap-2 text-xs ${
+                    isDark
+                      ? 'border-zinc-800 bg-[#09090B]'
+                      : 'border-[#E6E1D5] bg-white'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className={`font-semibold ${isDark ? 'text-[#FAFAFA]' : 'text-[#26312C]'}`}>
+                      {r.reservationDate} · {r.timeSlot}
+                    </p>
+                    <p className={isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'}>
+                      {r.partySize} {r.partySize === 1 ? 'guest' : 'guests'} · {r.guestName}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-medium shrink-0" style={{ color: primaryColor }}>
+                    Requested
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {orders.length === 0 && payments.length === 0 && calls.length === 0 && reservations.length === 0 && (
             <p
               className={`text-xs text-center py-6 ${
                 isDark ? 'text-[#A1A1AA]' : 'text-[#52645A]'
               }`}
             >
-              No orders, waiter calls, or payments sent in this session yet.
+              No orders, waiter calls, payments, or reservations in this session yet.
             </p>
           )}
         </div>

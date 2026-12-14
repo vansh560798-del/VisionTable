@@ -344,6 +344,27 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidTableReservation(data) {
+      return data.keys().hasAll(['reservationDate', 'timeSlot', 'partySize', 'guestName', 'guestPhone', 'status', 'visitorId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'reservationDate', 'timeSlot', 'partySize', 'guestName', 'guestPhone',
+          'seatingPreference', 'notes', 'assignedTable', 'status', 'visitorId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidDateString(data.reservationDate) &&
+        data.timeSlot is string && data.timeSlot.size() >= 3 && data.timeSlot.size() <= 20 &&
+        data.partySize is number && data.partySize >= 1 && data.partySize <= 20 &&
+        data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 80 &&
+        data.guestPhone is string && data.guestPhone.size() >= 5 && data.guestPhone.size() <= 24 &&
+        (!('seatingPreference' in data) || data.seatingPreference in ['any', 'indoor', 'window', 'patio']) &&
+        isOptionalString(data, 'notes', 200) &&
+        isOptionalString(data, 'assignedTable', 20) &&
+        data.status in ['pending', 'confirmed', 'seated', 'completed', 'canceled'] &&
+        data.visitorId is string && data.visitorId.size() >= 4 && data.visitorId.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidSubscription(data, restaurantId) {
       return data.keys().hasAll(['restaurantId', 'ownerId', 'plan', 'status', 'nfcCardLimit', 'monthlyPrice', 'updatedAt']) &&
         data.keys().hasOnly([
@@ -352,8 +373,8 @@ service cloud.firestore {
         ]) &&
         data.restaurantId == restaurantId &&
         isValidId(data.ownerId) &&
-        data.plan in ['starter', 'enterprise'] &&
-        (!('requestedPlan' in data) || data.requestedPlan in ['starter', 'enterprise']) &&
+        data.plan in ['starter', 'pro', 'enterprise'] &&
+        (!('requestedPlan' in data) || data.requestedPlan in ['starter', 'pro', 'enterprise']) &&
         isOptionalString(data, 'requestNote', 300) &&
         (!('requestedAt' in data) || data.requestedAt is timestamp) &&
         data.status in ['pending_approval', 'trial', 'active', 'past_due', 'canceled'] &&
@@ -777,6 +798,32 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
           (isAdmin() || ((isRestaurantOwner(restaurantId) || isRestaurantStaff(restaurantId)) && existing().status == 'submitted'));
         allow delete: if isVerified() && isValidId(restaurantId) && isValidId(paymentId) && (isRestaurantOwner(restaurantId) || isAdmin());
+      }
+
+      // Public table reservations: guests can create pending bookings on active restaurants; PII reads & lifecycle restricted to owner/staff/admin
+      match /reservations/{reservationId} {
+        allow get: if isValidId(restaurantId) && isValidId(reservationId) && (isRestaurantOwner(restaurantId) || isRestaurantStaff(restaurantId) || isAdmin());
+        allow list: if isValidId(restaurantId) && (isRestaurantOwner(restaurantId) || isRestaurantStaff(restaurantId) || isAdmin());
+        allow create: if isValidId(restaurantId) && isValidId(reservationId) &&
+          isValidTableReservation(incoming()) &&
+          incoming().status == 'pending' &&
+          !('assignedTable' in incoming()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          (isRestaurantActive(restaurantId) || isRestaurantOwner(restaurantId) || isAdmin());
+        allow update: if isVerified() && isValidId(restaurantId) && isValidId(reservationId) &&
+          isValidTableReservation(incoming()) &&
+          incoming().reservationDate == existing().reservationDate &&
+          incoming().timeSlot == existing().timeSlot &&
+          incoming().partySize == existing().partySize &&
+          incoming().guestName == existing().guestName &&
+          incoming().guestPhone == existing().guestPhone &&
+          incoming().visitorId == existing().visitorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedTable', 'updatedAt']) &&
+          (isAdmin() || ((isRestaurantOwner(restaurantId) || isRestaurantStaff(restaurantId)) && !(existing().status in ['completed', 'canceled'])));
+        allow delete: if isVerified() && isValidId(restaurantId) && isValidId(reservationId) && (isRestaurantOwner(restaurantId) || isAdmin());
       }
     }
 

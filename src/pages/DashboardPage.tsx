@@ -46,6 +46,7 @@ import {
   getWaiterAssignedRestaurants,
   subscribeDirectPayments,
   subscribeTableOrders,
+  subscribeTableReservations,
   subscribeWaiterCalls,
 } from '../lib/firestoreService';
 import { ADMIN_EMAIL } from '../lib/firebase';
@@ -68,6 +69,7 @@ import type {
   Subscription,
   SubscriptionPlan,
   TableOrder,
+  TableReservation,
   WaiterCall,
 } from '../types';
 import { RestaurantHubView } from '../components/RestaurantHubView';
@@ -118,7 +120,11 @@ export function DashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const planParamRaw = searchParams.get('plan');
   const requestedPlanFromUrl: SubscriptionPlan | null =
-    planParamRaw === 'enterprise' || planParamRaw === 'starter' ? planParamRaw : null;
+    planParamRaw === 'enterprise' ||
+    planParamRaw === 'pro' ||
+    planParamRaw === 'starter'
+      ? planParamRaw
+      : null;
 
   const [tab, setTab] = useState<TabKey>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -145,6 +151,7 @@ export function DashboardPage() {
   const [waiterCalls, setWaiterCalls] = useState<WaiterCall[]>([]);
   const [tableOrders, setTableOrders] = useState<TableOrder[]>([]);
   const [directPayments, setDirectPayments] = useState<DirectPayment[]>([]);
+  const [reservations, setReservations] = useState<TableReservation[]>([]);
   const [ackingId, setAckingId] = useState<string | null>(null);
 
   // Create restaurant modal
@@ -288,17 +295,20 @@ export function DashboardPage() {
       setWaiterCalls([]);
       setTableOrders([]);
       setDirectPayments([]);
+      setReservations([]);
       return;
     }
 
     const unsubCalls = subscribeWaiterCalls(activeId, setWaiterCalls);
     const unsubOrders = subscribeTableOrders(activeId, setTableOrders);
     const unsubPayments = subscribeDirectPayments(activeId, setDirectPayments);
+    const unsubReservations = subscribeTableReservations(activeId, setReservations);
 
     return () => {
       unsubCalls();
       unsubOrders();
       unsubPayments();
+      unsubReservations();
     };
   }, [authReady, firebaseUser, activeId]);
 
@@ -488,7 +498,8 @@ export function DashboardPage() {
                   ? waiterCalls.filter((c) => c.status !== 'resolved').length +
                     tableOrders.filter((o) => o.status === 'pending' || o.status === 'preparing')
                       .length +
-                    directPayments.filter((p) => p.status === 'submitted').length
+                    directPayments.filter((p) => p.status === 'submitted').length +
+                    reservations.filter((r) => r.status === 'pending').length
                   : 0;
               return (
                 <button
@@ -829,6 +840,7 @@ export function DashboardPage() {
                         waiterCalls={waiterCalls}
                         tableOrders={tableOrders}
                         directPayments={directPayments}
+                        reservations={reservations}
                       />
                     )}
                     {tab === 'profile' && (
@@ -1152,8 +1164,8 @@ export function DashboardPage() {
                 <label className="block text-sm font-medium text-ink mb-1.5">
                   Requested plan (requires admin approval)
                 </label>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {(['starter', 'enterprise'] as const).map((planKey) => {
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {(['starter', 'pro', 'enterprise'] as const).map((planKey) => {
                     const spec = PLAN_CATALOG[planKey];
                     const selected = createForm.requestedPlan === planKey;
                     return (
@@ -1172,14 +1184,14 @@ export function DashboardPage() {
                           ₹{spec.price.toLocaleString('en-IN')}/mo
                         </p>
                         <p className="text-[11px] text-muted mt-0.5">
-                          Up to {spec.nfcCardLimit} cards
+                          Up to {spec.nfcCardLimit} slots · NFC cards billed separately
                         </p>
                       </button>
                     );
                   })}
                 </div>
                 <p className="text-[11px] text-muted mt-1.5">
-                  Your hub starts in Pending Approval and activates once approved by the platform administrator.
+                  Your hub starts in Pending Approval and activates once approved by the platform administrator. Physical NFC cards are priced separately.
                 </p>
               </div>
 

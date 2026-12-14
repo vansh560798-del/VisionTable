@@ -20,12 +20,12 @@ const TERMS_SECTIONS = [
   {
     number: '02',
     title: 'Plan Requests & Admin Approval',
-    body: 'New venue hubs and plan upgrades (Starter or Enterprise) begin in Pending Approval status. Public guest hubs and plan-specific NFC/QR card quotas remain locked until verified and activated by the platform administrator.',
+    body: 'New venue hubs and plan upgrades (Starter, Pro, or Enterprise) begin in Pending Approval status. Public guest hubs and plan-specific NFC/QR card quotas remain locked until verified and activated by the platform administrator.',
   },
   {
     number: '03',
-    title: 'Pricing & Zero Hidden Charges',
-    body: 'All published subscription tiers (Starter at ₹499/month and Enterprise at ₹2,999/month) state the complete monthly platform price upfront with zero hidden convenience fees. Applicable statutory taxes, if any, are communicated clearly before plan activation.',
+    title: 'Software Pricing & Separate Hardware Costs',
+    body: 'Monthly software tiers (Starter at ₹499/month, Pro at ₹1,499/month, and Enterprise at ₹2,999/month) cover software platform access and tracked card quotas with zero hidden convenience fees. Physical NFC cards and acrylic table stands are billed separately and are not included in monthly subscription prices.',
   },
   {
     number: '04',

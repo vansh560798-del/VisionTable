@@ -181,7 +181,7 @@ export interface LinkClickEvent {
   createdAt?: Date;
 }
 
-export type SubscriptionPlan = 'starter' | 'enterprise';
+export type SubscriptionPlan = 'starter' | 'pro' | 'enterprise';
 export type SubscriptionStatus = 'pending_approval' | 'trial' | 'active' | 'past_due' | 'canceled';
 
 export interface Subscription {
@@ -315,6 +315,31 @@ export interface DirectPayment {
   referenceId?: string;
   note?: string;
   status: DirectPaymentStatus;
+  visitorId: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export type TableReservationStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'seated'
+  | 'completed'
+  | 'canceled';
+
+export type SeatingPreference = 'any' | 'indoor' | 'window' | 'patio';
+
+export interface TableReservation {
+  id: string;
+  reservationDate: string;
+  timeSlot: string;
+  partySize: number;
+  guestName: string;
+  guestPhone: string;
+  seatingPreference?: SeatingPreference;
+  notes?: string;
+  assignedTable?: string;
+  status: TableReservationStatus;
   visitorId: string;
   createdAt?: Date;
   updatedAt?: Date;

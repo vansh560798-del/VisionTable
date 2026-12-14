@@ -59,13 +59,20 @@ export function SettingsTab({
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [copiedWaiterLink, setCopiedWaiterLink] = useState(false);
   const [requestedPlanInput, setRequestedPlanInput] = useState<SubscriptionPlan>(
-    subscription?.requestedPlan ?? (subscription?.plan === 'starter' ? 'enterprise' : 'starter')
+    subscription?.requestedPlan ?? (subscription?.plan === 'starter' ? 'pro' : 'starter')
   );
   const [requestNoteInput, setRequestNoteInput] = useState(subscription?.requestNote ?? '');
   const [planConsent, setPlanConsent] = useState(false);
   const [submittingPlanRequest, setSubmittingPlanRequest] = useState(false);
 
-  const plan = PLAN_CATALOG[subscription?.plan === 'enterprise' ? 'enterprise' : 'starter'];
+  const plan =
+    PLAN_CATALOG[
+      subscription?.plan === 'enterprise'
+        ? 'enterprise'
+        : subscription?.plan === 'pro'
+        ? 'pro'
+        : 'starter'
+    ];
   const isPendingApproval = subscription?.status === 'pending_approval';
   const waiterLoginUrl =
     typeof window !== 'undefined'
@@ -344,7 +351,8 @@ export function SettingsTab({
               <span className="font-mono tabular-nums text-ink">
                 {subscription?.nfcCardLimit ?? plan.nfcCardLimit}
               </span>{' '}
-              NFC/QR cards
+              tracked NFC/QR card slots ·{' '}
+              <span className="text-muted">Physical NFC cards billed separately</span>
             </p>
           </div>
           {subscription?.requestedPlan && (
@@ -373,6 +381,9 @@ export function SettingsTab({
               >
                 <option value="starter">
                   Starter (₹{PLAN_CATALOG.starter.price.toLocaleString('en-IN')}/mo)
+                </option>
+                <option value="pro">
+                  Pro (₹{PLAN_CATALOG.pro.price.toLocaleString('en-IN')}/mo)
                 </option>
                 <option value="enterprise">
                   Enterprise (₹{PLAN_CATALOG.enterprise.price.toLocaleString('en-IN')}/mo)

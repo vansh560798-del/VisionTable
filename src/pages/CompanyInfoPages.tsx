@@ -199,21 +199,21 @@ export function PricingPage() {
 
           <div className="space-y-3 max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
-              Transparent Subscriptions
+              Transparent Software Subscriptions
             </p>
             <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-ink text-balance">
               Clear monthly pricing with zero hidden charges
             </h1>
             <p className="text-sm sm:text-base text-muted leading-relaxed">
-              Every plan includes your customizable NFC and QR hub, digital menu editor, UPI QR checkout, and live floor consoles.
+              Every plan includes your customizable NFC and QR hub, digital menu editor, table reservations widget, UPI QR checkout, and live floor consoles. Physical NFC cards &amp; table stands are priced separately.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {(['starter', 'enterprise'] as const).map((planKey) => {
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {(['starter', 'pro', 'enterprise'] as const).map((planKey) => {
             const plan = PLAN_CATALOG[planKey];
-            const featured = planKey === 'enterprise';
+            const featured = planKey === 'pro';
             return (
               <div
                 key={planKey}
@@ -222,14 +222,24 @@ export function PricingPage() {
                 }`}
               >
                 <div>
-                  <p className="text-xs font-semibold text-accent">{plan.audience}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-accent">{plan.audience}</p>
+                    {featured && (
+                      <span className="text-[11px] font-mono font-semibold text-accent uppercase tracking-wider">
+                        Popular
+                      </span>
+                    )}
+                  </div>
                   <h2 className="font-heading text-xl font-bold mt-1 text-ink">{plan.name}</h2>
                   <div className="mt-4 flex items-baseline gap-1.5">
                     <span className="text-3xl font-bold font-mono tabular-nums text-ink">
                       ₹{plan.price.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-xs text-muted">/ month · No hidden fees</span>
+                    <span className="text-xs text-muted">/ month · Software only</span>
                   </div>
+                  <p className="mt-1.5 text-[11px] font-medium text-muted">
+                    {plan.hardwareNote}
+                  </p>
                   <ul className="mt-6 space-y-2.5 text-sm">
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2.5">
@@ -256,9 +266,10 @@ export function PricingPage() {
         </div>
 
         <section className="bg-surface border border-line rounded-[var(--radius-card)] p-6 space-y-2 text-xs sm:text-sm text-muted">
-          <p className="font-semibold text-ink">Approval, Billing &amp; Cancellation Transparency</p>
+          <p className="font-semibold text-ink">Software Subscriptions vs. Physical NFC Cards</p>
           <p className="leading-relaxed">
-            New venue plans start in <span className="font-semibold text-ink">Pending Approval</span> and activate once verified by the platform administrator. There are no surprise setup or convenience charges, and you can review our{' '}
+            Monthly subscription prices cover software hosting, digital menus, reservations, analytics, and tracked NFC/QR slot limits. Physical NFC cards and acrylic table stands are billed separately (not included in monthly plan prices). New venue plans start in{' '}
+            <span className="font-semibold text-ink">Pending Approval</span> and activate once verified by the platform administrator. Review our{' '}
             <Link to="/refund-policy" className="text-accent font-semibold hover:underline">
               Refund &amp; Cancellation Policy
             </Link>{' '}
