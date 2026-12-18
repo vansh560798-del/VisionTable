@@ -713,6 +713,7 @@ export function LandingSceneCanvas({
       let disposed = false;
       let lastTime = performance.now();
       let elapsed = 0;
+      let smoothedScroll = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
 
       const afterDraw = (cb: () => void) => {
         if (disposed) return;
@@ -751,9 +752,9 @@ export function LandingSceneCanvas({
         elapsed += dt;
 
         if (!contextLost) {
-          // Smooth Theme Transition
+          // Frame-rate independent smooth theme transition
           const dark = isDarkRef.current;
-          const lerpFactor = Math.min(1, dt * 4.5);
+          const lerpFactor = 1 - Math.exp(-5.4 * dt);
 
           (scene.background as THREE.Color).lerp(dark ? targetBgDark : targetBgLight, lerpFactor);
           fog.color.copy(scene.background as THREE.Color);
@@ -777,10 +778,11 @@ export function LandingSceneCanvas({
             lerpFactor,
           );
 
-          // Smooth Camera Scroll & Pointer Parallax
-          const u = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
-          camCurve.getPointAt(u, tmpCamPos);
-          lookCurve.getPointAt(u, tmpLookTarget);
+          // Damped Camera Scroll & Pointer Parallax
+          const targetU = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
+          smoothedScroll = THREE.MathUtils.damp(smoothedScroll, targetU, 5.5, dt);
+          camCurve.getPointAt(smoothedScroll, tmpCamPos);
+          lookCurve.getPointAt(smoothedScroll, tmpLookTarget);
 
           const focusIdx = focusIndexRef.current;
           if (focusIdx !== null && FOCUS_OFFSETS[focusIdx]) {

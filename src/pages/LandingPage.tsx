@@ -93,10 +93,30 @@ export function LandingPage() {
       if (el) observer.observe(el);
     });
 
+    const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.editorial-reveal'));
+    let revealObserver: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window && revealEls.length > 0) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('editorial-reveal-visible');
+              revealObserver?.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+      );
+      revealEls.forEach((el) => revealObserver?.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('editorial-reveal-visible'));
+    }
+
     return () => {
       window.removeEventListener('scroll', updateScroll);
       window.removeEventListener('resize', updateScroll);
       observer.disconnect();
+      revealObserver?.disconnect();
     };
   }, []);
 
@@ -108,7 +128,7 @@ export function LandingPage() {
   };
 
   return (
-    <div id="home" className="relative min-h-screen bg-canvas text-ink flex flex-col">
+    <div id="home" className="relative min-h-screen bg-canvas text-ink flex flex-col transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]">
       {/* Fixed 3D Architectural Courtyard Backdrop */}
       <LandingSceneCanvas
         isDark={isDark}
@@ -174,7 +194,7 @@ export function LandingPage() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-line bg-surface px-4 py-4 space-y-3">
+          <div className="md:hidden hub-panel-enter border-t border-line bg-surface px-4 py-4 space-y-3">
             <div className="flex flex-col space-y-1 text-sm font-medium text-ink">
               {[
                 ['#home', 'Home'],
@@ -253,7 +273,7 @@ export function LandingPage() {
       <main className="relative z-10 flex-1">
         {/* Chapter 00: Editorial Split Hero */}
         <section className="min-h-[calc(100svh-4rem)] flex flex-col justify-between border-b border-line/70">
-          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 lg:pt-14 lg:pb-12 flex-1 flex flex-col justify-between gap-10">
+          <div className="hub-view-enter max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-10 lg:pt-14 lg:pb-12 flex-1 flex flex-col justify-between gap-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
               {/* Left Editorial Manifesto */}
               <div className="lg:col-span-6 space-y-6 landing-scrim border border-line/80 rounded-[var(--radius-card)] p-6 sm:p-8 lg:p-9">
@@ -368,6 +388,7 @@ export function LandingPage() {
                           ))}
                         </div>
 
+                        <div key={heroTab} className="hub-panel-enter">
                         {heroTab === 'hub' && (
                           <div className="space-y-2">
                             <div className="p-2.5 rounded-[var(--radius-input)] bg-surface border border-line flex items-center justify-between">
@@ -441,6 +462,7 @@ export function LandingPage() {
                             </p>
                           </div>
                         )}
+                        </div>
                       </div>
 
                       <Link
@@ -493,7 +515,7 @@ export function LandingPage() {
         <section id="features" className="py-16 lg:py-24 border-b border-line/70">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             {/* Editorial Spread Header */}
-            <div className="landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="editorial-reveal landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
               <div className="lg:col-span-7 space-y-3">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
                   01 · Platform capabilities
@@ -510,7 +532,7 @@ export function LandingPage() {
             </div>
 
             {/* 4-Column Ruled Architecture Strip */}
-            <div className="landing-card-scrim border border-line rounded-[var(--radius-card)] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line">
+            <div className="editorial-reveal landing-card-scrim border border-line rounded-[var(--radius-card)] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line">
               {[
                 { label: 'Guest Entry', value: 'Tap or Scan', note: 'Instant mobile browser launch' },
                 { label: 'Table Identity', value: 'Per-Venue', note: 'Custom colors, typography & logo' },
@@ -572,12 +594,13 @@ export function LandingPage() {
                   title: 'Analytics and management',
                   desc: 'Track page views, link clicks, device breakdown, table calls, and revenue across Owner, Waiter, and Admin portals.',
                 },
-              ].map((item) => {
+              ].map((item, idx) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="plate-hover-line landing-card-scrim border border-line rounded-[var(--radius-card)] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-hidden"
+                    style={{ '--reveal-delay': `${(idx % 4) * 55}ms` } as React.CSSProperties}
+                    className="editorial-reveal plate-hover-line landing-card-scrim border border-line rounded-[var(--radius-card)] p-5 sm:p-6 flex flex-col justify-between gap-4 overflow-hidden"
                   >
                     <div className="space-y-3">
                       <div className="w-9 h-9 rounded-[var(--radius-input)] bg-canvas border border-line text-accent flex items-center justify-center">
@@ -598,7 +621,7 @@ export function LandingPage() {
         {/* Chapter 02: Solutions Asymmetric Mosaic */}
         <section id="solutions" className="py-16 lg:py-24 border-b border-line/70">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="editorial-reveal landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="max-w-2xl space-y-2">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
                   02 · Product showcase
@@ -643,6 +666,7 @@ export function LandingPage() {
             </div>
 
             {/* Asymmetric Showcase Panels */}
+            <div key={showcaseTab} className="hub-panel-enter">
             {showcaseTab === 'cards' && (
               <div className="landing-card-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
                 <div className="lg:col-span-5 flex flex-col justify-between gap-6">
@@ -928,6 +952,7 @@ export function LandingPage() {
                 </div>
               </div>
             )}
+            </div>
           </div>
         </section>
 
@@ -936,7 +961,7 @@ export function LandingPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
             {/* How It Works 4-Plate Atlas */}
             <div className="space-y-8">
-              <div className="landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="editorial-reveal landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div className="space-y-2 max-w-2xl">
                   <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
                     03 · How it works
@@ -976,7 +1001,7 @@ export function LandingPage() {
                     title: 'Let customers access everything with one tap.',
                     desc: 'Guests confirm their table on entry, browse dishes, call a waiter, and settle bills straight from their phone.',
                   },
-                ].map((item) => (
+                ].map((item, idx) => (
                   <div
                     key={item.step}
                     onMouseEnter={() => {
@@ -985,7 +1010,8 @@ export function LandingPage() {
                     onMouseLeave={() => {
                       focusIndexRef.current = null;
                     }}
-                    className="plate-hover-line landing-card-scrim border border-line rounded-[var(--radius-card)] p-6 space-y-3 overflow-hidden"
+                    style={{ '--reveal-delay': `${idx * 65}ms` } as React.CSSProperties}
+                    className="editorial-reveal plate-hover-line landing-card-scrim border border-line rounded-[var(--radius-card)] p-6 space-y-3 overflow-hidden"
                   >
                     <span className="font-mono text-xs font-semibold tabular-nums text-accent">
                       PLATE {item.step}
@@ -1001,7 +1027,7 @@ export function LandingPage() {
 
             {/* Pricing Tiers */}
             <div className="space-y-8">
-              <div className="landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 max-w-3xl space-y-2">
+              <div className="editorial-reveal landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 max-w-3xl space-y-2">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
                   Transparent software subscriptions
                 </p>
@@ -1014,13 +1040,14 @@ export function LandingPage() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl">
-                {(['starter', 'pro', 'enterprise'] as const).map((planKey) => {
+                {(['starter', 'pro', 'enterprise'] as const).map((planKey, idx) => {
                   const plan = PLAN_CATALOG[planKey];
                   const featured = planKey === 'pro';
                   return (
                     <div
                       key={planKey}
-                      className={`landing-card-scrim rounded-[var(--radius-card)] p-6 sm:p-7 flex flex-col justify-between border ${
+                      style={{ '--reveal-delay': `${idx * 75}ms` } as React.CSSProperties}
+                      className={`editorial-reveal plate-hover-line overflow-hidden landing-card-scrim rounded-[var(--radius-card)] p-6 sm:p-7 flex flex-col justify-between border ${
                         featured
                           ? 'border-accent ring-1 ring-accent/30'
                           : 'border-line'
@@ -1088,7 +1115,7 @@ export function LandingPage() {
         {/* Chapter 04: Closing CTA Spread & Contact Inquiry */}
         <section id="contact" className="py-16 lg:py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-6 landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 lg:p-10 space-y-5">
+            <div className="editorial-reveal lg:col-span-6 landing-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8 lg:p-10 space-y-5">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
                 04 · Ready to launch
               </p>
@@ -1117,7 +1144,10 @@ export function LandingPage() {
             </div>
 
             {/* Contact Inquiry Card */}
-            <div className="lg:col-span-6 landing-card-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8">
+            <div
+              style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+              className="editorial-reveal lg:col-span-6 landing-card-scrim border border-line rounded-[var(--radius-card)] p-6 sm:p-8"
+            >
               <h3 className="font-heading text-lg font-bold text-ink">Contact our team</h3>
               <p className="text-xs sm:text-sm text-muted mt-1">
                 Planning NFC deployments across multiple tables or locations? Send us a note.

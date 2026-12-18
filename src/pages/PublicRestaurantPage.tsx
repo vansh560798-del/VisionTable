@@ -4,19 +4,23 @@ import { ArrowLeft, UtensilsCrossed } from 'lucide-react';
 import { RestaurantHubView } from '../components/RestaurantHubView';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
+import { getPublicDemoFallback } from '../lib/demoData';
 import {
   getPublicRestaurantBySlug,
   recordLinkClick,
   recordPageView,
 } from '../lib/firestoreService';
+import { slugify } from '../lib/validation';
 import type { RestaurantBundle, RestaurantLink, TrafficSource } from '../types';
 
 export function PublicRestaurantPage() {
   const { slug = '' } = useParams();
   const [searchParams] = useSearchParams();
   const { firebaseUser, isAdmin } = useAuth();
-  const [bundle, setBundle] = useState<RestaurantBundle | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [bundle, setBundle] = useState<RestaurantBundle | null>(() =>
+    getPublicDemoFallback(slugify(slug))
+  );
+  const [loading, setLoading] = useState<boolean>(() => !getPublicDemoFallback(slugify(slug)));
   const trackedRef = useRef<string | null>(null);
 
   const rawSource = (searchParams.get('src') || '').toLowerCase();
@@ -28,7 +32,13 @@ export function PublicRestaurantPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const demoSeed = getPublicDemoFallback(slugify(slug));
+    if (demoSeed) {
+      setBundle(demoSeed);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
 
     getPublicRestaurantBySlug(slug)
       .then((result) => {
@@ -48,7 +58,7 @@ export function PublicRestaurantPage() {
       })
       .catch(() => {
         if (!active) return;
-        setBundle(null);
+        setBundle((prev) => prev ?? null);
         setLoading(false);
       });
 
