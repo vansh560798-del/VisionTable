@@ -1,5 +1,3 @@
-import QRCode from 'qrcode';
-
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const CARD_CODE_REGEX = /^[a-zA-Z0-9_-]{2,40}$/;
 export const UPI_REGEX = /^[a-zA-Z0-9._-]{2,80}@[a-zA-Z0-9.-]{2,40}$/;
@@ -152,6 +150,7 @@ export async function generateQrDataUrl(
   content: string,
   options?: { width?: number; dark?: string; light?: string }
 ): Promise<string> {
+  const { default: QRCode } = await import('qrcode');
   return QRCode.toDataURL(content, {
     width: options?.width ?? 512,
     margin: 2,

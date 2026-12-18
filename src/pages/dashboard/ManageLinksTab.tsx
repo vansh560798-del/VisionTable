@@ -21,7 +21,7 @@ import {
   reorderRestaurantLinks,
   savePaymentMethod,
   updateRestaurantLink,
-} from '../../lib/firestoreService';
+} from '../../lib/supabaseService';
 import { isValidExternalUrl } from '../../lib/validation';
 import { useToast } from '../../context/ToastContext';
 

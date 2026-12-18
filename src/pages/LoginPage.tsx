@@ -209,7 +209,6 @@ export function LoginPage() {
     setLocalError(null);
     try {
       await signInWithGoogle(dateOfBirth);
-      navigate(targetDestination, { replace: true });
     } catch {
       // Handled via authError state
     }

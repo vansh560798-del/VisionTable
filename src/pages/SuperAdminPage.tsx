@@ -29,8 +29,8 @@ import {
   resolvePaymentReminder,
   saveAdminAlertSettings,
   updateRestaurant,
-} from '../lib/firestoreService';
-import { ADMIN_EMAIL } from '../lib/firebase';
+} from '../lib/supabaseService';
+import { ADMIN_EMAIL } from '../lib/supabase';
 import { PLAN_CATALOG } from '../lib/demoData';
 import {
   buildDefaultReminderMessage,

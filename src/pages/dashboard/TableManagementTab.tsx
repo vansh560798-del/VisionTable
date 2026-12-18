@@ -32,7 +32,7 @@ import {
   createDiningTable,
   deleteDiningTable,
   updateDiningTable,
-} from '../../lib/firestoreService';
+} from '../../lib/supabaseService';
 import {
   downloadDataUrl,
   generateQrDataUrl,

@@ -1,21 +1,17 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  inMemoryPersistence,
-  onAuthStateChanged,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  setPersistence,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-  type User,
-} from 'firebase/auth';
-import { ADMIN_EMAIL, auth, googleProvider } from '../lib/firebase';
-import { checkIsAdmin, syncUserProfile } from '../lib/firestoreService';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { ADMIN_EMAIL, supabase } from '../lib/supabase';
+import { checkIsAdmin, syncUserProfile } from '../lib/supabaseService';
 import { validateAdultBirthDate } from '../lib/validation';
 import type { UserProfile } from '../types';
+
+export interface AppAuthUser {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+  emailVerified: boolean;
+}
 
 interface SignUpCredentialsInput {
   name: string;
@@ -25,7 +21,8 @@ interface SignUpCredentialsInput {
 }
 
 interface AuthContextValue {
-  firebaseUser: User | null;
+  user: AppAuthUser | null;
+  firebaseUser: AppAuthUser | null;
   profile: UserProfile | null;
   isAdmin: boolean;
   authReady: boolean;
@@ -47,6 +44,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const OAUTH_PENDING_DOB_KEY = 'vs_pending_dob_oauth';
 
 function pendingDobStorageKey(uid: string): string {
   return `vs_pending_dob_${uid}`;
@@ -61,75 +59,97 @@ function savePendingDob(uid: string, dob: string) {
   }
 }
 
+function saveOAuthPendingDob(dob: string) {
+  if (typeof window === 'undefined' || !dob.trim()) return;
+  try {
+    sessionStorage.setItem(OAUTH_PENDING_DOB_KEY, dob.trim());
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 function consumePendingDob(uid: string): string | undefined {
   if (typeof window === 'undefined') return undefined;
   try {
-    const val = sessionStorage.getItem(pendingDobStorageKey(uid));
-    if (val) {
+    const byUid = sessionStorage.getItem(pendingDobStorageKey(uid));
+    if (byUid) {
       sessionStorage.removeItem(pendingDobStorageKey(uid));
-      return val;
+      return byUid;
+    }
+    const oauthDob = sessionStorage.getItem(OAUTH_PENDING_DOB_KEY);
+    if (oauthDob) {
+      sessionStorage.removeItem(OAUTH_PENDING_DOB_KEY);
+      return oauthDob;
     }
   } catch {
-    // Ignore storage access errors
+    // Ignore storage errors
   }
   return undefined;
 }
 
-function mapFirebaseAuthError(err: unknown, context: 'google' | 'credentials' | 'signup' | 'reset'): string {
-  const code =
-    typeof err === 'object' && err !== null && 'code' in err
-      ? String((err as { code?: unknown }).code || '')
-      : '';
-  const msg = err instanceof Error ? err.message : '';
-  const combined = `${code} ${msg}`;
+function toAppUser(u: SupabaseUser): AppAuthUser {
+  const meta = (u.user_metadata ?? {}) as Record<string, unknown>;
+  const displayName =
+    (typeof meta.full_name === 'string' && meta.full_name) ||
+    (typeof meta.name === 'string' && meta.name) ||
+    u.email?.split('@')[0] ||
+    null;
+  const photoURL =
+    (typeof meta.avatar_url === 'string' && meta.avatar_url) ||
+    (typeof meta.picture === 'string' && meta.picture) ||
+    null;
+  return {
+    uid: u.id,
+    email: u.email ?? null,
+    displayName,
+    photoURL,
+    emailVerified: Boolean(u.email_confirmed_at),
+  };
+}
 
-  if (combined.includes('unauthorized-domain')) {
-    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
-    return `This domain (${host}) is not authorized for Firebase Auth. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`;
-  }
-  if (combined.includes('operation-not-allowed')) {
-    if (context === 'google') {
-      return 'Google Sign-In is not enabled in Firebase Authentication. Enable the Google provider in Firebase Console.';
-    }
-    return 'Email/Password sign-in is not enabled in Firebase Authentication yet. Enable the Email/Password provider under Firebase Console → Authentication → Sign-in method.';
-  }
-  if (combined.includes('invalid-credential') || combined.includes('wrong-password') || combined.includes('user-not-found')) {
+function mapSupabaseAuthError(
+  err: unknown,
+  context: 'google' | 'credentials' | 'signup' | 'reset'
+): string {
+  const msg =
+    typeof err === 'object' && err !== null && 'message' in err
+      ? String((err as { message?: unknown }).message || '')
+      : err instanceof Error
+      ? err.message
+      : '';
+  const lower = msg.toLowerCase();
+
+  if (lower.includes('invalid login credentials')) {
     return 'Invalid email or password. Please check your credentials and try again.';
   }
-  if (combined.includes('email-already-in-use')) {
+  if (lower.includes('email not confirmed')) {
+    return 'Please verify your email address using the link sent to your inbox before signing in.';
+  }
+  if (lower.includes('user already registered')) {
     return 'An account with this email already exists. Switch to Sign In or reset your password.';
   }
-  if (combined.includes('weak-password')) {
+  if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
+    return 'Google Sign-In is not enabled in your Supabase Auth settings yet. Enable Google under Authentication → Providers in your Supabase Dashboard.';
+  }
+  if (lower.includes('password') && (lower.includes('6') || lower.includes('8') || lower.includes('weak'))) {
     return 'Password must be at least 8 characters long.';
   }
-  if (combined.includes('invalid-email')) {
-    return 'Please enter a valid email address.';
+  if (lower.includes('rate limit') || lower.includes('too many')) {
+    return 'Too many attempts. Please wait a moment and try again.';
   }
-  if (combined.includes('too-many-requests')) {
-    return 'Too many failed attempts. Please wait a moment before trying again.';
-  }
-  if (combined.includes('popup-closed-by-user') || combined.includes('cancelled-popup-request')) {
-    return 'Sign-in popup was closed before completing.';
-  }
-  if (combined.includes('popup-blocked')) {
-    return 'Popup was blocked by the browser. Please allow popups for this site and try again.';
-  }
-  if (combined.includes('network-request-failed')) {
-    return 'Network error while contacting authentication service. Please check your connection and try again.';
-  }
-  if (combined.includes('disk full') || combined.includes('QuotaExceeded')) {
-    return 'Browser storage is full or restricted. Clear site data or free disk space and try signing in again.';
+  if (lower.includes('failed to fetch') || lower.includes('network')) {
+    return 'Unable to reach Supabase authentication service. Check your connection and try again.';
   }
 
-  const detail = code || msg || 'Authentication failed';
-  if (context === 'signup') return `Could not create account (${detail}). Please try again.`;
-  if (context === 'reset') return `Could not send password reset email (${detail}).`;
-  if (context === 'credentials') return `Could not sign in with credentials (${detail}). Please try again.`;
-  return `Could not complete Google Sign-In (${detail}). Please try again.`;
+  if (msg) return msg;
+  if (context === 'signup') return 'Could not create account. Please try again.';
+  if (context === 'reset') return 'Could not send password reset email.';
+  if (context === 'credentials') return 'Could not sign in with credentials. Please try again.';
+  return 'Could not complete Google Sign-In. Please try again.';
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppAuthUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
@@ -137,56 +157,56 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const pendingBirthDateRef = useRef<string | null>(null);
+  const unverifiedEmailRef = useRef<string | null>(null);
 
-  const finalizeAuthenticatedUser = async (user: User, explicitDob?: string) => {
-    if (!user.email) {
-      setFirebaseUser(null);
+  const finalizeAuthenticatedUser = async (supaUser: SupabaseUser, explicitDob?: string) => {
+    const appUser = toAppUser(supaUser);
+    if (!appUser.email) {
+      setUser(null);
       setProfile(null);
       setIsAdmin(false);
       setUnverifiedEmail(null);
       return;
     }
 
-    if (!user.emailVerified) {
+    if (!appUser.emailVerified) {
       if (pendingBirthDateRef.current) {
-        savePendingDob(user.uid, pendingBirthDateRef.current);
+        savePendingDob(appUser.uid, pendingBirthDateRef.current);
       } else if (explicitDob) {
-        savePendingDob(user.uid, explicitDob);
+        savePendingDob(appUser.uid, explicitDob);
       }
-      setFirebaseUser(null);
+      setUser(null);
       setProfile(null);
       setIsAdmin(false);
-      setUnverifiedEmail(user.email);
+      unverifiedEmailRef.current = appUser.email;
+      setUnverifiedEmail(appUser.email);
       return;
     }
 
-    const emailIsAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const emailIsAdmin = appUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
     const submittedDob =
       explicitDob?.trim() ||
       pendingBirthDateRef.current ||
-      consumePendingDob(user.uid) ||
+      consumePendingDob(appUser.uid) ||
       undefined;
     pendingBirthDateRef.current = null;
 
     try {
       const [synced, adminFlag] = await Promise.all([
         syncUserProfile({
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || user.email.split('@')[0],
-          photoURL: user.photoURL,
+          uid: appUser.uid,
+          email: appUser.email,
+          displayName: appUser.displayName || appUser.email.split('@')[0],
+          photoURL: appUser.photoURL,
           dateOfBirth: submittedDob,
         }),
-        checkIsAdmin(user.uid, user.email),
+        checkIsAdmin(appUser.uid, appUser.email),
       ]);
 
-      const dobCheck = synced.dateOfBirth
-        ? validateAdultBirthDate(synced.dateOfBirth)
-        : null;
-
+      const dobCheck = synced.dateOfBirth ? validateAdultBirthDate(synced.dateOfBirth) : null;
       if (!synced.ageVerified || !dobCheck || !dobCheck.isAdult) {
-        await signOut(auth).catch(() => undefined);
-        setFirebaseUser(null);
+        await supabase.auth.signOut().catch(() => undefined);
+        setUser(null);
         setProfile(null);
         setIsAdmin(false);
         setUnverifiedEmail(null);
@@ -198,14 +218,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      unverifiedEmailRef.current = null;
       setUnverifiedEmail(null);
-      setFirebaseUser(user);
+      setUser(appUser);
       setProfile(synced);
       setIsAdmin(emailIsAdmin || adminFlag || synced.role === 'admin');
     } catch (err) {
       console.error('Failed to synchronize user profile:', err);
-      await signOut(auth).catch(() => undefined);
-      setFirebaseUser(null);
+      await supabase.auth.signOut().catch(() => undefined);
+      setUser(null);
       setProfile(null);
       setIsAdmin(false);
       setUnverifiedEmail(null);
@@ -216,24 +237,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else if (message.includes('AGE_VERIFICATION_REQUIRED')) {
         setAuthError('Please enter your date of birth to confirm you are 18 or older before signing in.');
       } else {
-        setAuthError('Could not verify account age eligibility. Please enter your date of birth and sign in again.');
+        setAuthError(
+          'Could not verify user profile in Supabase. Make sure database migrations have been pushed to your project.'
+        );
       }
     }
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user && user.email) {
-        await finalizeAuthenticatedUser(user);
+    let active = true;
+
+    const bootstrapSession = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!active) return;
+        if (data.session?.user) {
+          await finalizeAuthenticatedUser(data.session.user);
+        }
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    };
+
+    void bootstrapSession();
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      if (session?.user) {
+        void finalizeAuthenticatedUser(session.user).finally(() => setAuthReady(true));
       } else {
-        setFirebaseUser(null);
+        setUser(null);
         setProfile(null);
         setIsAdmin(false);
-        setUnverifiedEmail(null);
+        if (!unverifiedEmailRef.current) {
+          setUnverifiedEmail(null);
+        }
+        setAuthReady(true);
       }
-      setAuthReady(true);
     });
-    return unsubscribe;
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
   }, []);
 
   const validateAndStorePendingDob = (dateOfBirth: string): string => {
@@ -241,8 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const ageCheck = validateAdultBirthDate(cleanDob);
     if (!ageCheck.valid || !ageCheck.isAdult) {
       const msg =
-        ageCheck.error ||
-        'Access denied: You must be at least 18 years old to sign in.';
+        ageCheck.error || 'Access denied: You must be at least 18 years old to sign in.';
       setAuthError(msg);
       throw new Error(msg);
     }
@@ -251,38 +296,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = async (dateOfBirth: string) => {
     const cleanDob = validateAndStorePendingDob(dateOfBirth);
-
     setSigningIn(true);
     setAuthError(null);
     pendingBirthDateRef.current = cleanDob;
+    saveOAuthPendingDob(cleanDob);
 
     try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err: unknown) {
-      const initialCode =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code || '')
-          : '';
-      const initialMsg = err instanceof Error ? err.message : '';
-      const isStorageError =
-        initialCode.includes('internal-error') ||
-        initialMsg.includes('disk full') ||
-        initialMsg.includes('QuotaExceeded') ||
-        initialMsg.includes('transaction');
-
-      if (isStorageError) {
-        try {
-          await setPersistence(auth, inMemoryPersistence);
-          await signInWithPopup(auth, googleProvider);
-          return;
-        } catch (retryErr) {
-          err = retryErr;
-        }
-      }
-
+      const redirectTo =
+        typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: { prompt: 'select_account' },
+        },
+      });
+      if (error) throw error;
+    } catch (err) {
       pendingBirthDateRef.current = null;
-      console.error('Google Sign-In failed:', err);
-      setAuthError(mapFirebaseAuthError(err, 'google'));
+      setAuthError(mapSupabaseAuthError(err, 'google'));
       throw err;
     } finally {
       setSigningIn(false);
@@ -307,32 +339,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     pendingBirthDateRef.current = cleanDob;
 
     try {
-      const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
-      if (cred.user && !cred.user.emailVerified) {
-        savePendingDob(cred.user.uid, cleanDob);
-        setUnverifiedEmail(cred.user.email || cleanEmail);
-      }
-    } catch (err: unknown) {
-      const initialCode =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code || '')
-          : '';
-      if (initialCode.includes('internal-error')) {
-        try {
-          await setPersistence(auth, inMemoryPersistence);
-          const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
-          if (cred.user && !cred.user.emailVerified) {
-            savePendingDob(cred.user.uid, cleanDob);
-            setUnverifiedEmail(cred.user.email || cleanEmail);
-          }
-          return;
-        } catch (retryErr) {
-          err = retryErr;
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password,
+      });
+      if (error) {
+        if (error.message.toLowerCase().includes('email not confirmed')) {
+          unverifiedEmailRef.current = cleanEmail;
+          setUnverifiedEmail(cleanEmail);
         }
+        throw error;
       }
+      if (data.user && !data.user.email_confirmed_at) {
+        savePendingDob(data.user.id, cleanDob);
+        unverifiedEmailRef.current = data.user.email || cleanEmail;
+        setUnverifiedEmail(data.user.email || cleanEmail);
+      }
+    } catch (err) {
       pendingBirthDateRef.current = null;
-      console.error('Email Sign-In failed:', err);
-      setAuthError(mapFirebaseAuthError(err, 'credentials'));
+      setAuthError(mapSupabaseAuthError(err, 'credentials'));
       throw err;
     } finally {
       setSigningIn(false);
@@ -370,15 +395,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     pendingBirthDateRef.current = cleanDob;
 
     try {
-      const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-      savePendingDob(cred.user.uid, cleanDob);
-      await updateProfile(cred.user, { displayName: cleanName }).catch(() => undefined);
-      await sendEmailVerification(cred.user).catch(() => undefined);
-      setUnverifiedEmail(cred.user.email || cleanEmail);
-    } catch (err: unknown) {
+      const emailRedirectTo =
+        typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: {
+          emailRedirectTo,
+          data: {
+            full_name: cleanName,
+            date_of_birth: cleanDob,
+          },
+        },
+      });
+      if (error) throw error;
+
+      if (data.user) {
+        savePendingDob(data.user.id, cleanDob);
+        if (!data.user.email_confirmed_at) {
+          unverifiedEmailRef.current = data.user.email || cleanEmail;
+          setUnverifiedEmail(data.user.email || cleanEmail);
+        }
+      }
+    } catch (err) {
       pendingBirthDateRef.current = null;
-      console.error('Email Sign-Up failed:', err);
-      setAuthError(mapFirebaseAuthError(err, 'signup'));
+      setAuthError(mapSupabaseAuthError(err, 'signup'));
       throw err;
     } finally {
       setSigningIn(false);
@@ -394,44 +435,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setAuthError(null);
     try {
-      await sendPasswordResetEmail(auth, cleanEmail);
-    } catch (err: unknown) {
-      setAuthError(mapFirebaseAuthError(err, 'reset'));
+      const redirectTo =
+        typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+      if (error) throw error;
+    } catch (err) {
+      setAuthError(mapSupabaseAuthError(err, 'reset'));
       throw err;
     }
   };
 
   const resendVerificationEmail = async () => {
-    const current = auth.currentUser;
-    if (!current) {
+    const targetEmail = unverifiedEmail || user?.email;
+    if (!targetEmail) {
       setAuthError('Sign-in session expired. Please sign in again.');
       return;
     }
     setAuthError(null);
     try {
-      await sendEmailVerification(current);
-    } catch (err: unknown) {
-      setAuthError(mapFirebaseAuthError(err, 'credentials'));
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: targetEmail,
+      });
+      if (error) throw error;
+    } catch (err) {
+      setAuthError(mapSupabaseAuthError(err, 'credentials'));
       throw err;
     }
   };
 
   const refreshVerificationStatus = async (): Promise<boolean> => {
-    const current = auth.currentUser;
-    if (!current) return false;
     setSigningIn(true);
     setAuthError(null);
     try {
-      await current.reload();
-      await current.getIdToken(true);
-      if (current.emailVerified) {
-        await finalizeAuthenticatedUser(current);
+      await supabase.auth.refreshSession().catch(() => undefined);
+      const { data, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (data.user && data.user.email_confirmed_at) {
+        await finalizeAuthenticatedUser(data.user);
         return true;
       }
       setAuthError('Your email is still unverified. Click the verification link in your inbox, then try again.');
       return false;
-    } catch (err: unknown) {
-      setAuthError(mapFirebaseAuthError(err, 'credentials'));
+    } catch (err) {
+      setAuthError(mapSupabaseAuthError(err, 'credentials'));
       return false;
     } finally {
       setSigningIn(false);
@@ -439,12 +486,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    if (auth.currentUser) {
-      consumePendingDob(auth.currentUser.uid);
+    if (user) {
+      consumePendingDob(user.uid);
     }
     pendingBirthDateRef.current = null;
-    await signOut(auth).catch(() => undefined);
-    setFirebaseUser(null);
+    unverifiedEmailRef.current = null;
+    await supabase.auth.signOut().catch(() => undefined);
+    setUser(null);
     setProfile(null);
     setIsAdmin(false);
     setUnverifiedEmail(null);
@@ -453,7 +501,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        firebaseUser,
+        user,
+        firebaseUser: user,
         profile,
         isAdmin,
         authReady,

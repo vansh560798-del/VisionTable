@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Image as ImageIcon, Link2, Trash2, Upload } from 'lucide-react';
 import { CURATED_GALLERY } from '../lib/demoData';
+import { uploadVenueMediaFile } from '../lib/supabase';
 import { isValidImageSrc, validateAndCompressImage } from '../lib/validation';
 
 interface ImageUploaderProps {
@@ -11,6 +12,7 @@ interface ImageUploaderProps {
   maxDimension?: number;
   helperText?: string;
   galleryCategory?: 'banner' | 'dish' | 'all';
+  storageFolder?: string;
 }
 
 export function ImageUploader({
@@ -19,8 +21,9 @@ export function ImageUploader({
   onChange,
   aspectClass = 'aspect-[16/9]',
   maxDimension = 760,
-  helperText = 'PNG, JPG, or WebP up to 5 MB (auto-optimized).',
+  helperText = 'PNG, JPG, or WebP up to 5 MB (stored in Supabase Storage).',
   galleryCategory = 'all',
+  storageFolder = 'venue-assets',
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [mode, setMode] = useState<'upload' | 'url' | 'gallery'>('upload');
@@ -40,7 +43,16 @@ export function ImageUploader({
     setBusy(true);
     try {
       const compressed = await validateAndCompressImage(file, maxDimension);
-      onChange(compressed);
+      try {
+        const res = await fetch(compressed);
+        const blob = await res.blob();
+        const ext = blob.type.split('/')[1] || 'webp';
+        const publicUrl = await uploadVenueMediaFile(blob, storageFolder, ext);
+        onChange(publicUrl);
+      } catch {
+        // Fallback to compressed inline image if venue-media bucket has not been pushed yet
+        onChange(compressed);
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to process image.');
     } finally {

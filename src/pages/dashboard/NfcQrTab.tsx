@@ -18,7 +18,7 @@ import {
   createNfcCard,
   deleteNfcCard,
   updateNfcCard,
-} from '../../lib/firestoreService';
+} from '../../lib/supabaseService';
 import {
   downloadDataUrl,
   generateQrDataUrl,

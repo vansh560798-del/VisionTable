@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import type { Restaurant } from '../../types';
-import { updateRestaurant } from '../../lib/firestoreService';
+import { updateRestaurant } from '../../lib/supabaseService';
 import { getPublicRestaurantUrl, isValidExternalUrl, isValidSlug, normalizeCurrencySymbol, slugify } from '../../lib/validation';
 import { useToast } from '../../context/ToastContext';
 

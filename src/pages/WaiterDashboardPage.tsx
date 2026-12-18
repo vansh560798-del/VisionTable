@@ -40,7 +40,7 @@ import {
   updateTableOrder,
   updateTableReservation,
   updateWaiterCallStatus,
-} from '../lib/firestoreService';
+} from '../lib/supabaseService';
 import { formatCurrency, normalizeCurrencySymbol } from '../lib/validation';
 import type {
   DiningTable,

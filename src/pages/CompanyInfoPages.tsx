@@ -4,7 +4,7 @@ import { ContactFormBlock } from '../components/ContactFormBlock';
 import { SiteFooter, SiteHeader } from '../components/SiteHeaderFooter';
 import { useAuth } from '../context/AuthContext';
 import { PLAN_CATALOG } from '../lib/demoData';
-import { ADMIN_EMAIL } from '../lib/firebase';
+import { ADMIN_EMAIL } from '../lib/supabase';
 
 export function AboutPage() {
   const { firebaseUser } = useAuth();

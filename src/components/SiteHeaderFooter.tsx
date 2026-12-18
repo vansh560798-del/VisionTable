@@ -5,7 +5,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { VisionStackLogo } from './VisionStackLogo';
 import { useAuth } from '../context/AuthContext';
 import { useCookieConsent } from '../context/CookieConsentContext';
-import { ADMIN_EMAIL } from '../lib/firebase';
+import { ADMIN_EMAIL } from '../lib/supabase';
 
 export function SiteHeader() {
   const { firebaseUser } = useAuth();

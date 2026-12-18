@@ -5,7 +5,7 @@ import type {
   SeatingPreference,
   TableReservation,
 } from '../types';
-import { createTableReservation } from '../lib/firestoreService';
+import { createTableReservation } from '../lib/supabaseService';
 import { getContrastTextColor } from '../lib/validation';
 
 interface TableReservationWidgetProps {

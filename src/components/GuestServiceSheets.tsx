@@ -33,7 +33,7 @@ import {
   createDirectPayment,
   createTableOrder,
   createWaiterCall,
-} from '../lib/firestoreService';
+} from '../lib/supabaseService';
 import {
   downloadDataUrl,
   formatCurrency,
@@ -114,7 +114,7 @@ export function TablePromptModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[72] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+      className={`fixed inset-0 z-[72] flex items-end sm:items-center justify-center p-0 sm:p-4 ${
         isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
@@ -310,7 +310,7 @@ export function CallWaiterModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center p-0 sm:p-4 ${
         isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
@@ -660,7 +660,7 @@ export function DirectPayModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center p-0 sm:p-4 ${
         isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
@@ -1157,7 +1157,7 @@ export function OrderCheckoutSheet({
 
   return (
     <div
-      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+      className={`fixed inset-0 z-[74] flex items-end sm:items-center justify-center p-0 sm:p-4 ${
         isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"
@@ -1633,7 +1633,7 @@ export function GuestActivityModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[73] flex items-end sm:items-center justify-center backdrop-blur-sm p-0 sm:p-4 ${
+      className={`fixed inset-0 z-[73] flex items-end sm:items-center justify-center p-0 sm:p-4 ${
         isDark ? 'bg-black/75' : 'bg-[#142B24]/45'
       }`}
       role="dialog"

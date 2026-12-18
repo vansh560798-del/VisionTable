@@ -9,7 +9,7 @@ import {
   getPublicRestaurantBySlug,
   recordLinkClick,
   recordPageView,
-} from '../lib/firestoreService';
+} from '../lib/supabaseService';
 import { slugify } from '../lib/validation';
 import type { RestaurantBundle, RestaurantLink, TrafficSource } from '../types';
 
@@ -152,7 +152,7 @@ export function PublicRestaurantPage() {
   return (
     <>
       {canReturnToDashboard && (
-        <div className="no-print sticky top-0 z-40 bg-surface/95 backdrop-blur-md text-ink px-4 py-2 flex items-center justify-between gap-3 text-xs border-b border-line">
+        <div className="no-print sticky top-0 z-40 bg-surface/95 text-ink px-4 py-2 flex items-center justify-between gap-3 text-xs border-b border-line">
           <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
             <Link
               to="/dashboard"

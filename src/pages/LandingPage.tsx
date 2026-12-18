@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -19,14 +19,15 @@ import {
   X,
 } from 'lucide-react';
 import { ContactFormBlock } from '../components/ContactFormBlock';
-import { LandingSceneCanvas } from '../components/LandingSceneCanvas';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { VisionStackLogo } from '../components/VisionStackLogo';
 import { useAuth } from '../context/AuthContext';
 import { useCookieConsent } from '../context/CookieConsentContext';
 import { useTheme } from '../context/ThemeContext';
 import { ASSETS, PLAN_CATALOG } from '../lib/demoData';
-import { ADMIN_EMAIL } from '../lib/firebase';
+import { ADMIN_EMAIL } from '../lib/supabase';
+
+const LandingSceneCanvas = lazy(() => import('../components/LandingSceneCanvas'));
 
 type HeroTab = 'hub' | 'menu' | 'review' | 'pay';
 type ShowcaseTab = 'cards' | 'stands' | 'mobile' | 'dashboards';
@@ -60,22 +61,58 @@ export function LandingPage() {
   const [heroTab, setHeroTab] = useState<HeroTab>('hub');
   const [showcaseTab, setShowcaseTab] = useState<ShowcaseTab>('cards');
   const [activeChapter, setActiveChapter] = useState<ChapterId>('home');
+  const [sceneMounted, setSceneMounted] = useState(false);
 
   // Camera choreography refs (updated without re-rendering React)
   const scrollProgressRef = useRef<number>(0);
   const focusIndexRef = useRef<number | null>(null);
+  const maxScrollRef = useRef<number>(1);
 
-  // Continuous scroll progress + chapter tracking
+  // Defer 3D WebGL mount slightly until after first paint so hero is instant
+  useEffect(() => {
+    let cancelled = false;
+    const mountScene = () => {
+      if (!cancelled) setSceneMounted(true);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(mountScene, { timeout: 120 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(mountScene, 60);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  // Zero-reflow scroll progress + chapter tracking
   useEffect(() => {
     const updateScroll = () => {
-      const doc = document.documentElement;
-      const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
-      scrollProgressRef.current = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+      scrollProgressRef.current = Math.min(Math.max(window.scrollY / maxScrollRef.current, 0), 1);
     };
 
-    updateScroll();
+    const measureBounds = () => {
+      const doc = document.documentElement;
+      maxScrollRef.current = Math.max(doc.scrollHeight - window.innerHeight, 1);
+      updateScroll();
+    };
+
+    measureBounds();
     window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
+    window.addEventListener('resize', measureBounds, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(measureBounds);
+      resizeObserver.observe(document.documentElement);
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -105,7 +142,7 @@ export function LandingPage() {
             }
           }
         },
-        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+        { rootMargin: '80px 0px -20px 0px', threshold: 0.01 },
       );
       revealEls.forEach((el) => revealObserver?.observe(el));
     } else {
@@ -114,7 +151,8 @@ export function LandingPage() {
 
     return () => {
       window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      window.removeEventListener('resize', measureBounds);
+      resizeObserver?.disconnect();
       observer.disconnect();
       revealObserver?.disconnect();
     };
@@ -128,13 +166,25 @@ export function LandingPage() {
   };
 
   return (
-    <div id="home" className="relative min-h-screen bg-canvas text-ink flex flex-col transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]">
-      {/* Fixed 3D Architectural Courtyard Backdrop */}
-      <LandingSceneCanvas
-        isDark={isDark}
-        scrollProgressRef={scrollProgressRef}
-        focusIndexRef={focusIndexRef}
+    <div id="home" className="relative min-h-screen bg-canvas text-ink flex flex-col">
+      {/* Static Gradient + Deferred 3D Architectural Courtyard Backdrop */}
+      <div
+        aria-hidden="true"
+        className={`webgl-backdrop-layer fixed inset-0 z-0 pointer-events-none ${
+          isDark
+            ? 'bg-gradient-to-br from-forest via-moss/60 to-forest'
+            : 'bg-gradient-to-br from-cream via-stone/60 to-cream'
+        }`}
       />
+      {sceneMounted && (
+        <Suspense fallback={null}>
+          <LandingSceneCanvas
+            isDark={isDark}
+            scrollProgressRef={scrollProgressRef}
+            focusIndexRef={focusIndexRef}
+          />
+        </Suspense>
+      )}
 
       {/* Sticky Single-Row Top Bar (3-Zone Contract, glass-free scrim for WebGL performance) */}
       <header className="sticky top-0 z-40 landing-bar-scrim border-b border-line">
@@ -330,6 +380,7 @@ export function LandingPage() {
                         src={ASSETS.heroNfcCard}
                         alt="Minimalist tabletop NFC stand ready for guest tap"
                         referrerPolicy="no-referrer"
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover opacity-80"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/45 to-forest/25" />
@@ -757,6 +808,8 @@ export function LandingPage() {
                       src={ASSETS.heroNfcCard}
                       alt="Tabletop NFC restaurant stand setup"
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -814,6 +867,8 @@ export function LandingPage() {
                       src={ASSETS.grandCafeBanner}
                       alt="Sunlit dining room showcasing custom restaurant hub aesthetic"
                       referrerPolicy="no-referrer"
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-forest/80 via-transparent to-transparent" />
@@ -829,6 +884,8 @@ export function LandingPage() {
                         src={ASSETS.dishTrufflePasta}
                         alt="Black Truffle Tagliatelle"
                         referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -853,6 +910,8 @@ export function LandingPage() {
                         src={ASSETS.dishMatchaTiramisu}
                         alt="Kyoto Matcha Tiramisu"
                         referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                     </div>

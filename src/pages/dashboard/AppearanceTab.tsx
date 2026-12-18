@@ -10,7 +10,7 @@ import type {
 } from '../../types';
 import { THEME_TEMPLATES } from '../../lib/demoData';
 import { ImageUploader } from '../../components/ImageUploader';
-import { updateRestaurant } from '../../lib/firestoreService';
+import { updateRestaurant } from '../../lib/supabaseService';
 import { useToast } from '../../context/ToastContext';
 
 interface AppearanceTabProps {

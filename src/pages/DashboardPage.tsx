@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -48,8 +48,8 @@ import {
   subscribeTableOrders,
   subscribeTableReservations,
   subscribeWaiterCalls,
-} from '../lib/firestoreService';
-import { ADMIN_EMAIL } from '../lib/firebase';
+} from '../lib/supabaseService';
+import { ADMIN_EMAIL } from '../lib/supabase';
 import { PLAN_CATALOG } from '../lib/demoData';
 import { slugify } from '../lib/validation';
 import type {
@@ -73,17 +73,40 @@ import type {
   WaiterCall,
 } from '../types';
 import { RestaurantHubView } from '../components/RestaurantHubView';
-import { DashboardOverview } from './dashboard/DashboardOverview';
-import { RestaurantProfileTab } from './dashboard/RestaurantProfileTab';
-import { ManageLinksTab } from './dashboard/ManageLinksTab';
-import { DigitalMenuTab } from './dashboard/DigitalMenuTab';
-import { PaymentQrTab } from './dashboard/PaymentQrTab';
-import { AppearanceTab } from './dashboard/AppearanceTab';
-import { NfcQrTab } from './dashboard/NfcQrTab';
-import { TableManagementTab } from './dashboard/TableManagementTab';
-import { OrdersServiceTab } from './dashboard/OrdersServiceTab';
-import { AnalyticsTab } from './dashboard/AnalyticsTab';
-import { SettingsTab } from './dashboard/SettingsTab';
+
+const DashboardOverview = lazy(() =>
+  import('./dashboard/DashboardOverview').then((m) => ({ default: m.DashboardOverview })),
+);
+const RestaurantProfileTab = lazy(() =>
+  import('./dashboard/RestaurantProfileTab').then((m) => ({ default: m.RestaurantProfileTab })),
+);
+const ManageLinksTab = lazy(() =>
+  import('./dashboard/ManageLinksTab').then((m) => ({ default: m.ManageLinksTab })),
+);
+const DigitalMenuTab = lazy(() =>
+  import('./dashboard/DigitalMenuTab').then((m) => ({ default: m.DigitalMenuTab })),
+);
+const PaymentQrTab = lazy(() =>
+  import('./dashboard/PaymentQrTab').then((m) => ({ default: m.PaymentQrTab })),
+);
+const AppearanceTab = lazy(() =>
+  import('./dashboard/AppearanceTab').then((m) => ({ default: m.AppearanceTab })),
+);
+const NfcQrTab = lazy(() =>
+  import('./dashboard/NfcQrTab').then((m) => ({ default: m.NfcQrTab })),
+);
+const TableManagementTab = lazy(() =>
+  import('./dashboard/TableManagementTab').then((m) => ({ default: m.TableManagementTab })),
+);
+const OrdersServiceTab = lazy(() =>
+  import('./dashboard/OrdersServiceTab').then((m) => ({ default: m.OrdersServiceTab })),
+);
+const AnalyticsTab = lazy(() =>
+  import('./dashboard/AnalyticsTab').then((m) => ({ default: m.AnalyticsTab })),
+);
+const SettingsTab = lazy(() =>
+  import('./dashboard/SettingsTab').then((m) => ({ default: m.SettingsTab })),
+);
 
 type TabKey =
   | 'overview'
@@ -822,111 +845,120 @@ export function DashboardPage() {
                           </button>
                         </div>
                       )}
-                    {tab === 'overview' && (
-                      <DashboardOverview
-                        restaurant={activeRestaurant}
-                        links={links}
-                        nfcCards={nfcCards}
-                        pageViews={pageViews}
-                        linkClicks={linkClicks}
-                        tableOrders={tableOrders}
-                        directPayments={directPayments}
-                        onNavigateTab={(t) => setTab(t as TabKey)}
-                      />
-                    )}
-                    {tab === 'orders' && (
-                      <OrdersServiceTab
-                        restaurant={activeRestaurant}
-                        waiterCalls={waiterCalls}
-                        tableOrders={tableOrders}
-                        directPayments={directPayments}
-                        reservations={reservations}
-                      />
-                    )}
-                    {tab === 'profile' && (
-                      <RestaurantProfileTab
-                        restaurant={activeRestaurant}
-                        onRestaurantChange={handleRestaurantUpdateLocal}
-                      />
-                    )}
-                    {tab === 'links' && (
-                      <ManageLinksTab
-                        restaurant={activeRestaurant}
-                        links={links}
-                        paymentMethod={paymentMethod}
-                        onLinksChange={setLinks}
-                        onPaymentChange={setPaymentMethod}
-                        onOpenPaymentTab={() => setTab('payment')}
-                      />
-                    )}
-                    {tab === 'menu' && (
-                      <DigitalMenuTab
-                        restaurant={activeRestaurant}
-                        categories={categories}
-                        menuItems={menuItems}
-                        onRestaurantChange={handleRestaurantUpdateLocal}
-                        onCategoriesChange={setCategories}
-                        onMenuItemsChange={setMenuItems}
-                      />
-                    )}
-                    {tab === 'payment' && (
-                      <PaymentQrTab
-                        restaurant={activeRestaurant}
-                        paymentMethod={paymentMethod}
-                        onPaymentChange={setPaymentMethod}
-                      />
-                    )}
-                    {tab === 'appearance' && (
-                      <AppearanceTab
-                        restaurant={activeRestaurant}
-                        onDraftChange={handleRestaurantUpdateLocal}
-                        onSaved={handleRestaurantUpdateLocal}
-                      />
-                    )}
-                    {tab === 'tables' && (
-                      <TableManagementTab
-                        restaurant={activeRestaurant}
-                        tables={tables}
-                        nfcCards={nfcCards}
-                        pageViews={pageViews}
-                        linkClicks={linkClicks}
-                        onTablesChange={setTables}
-                        onRefreshLive={refreshLiveService}
-                      />
-                    )}
-                    {tab === 'nfc' && (
-                      <NfcQrTab
-                        restaurant={activeRestaurant}
-                        nfcCards={nfcCards}
-                        pageViews={pageViews}
-                        subscription={subscription}
-                        onCardsChange={setNfcCards}
-                      />
-                    )}
-                    {tab === 'analytics' && (
-                      <AnalyticsTab
-                        pageViews={pageViews}
-                        linkClicks={linkClicks}
-                        nfcCards={nfcCards}
-                        tableOrders={tableOrders}
-                        directPayments={directPayments}
-                        currencySymbol={activeRestaurant.currencySymbol}
-                        onRefresh={refreshAnalytics}
-                      />
-                    )}
-                    {tab === 'settings' && (
-                      <SettingsTab
-                        key={activeRestaurant.id}
-                        restaurant={activeRestaurant}
-                        subscription={subscription}
-                        members={members}
-                        staffAssignments={staffAssignments}
-                        onStaffAssignmentsChange={setStaffAssignments}
-                        onSubscriptionChange={setSubscription}
-                        onRestaurantChange={handleRestaurantUpdateLocal}
-                        onRestaurantDeleted={handleRestaurantDeleted}
-                      />
-                    )}
+                    <Suspense
+                      fallback={
+                        <div className="space-y-4 animate-pulse">
+                          <div className="h-32 rounded-[var(--radius-card)] bg-surface border border-line" />
+                          <div className="h-48 rounded-[var(--radius-card)] bg-surface border border-line" />
+                        </div>
+                      }
+                    >
+                      {tab === 'overview' && (
+                        <DashboardOverview
+                          restaurant={activeRestaurant}
+                          links={links}
+                          nfcCards={nfcCards}
+                          pageViews={pageViews}
+                          linkClicks={linkClicks}
+                          tableOrders={tableOrders}
+                          directPayments={directPayments}
+                          onNavigateTab={(t) => setTab(t as TabKey)}
+                        />
+                      )}
+                      {tab === 'orders' && (
+                        <OrdersServiceTab
+                          restaurant={activeRestaurant}
+                          waiterCalls={waiterCalls}
+                          tableOrders={tableOrders}
+                          directPayments={directPayments}
+                          reservations={reservations}
+                        />
+                      )}
+                      {tab === 'profile' && (
+                        <RestaurantProfileTab
+                          restaurant={activeRestaurant}
+                          onRestaurantChange={handleRestaurantUpdateLocal}
+                        />
+                      )}
+                      {tab === 'links' && (
+                        <ManageLinksTab
+                          restaurant={activeRestaurant}
+                          links={links}
+                          paymentMethod={paymentMethod}
+                          onLinksChange={setLinks}
+                          onPaymentChange={setPaymentMethod}
+                          onOpenPaymentTab={() => setTab('payment')}
+                        />
+                      )}
+                      {tab === 'menu' && (
+                        <DigitalMenuTab
+                          restaurant={activeRestaurant}
+                          categories={categories}
+                          menuItems={menuItems}
+                          onRestaurantChange={handleRestaurantUpdateLocal}
+                          onCategoriesChange={setCategories}
+                          onMenuItemsChange={setMenuItems}
+                        />
+                      )}
+                      {tab === 'payment' && (
+                        <PaymentQrTab
+                          restaurant={activeRestaurant}
+                          paymentMethod={paymentMethod}
+                          onPaymentChange={setPaymentMethod}
+                        />
+                      )}
+                      {tab === 'appearance' && (
+                        <AppearanceTab
+                          restaurant={activeRestaurant}
+                          onDraftChange={handleRestaurantUpdateLocal}
+                          onSaved={handleRestaurantUpdateLocal}
+                        />
+                      )}
+                      {tab === 'tables' && (
+                        <TableManagementTab
+                          restaurant={activeRestaurant}
+                          tables={tables}
+                          nfcCards={nfcCards}
+                          pageViews={pageViews}
+                          linkClicks={linkClicks}
+                          onTablesChange={setTables}
+                          onRefreshLive={refreshLiveService}
+                        />
+                      )}
+                      {tab === 'nfc' && (
+                        <NfcQrTab
+                          restaurant={activeRestaurant}
+                          nfcCards={nfcCards}
+                          pageViews={pageViews}
+                          subscription={subscription}
+                          onCardsChange={setNfcCards}
+                        />
+                      )}
+                      {tab === 'analytics' && (
+                        <AnalyticsTab
+                          pageViews={pageViews}
+                          linkClicks={linkClicks}
+                          nfcCards={nfcCards}
+                          tableOrders={tableOrders}
+                          directPayments={directPayments}
+                          currencySymbol={activeRestaurant.currencySymbol}
+                          onRefresh={refreshAnalytics}
+                        />
+                      )}
+                      {tab === 'settings' && (
+                        <SettingsTab
+                          key={activeRestaurant.id}
+                          restaurant={activeRestaurant}
+                          subscription={subscription}
+                          members={members}
+                          staffAssignments={staffAssignments}
+                          onStaffAssignmentsChange={setStaffAssignments}
+                          onSubscriptionChange={setSubscription}
+                          onRestaurantChange={handleRestaurantUpdateLocal}
+                          onRestaurantDeleted={handleRestaurantDeleted}
+                        />
+                      )}
+                    </Suspense>
                   </>
                 )}
               </div>

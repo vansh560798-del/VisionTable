@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { MenuCategory, MenuItem, Restaurant } from '../types';
+import { supabase } from '../lib/supabase';
 import { formatCurrency, getContrastTextColor, isValidImageSrc, normalizeCurrencySymbol } from '../lib/validation';
 
 interface DishAssistantDrawerProps {
@@ -260,29 +261,31 @@ export function DishAssistantDrawer({
     setLoading(true);
 
     try {
+      const payload = {
+        restaurantName: restaurant.name,
+        cuisineType: restaurant.cuisineType || '',
+        currencySymbol: currency,
+        message: text,
+        history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
+        menuItems: menuItems.map((m) => ({
+          id: m.id,
+          name: m.name,
+          category: categoryNameMap[m.categoryId] || 'Menu',
+          description: m.description || '',
+          price: m.price,
+          dietary: m.dietary,
+          available: m.available,
+          featured: Boolean(m.featured),
+        })),
+      };
+
       const response = await fetch('/api/dish-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          restaurantName: restaurant.name,
-          cuisineType: restaurant.cuisineType || '',
-          currencySymbol: currency,
-          message: text,
-          history: messages.slice(-8).map((m) => ({ role: m.role, text: m.text })),
-          menuItems: menuItems.map((m) => ({
-            id: m.id,
-            name: m.name,
-            category: categoryNameMap[m.categoryId] || 'Menu',
-            description: m.description || '',
-            price: m.price,
-            dietary: m.dietary,
-            available: m.available,
-            featured: Boolean(m.featured),
-          })),
-        }),
+        body: JSON.stringify(payload),
       });
 
-      const data = (await response.json()) as {
+      let data = (await response.json()) as {
         reply?: string;
         recommendedDishIds?: string[];
         followUpPrompts?: string[];
@@ -290,7 +293,12 @@ export function DishAssistantDrawer({
       };
 
       if (!response.ok) {
-        throw new Error(data.error || 'Could not get a recommendation right now.');
+        const edgeRes = await supabase.functions.invoke('dish-assistant', { body: payload });
+        if (!edgeRes.error && edgeRes.data) {
+          data = edgeRes.data as typeof data;
+        } else {
+          throw new Error(data.error || 'Could not get a recommendation right now.');
+        }
       }
 
       const botMsg: ChatMessage = {

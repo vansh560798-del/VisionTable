@@ -1,16 +1,39 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import express, { type Request, type Response } from 'express';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+if (fs.existsSync(path.resolve(__dirname, '.env.local'))) {
+  dotenv.config({ path: path.resolve(__dirname, '.env.local') });
+}
+dotenv.config();
+
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
+
+const supabaseJwksUrl = process.env.SUPABASE_JWKS_URL?.trim();
+const supabaseRemoteJwks = supabaseJwksUrl
+  ? createRemoteJWKSet(new URL(supabaseJwksUrl))
+  : null;
+
+export async function verifySupabaseBearerToken(authHeader?: string) {
+  if (!supabaseRemoteJwks || !authHeader?.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, supabaseRemoteJwks);
+    return payload;
+  } catch {
+    return null;
+  }
+}
 
 interface MenuItemInput {
   id: string;
@@ -272,6 +295,32 @@ async function startServer() {
       res.status(502).json({
         error: 'Unable to reach the AI dish assistant right now. Please try again.',
       });
+    }
+  });
+
+  app.get('/api/supabase-health', async (req: Request, res: Response) => {
+    const supabaseUrl = process.env.SUPABASE_URL?.trim() || process.env.VITE_SUPABASE_URL?.trim() || '';
+    const publishableKey =
+      process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+      '';
+    const userPayload = await verifySupabaseBearerToken(req.headers.authorization);
+    if (!supabaseUrl || !publishableKey) {
+      res.status(503).json({ connected: false, error: 'Supabase environment variables are not configured.' });
+      return;
+    }
+
+    try {
+      const authSettingsRes = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+        headers: { apikey: publishableKey },
+      });
+      res.json({
+        connected: authSettingsRes.ok,
+        jwksConfigured: Boolean(supabaseRemoteJwks),
+        tokenVerified: Boolean(userPayload?.sub),
+      });
+    } catch {
+      res.status(502).json({ connected: false, error: 'Unable to reach Supabase project.' });
     }
   });
 

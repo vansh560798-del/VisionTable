@@ -19,7 +19,7 @@ import {
   updateMenuCategory,
   updateMenuItem,
   updateRestaurant,
-} from '../../lib/firestoreService';
+} from '../../lib/supabaseService';
 import { formatCurrency, isValidExternalUrl, isValidImageSrc, normalizeCurrencySymbol } from '../../lib/validation';
 import { ImageUploader } from '../../components/ImageUploader';
 import { ConfirmDialog } from '../../components/ConfirmDialog';

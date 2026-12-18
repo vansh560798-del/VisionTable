@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download, Link2, QrCode, Trash2, Upload } from 'lucide-react';
 import type { PaymentMethod, Restaurant } from '../../types';
-import { savePaymentMethod } from '../../lib/firestoreService';
+import { savePaymentMethod } from '../../lib/supabaseService';
 import {
   downloadDataUrl,
   generateQrDataUrl,

@@ -23,7 +23,7 @@ import {
   removeWaiterAssignment,
   requestSubscriptionPlan,
   updateRestaurant,
-} from '../../lib/firestoreService';
+} from '../../lib/supabaseService';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useToast } from '../../context/ToastContext';
 

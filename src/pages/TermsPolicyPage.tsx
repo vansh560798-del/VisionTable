@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Mail, ShieldCheck } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '../components/SiteHeaderFooter';
 import { useCookieConsent } from '../context/CookieConsentContext';
-import { ADMIN_EMAIL } from '../lib/firebase';
+import { ADMIN_EMAIL } from '../lib/supabase';
 
 export type LegalSectionView = 'terms' | 'privacy' | 'refund';
 

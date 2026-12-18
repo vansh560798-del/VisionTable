@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -37,16 +37,7 @@ import type {
   TableReservation,
   WaiterCall,
 } from '../types';
-import { DishAssistantDrawer } from './DishAssistantDrawer';
-import {
-  CallWaiterModal,
-  CartEntry,
-  DirectPayModal,
-  GuestActivityModal,
-  OrderCheckoutSheet,
-  TablePromptModal,
-} from './GuestServiceSheets';
-import { LandingSceneCanvas } from './LandingSceneCanvas';
+import type { CartEntry } from './GuestServiceSheets';
 import { TableReservationWidget } from './TableReservationWidget';
 import { LinkIcon } from './LinkIcon';
 import { useTheme } from '../context/ThemeContext';
@@ -59,6 +50,26 @@ import {
   normalizeCurrencySymbol,
   sanitizeExternalUrl,
 } from '../lib/validation';
+
+const LandingSceneCanvas = lazy(() => import('./LandingSceneCanvas'));
+const DishAssistantDrawer = lazy(() =>
+  import('./DishAssistantDrawer').then((m) => ({ default: m.DishAssistantDrawer })),
+);
+const TablePromptModal = lazy(() =>
+  import('./GuestServiceSheets').then((m) => ({ default: m.TablePromptModal })),
+);
+const CallWaiterModal = lazy(() =>
+  import('./GuestServiceSheets').then((m) => ({ default: m.CallWaiterModal })),
+);
+const DirectPayModal = lazy(() =>
+  import('./GuestServiceSheets').then((m) => ({ default: m.DirectPayModal })),
+);
+const OrderCheckoutSheet = lazy(() =>
+  import('./GuestServiceSheets').then((m) => ({ default: m.OrderCheckoutSheet })),
+);
+const GuestActivityModal = lazy(() =>
+  import('./GuestServiceSheets').then((m) => ({ default: m.GuestActivityModal })),
+);
 
 interface RestaurantHubViewProps {
   restaurant: Restaurant;
@@ -239,6 +250,8 @@ export function RestaurantHubView({
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [chatMounted, setChatMounted] = useState(false);
+  const [sceneMounted, setSceneMounted] = useState(false);
 
   const [cart, setCart] = useState<Record<string, number>>({});
   const [sessionCalls, setSessionCalls] = useState<WaiterCall[]>(() => {
@@ -350,22 +363,58 @@ export function RestaurantHubView({
   // Landing-page 3D camera choreography refs (used on full public guest view)
   const scrollProgressRef = useRef<number>(0);
   const focusIndexRef = useRef<number | null>(null);
+  const maxScrollRef = useRef<number>(1);
+
+  useEffect(() => {
+    if (compactPreview || typeof window === 'undefined') return;
+    let cancelled = false;
+    const mountScene = () => {
+      if (!cancelled) setSceneMounted(true);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(mountScene, { timeout: 120 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(mountScene, 60);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [compactPreview]);
 
   useEffect(() => {
     if (compactPreview || typeof window === 'undefined') return;
     const updateScroll = () => {
-      const doc = document.documentElement;
-      const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
-      scrollProgressRef.current = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+      scrollProgressRef.current = Math.min(Math.max(window.scrollY / maxScrollRef.current, 0), 1);
     };
 
-    updateScroll();
+    const measureBounds = () => {
+      const doc = document.documentElement;
+      maxScrollRef.current = Math.max(doc.scrollHeight - window.innerHeight, 1);
+      updateScroll();
+    };
+
+    measureBounds();
     window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
+    window.addEventListener('resize', measureBounds, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(measureBounds);
+      resizeObserver.observe(document.documentElement);
+    }
 
     return () => {
       window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      window.removeEventListener('resize', measureBounds);
+      resizeObserver?.disconnect();
     };
   }, [compactPreview, activeView]);
 
@@ -675,14 +724,26 @@ export function RestaurantHubView({
     >
       {!compactPreview && (
         <>
-          <LandingSceneCanvas
-            isDark={isDark}
-            scrollProgressRef={scrollProgressRef}
-            focusIndexRef={focusIndexRef}
-          />
           <div
             aria-hidden="true"
-            className="no-print fixed inset-0 z-[1] pointer-events-none transition-[background-color] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className={`webgl-backdrop-layer fixed inset-0 z-0 pointer-events-none ${
+              isDark
+                ? 'bg-gradient-to-br from-forest via-moss/60 to-forest'
+                : 'bg-gradient-to-br from-cream via-stone/60 to-cream'
+            }`}
+          />
+          {sceneMounted && (
+            <Suspense fallback={null}>
+              <LandingSceneCanvas
+                isDark={isDark}
+                scrollProgressRef={scrollProgressRef}
+                focusIndexRef={focusIndexRef}
+              />
+            </Suspense>
+          )}
+          <div
+            aria-hidden="true"
+            className="no-print fixed inset-0 z-[1] pointer-events-none transition-[background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               backgroundColor: hexToRgba(theme.backgroundColor, isDark ? 0.24 : 0.18),
             }}
@@ -727,6 +788,7 @@ export function RestaurantHubView({
                     src={restaurant.bannerUrl}
                     alt={`${restaurant.name} interior`}
                     referrerPolicy="no-referrer"
+                    decoding="async"
                     onError={() => setFailedImages((p) => ({ ...p, banner: true }))}
                     className="w-full h-full object-cover"
                   />
@@ -785,6 +847,7 @@ export function RestaurantHubView({
                       src={restaurant.logoUrl}
                       alt={`${restaurant.name} logo`}
                       referrerPolicy="no-referrer"
+                      decoding="async"
                       onError={() => setFailedImages((p) => ({ ...p, logo: true }))}
                       className="w-full h-full object-cover"
                     />
@@ -1158,7 +1221,10 @@ export function RestaurantHubView({
               {!compactPreview && (
                 <button
                   type="button"
-                  onClick={() => setChatOpen(true)}
+                  onClick={() => {
+                    setChatMounted(true);
+                    setChatOpen(true);
+                  }}
                   className={`min-h-[40px] px-2.5 rounded-lg border ${surfaceBorder} text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-opacity hover:opacity-80`}
                   aria-label="Ask AI for dish suggestions"
                 >
@@ -1289,10 +1355,7 @@ export function RestaurantHubView({
           </div>
 
           {/* Menu Listing Grouped by Category */}
-          <div
-            key={`${selectedCategoryId}:${dietaryFilter}`}
-            className={`mt-6 space-y-8 ${!compactPreview ? 'hub-panel-enter' : ''}`}
-          >
+          <div className="mt-6 space-y-8">
             {filteredMenuItems.length === 0 ? (
               <div className={`border ${surfaceBorder} ${surfaceBg} rounded-2xl p-10 text-center`}>
                 <p className="text-sm font-medium">No dishes match your filter</p>
@@ -1439,6 +1502,8 @@ export function RestaurantHubView({
                                       src={item.imageUrl}
                                       alt={item.name}
                                       referrerPolicy="no-referrer"
+                                      loading="lazy"
+                                      decoding="async"
                                       onError={() =>
                                         setFailedImages((p) => ({ ...p, [item.id]: true }))
                                       }
@@ -1462,7 +1527,7 @@ export function RestaurantHubView({
       {!compactPreview && activeView === 'menu' && cartCount > 0 && !checkoutOpen && (
         <div className="no-print fixed bottom-safe-bar left-3 right-3 sm:left-4 sm:right-4 max-w-2xl mx-auto z-30">
           <div
-            className={`rounded-2xl backdrop-blur-md border px-4 py-2.5 shadow-2xl flex items-center justify-between gap-3 ${
+            className={`rounded-2xl border px-4 py-2.5 shadow-xl flex items-center justify-between gap-3 ${
               isDark
                 ? 'bg-[#18181B]/95 text-[#FAFAFA] border-zinc-800'
                 : 'bg-white/95 text-[#26312C] border-[#E6E1D5]'
@@ -1495,110 +1560,120 @@ export function RestaurantHubView({
       )}
 
       {/* Table Number Prompt Modal */}
-      {!compactPreview && (
-        <TablePromptModal
-          open={tablePromptOpen}
-          initialTable={tableNumber}
-          restaurantName={restaurant.name}
-          primaryColor={theme.primaryColor}
-          isDark={isDark}
-          navigatingToMenu={tablePromptForMenu}
-          onConfirm={(nextTable) => {
-            confirmTableValue(nextTable);
-            setTablePromptOpen(false);
-            if (tablePromptForMenu) {
-              setTablePromptForMenu(false);
-              setActiveView('menu');
-            }
-          }}
-          onClose={() => {
-            setTablePromptOpen(false);
-            if (tablePromptForMenu) {
-              setTablePromptForMenu(false);
-              setActiveView('menu');
-            }
-          }}
-        />
+      {!compactPreview && tablePromptOpen && (
+        <Suspense fallback={null}>
+          <TablePromptModal
+            open={tablePromptOpen}
+            initialTable={tableNumber}
+            restaurantName={restaurant.name}
+            primaryColor={theme.primaryColor}
+            isDark={isDark}
+            navigatingToMenu={tablePromptForMenu}
+            onConfirm={(nextTable) => {
+              confirmTableValue(nextTable);
+              setTablePromptOpen(false);
+              if (tablePromptForMenu) {
+                setTablePromptForMenu(false);
+                setActiveView('menu');
+              }
+            }}
+            onClose={() => {
+              setTablePromptOpen(false);
+              if (tablePromptForMenu) {
+                setTablePromptForMenu(false);
+                setActiveView('menu');
+              }
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Call Waiter Modal */}
-      {!compactPreview && (
-        <CallWaiterModal
-          open={waiterOpen}
-          restaurant={themedRestaurant}
-          initialTable={tableNumber}
-          onClose={() => setWaiterOpen(false)}
-          onSubmitted={(call, confirmedTable) => {
-            confirmTableValue(confirmedTable);
-            setSessionCalls((prev) => [call, ...prev]);
-          }}
-        />
+      {!compactPreview && waiterOpen && (
+        <Suspense fallback={null}>
+          <CallWaiterModal
+            open={waiterOpen}
+            restaurant={themedRestaurant}
+            initialTable={tableNumber}
+            onClose={() => setWaiterOpen(false)}
+            onSubmitted={(call, confirmedTable) => {
+              confirmTableValue(confirmedTable);
+              setSessionCalls((prev) => [call, ...prev]);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Direct Payment Modal */}
-      {!compactPreview && (
-        <DirectPayModal
-          open={payOpen}
-          restaurant={themedRestaurant}
-          paymentMethod={paymentMethod}
-          initialTable={tableNumber}
-          prefillAmount={payPrefill?.amount}
-          linkedOrderId={payPrefill?.orderId}
-          onClose={() => {
-            setPayOpen(false);
-            setPayPrefill(null);
-          }}
-          onPaymentSent={(payment, confirmedTable) => {
-            confirmTableValue(confirmedTable);
-            setSessionPayments((prev) => [payment, ...prev]);
-            if (payment.orderId) {
-              setSessionOrders((prev) =>
-                prev.map((o) =>
-                  o.id === payment.orderId ? { ...o, paymentStatus: 'payment_sent' } : o
-                )
-              );
-            }
-          }}
-        />
+      {!compactPreview && payOpen && (
+        <Suspense fallback={null}>
+          <DirectPayModal
+            open={payOpen}
+            restaurant={themedRestaurant}
+            paymentMethod={paymentMethod}
+            initialTable={tableNumber}
+            prefillAmount={payPrefill?.amount}
+            linkedOrderId={payPrefill?.orderId}
+            onClose={() => {
+              setPayOpen(false);
+              setPayPrefill(null);
+            }}
+            onPaymentSent={(payment, confirmedTable) => {
+              confirmTableValue(confirmedTable);
+              setSessionPayments((prev) => [payment, ...prev]);
+              if (payment.orderId) {
+                setSessionOrders((prev) =>
+                  prev.map((o) =>
+                    o.id === payment.orderId ? { ...o, paymentStatus: 'payment_sent' } : o
+                  )
+                );
+              }
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Order Checkout Sheet */}
-      {!compactPreview && (
-        <OrderCheckoutSheet
-          open={checkoutOpen}
-          restaurant={themedRestaurant}
-          paymentMethod={paymentMethod}
-          initialTable={tableNumber}
-          entries={cartEntries}
-          onUpdateQty={updateCartQty}
-          onClearCart={() => setCart({})}
-          onOrderCreated={(order, payment, confirmedTable) => {
-            confirmTableValue(confirmedTable);
-            setSessionOrders((prev) => [order, ...prev]);
-            if (payment) {
-              setSessionPayments((prev) => [payment, ...prev]);
-            }
-          }}
-          onClose={() => setCheckoutOpen(false)}
-        />
+      {!compactPreview && checkoutOpen && (
+        <Suspense fallback={null}>
+          <OrderCheckoutSheet
+            open={checkoutOpen}
+            restaurant={themedRestaurant}
+            paymentMethod={paymentMethod}
+            initialTable={tableNumber}
+            entries={cartEntries}
+            onUpdateQty={updateCartQty}
+            onClearCart={() => setCart({})}
+            onOrderCreated={(order, payment, confirmedTable) => {
+              confirmTableValue(confirmedTable);
+              setSessionOrders((prev) => [order, ...prev]);
+              if (payment) {
+                setSessionPayments((prev) => [payment, ...prev]);
+              }
+            }}
+            onClose={() => setCheckoutOpen(false)}
+          />
+        </Suspense>
       )}
 
       {/* Guest Session Activity Modal */}
-      {!compactPreview && (
-        <GuestActivityModal
-          open={activityOpen}
-          restaurant={themedRestaurant}
-          calls={sessionCalls}
-          orders={sessionOrders}
-          payments={sessionPayments}
-          reservations={sessionReservations}
-          onPayOrder={(order) => {
-            setActivityOpen(false);
-            setPayPrefill({ amount: order.totalAmount, orderId: order.id });
-            setPayOpen(true);
-          }}
-          onClose={() => setActivityOpen(false)}
-        />
+      {!compactPreview && activityOpen && (
+        <Suspense fallback={null}>
+          <GuestActivityModal
+            open={activityOpen}
+            restaurant={themedRestaurant}
+            calls={sessionCalls}
+            orders={sessionOrders}
+            payments={sessionPayments}
+            reservations={sessionReservations}
+            onPayOrder={(order) => {
+              setActivityOpen(false);
+              setPayPrefill({ amount: order.totalAmount, orderId: order.id });
+              setPayOpen(true);
+            }}
+            onClose={() => setActivityOpen(false)}
+          />
+        </Suspense>
       )}
 
       {/* Floating AI Dish Assistant Trigger */}
@@ -1612,7 +1687,10 @@ export function RestaurantHubView({
         !(activeView === 'menu' && cartCount > 0) && (
           <button
             type="button"
-            onClick={() => setChatOpen(true)}
+            onClick={() => {
+              setChatMounted(true);
+              setChatOpen(true);
+            }}
             style={{ backgroundColor: theme.primaryColor, color: primaryTextColor }}
             className="no-print fixed bottom-safe-bar right-4 sm:right-5 z-40 min-h-[46px] px-4 rounded-full text-sm font-semibold shadow-lg flex items-center gap-2 cursor-pointer transition-transform duration-150 hover:opacity-95 active:scale-[0.97]"
             aria-label="Ask AI about the menu"
@@ -1623,18 +1701,20 @@ export function RestaurantHubView({
         )}
 
       {/* AI Dish Assistant Drawer */}
-      {!compactPreview && (
-        <DishAssistantDrawer
-          open={chatOpen}
-          onClose={() => setChatOpen(false)}
-          restaurant={themedRestaurant}
-          categories={visibleCategories}
-          menuItems={menuItems}
-          onOpenMenu={() => {
-            setChatOpen(false);
-            openMenuWithTablePrompt();
-          }}
-        />
+      {!compactPreview && chatMounted && (
+        <Suspense fallback={null}>
+          <DishAssistantDrawer
+            open={chatOpen}
+            onClose={() => setChatOpen(false)}
+            restaurant={themedRestaurant}
+            categories={visibleCategories}
+            menuItems={menuItems}
+            onOpenMenu={() => {
+              setChatOpen(false);
+              openMenuWithTablePrompt();
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

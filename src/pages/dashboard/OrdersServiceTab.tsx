@@ -27,7 +27,7 @@ import {
   updateTableOrder,
   updateTableReservation,
   updateWaiterCallStatus,
-} from '../../lib/firestoreService';
+} from '../../lib/supabaseService';
 import { formatCurrency, normalizeCurrencySymbol } from '../../lib/validation';
 import { calculateRestaurantRevenue } from '../../lib/revenue';
 import { useToast } from '../../context/ToastContext';
