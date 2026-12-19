@@ -45,6 +45,8 @@ export function LoginPage() {
     authError,
     unverifiedEmail,
     signInWithGoogle,
+    signInWithMicrosoft,
+    signInWithApple,
     signInWithCredentials,
     signUpWithCredentials,
     sendCredentialsPasswordReset,
@@ -53,6 +55,9 @@ export function LoginPage() {
     logout,
     clearAuthError,
   } = useAuth();
+  const [activeOAuthProvider, setActiveOAuthProvider] = useState<
+    'google' | 'azure' | 'apple' | null
+  >(null);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [imgFailed, setImgFailed] = useState(false);
@@ -201,16 +206,25 @@ export function LoginPage() {
     }
   };
 
-  const handleGoogle = async () => {
+  const handleOAuthSignIn = async (provider: 'google' | 'azure' | 'apple') => {
     clearAuthError();
     setInfoMessage(null);
     if (!validateComplianceGate()) return;
 
     setLocalError(null);
+    setActiveOAuthProvider(provider);
     try {
-      await signInWithGoogle(dateOfBirth);
+      if (provider === 'google') {
+        await signInWithGoogle(dateOfBirth);
+      } else if (provider === 'azure') {
+        await signInWithMicrosoft(dateOfBirth);
+      } else {
+        await signInWithApple(dateOfBirth);
+      }
     } catch {
       // Handled via authError state
+    } finally {
+      setActiveOAuthProvider(null);
     }
   };
 
@@ -670,32 +684,74 @@ export function LoginPage() {
                 <div className="flex-1 h-px bg-line" />
               </div>
 
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={signingIn || !authReady || isMinorBlocked}
-                className="w-full min-h-[46px] px-4 py-3 rounded-[var(--radius-button)] border border-line bg-canvas text-ink text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-surface-hover transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
-              >
-                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="currentColor"
-                    d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.69 4.35-5.27 4.35-3.17 0-5.76-2.62-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.01.77 3.7 1.43l2.52-2.43C16.77 4.1 14.68 3.2 12.17 3.2 7.21 3.2 3.2 7.21 3.2 12.17s4.01 8.97 8.97 8.97c5.18 0 8.61-3.64 8.61-8.77 0-.59-.07-1.04-.15-1.27z"
-                  />
-                </svg>
-                <span className="truncate">
-                  {isMinorBlocked
-                    ? `Sign-In Blocked (Under ${MIN_SIGNIN_AGE})`
-                    : signingIn
-                    ? 'Connecting to Google...'
-                    : 'Continue with Google'}
-                </span>
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleOAuthSignIn('google')}
+                  disabled={signingIn || !authReady || isMinorBlocked}
+                  className="w-full min-h-[46px] px-4 py-3 rounded-[var(--radius-button)] border border-line bg-canvas text-ink text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-surface-hover transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                >
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M21.35 11.1h-9.18v2.92h5.27c-.23 1.48-1.69 4.35-5.27 4.35-3.17 0-5.76-2.62-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.01.77 3.7 1.43l2.52-2.43C16.77 4.1 14.68 3.2 12.17 3.2 7.21 3.2 3.2 7.21 3.2 12.17s4.01 8.97 8.97 8.97c5.18 0 8.61-3.64 8.61-8.77 0-.59-.07-1.04-.15-1.27z"
+                    />
+                  </svg>
+                  <span className="truncate">
+                    {isMinorBlocked
+                      ? `Sign-In Blocked (Under ${MIN_SIGNIN_AGE})`
+                      : signingIn && activeOAuthProvider === 'google'
+                      ? 'Connecting to Google...'
+                      : 'Continue with Google'}
+                  </span>
+                </button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOAuthSignIn('azure')}
+                    disabled={signingIn || !authReady || isMinorBlocked}
+                    className="w-full min-h-[46px] px-4 py-3 rounded-[var(--radius-button)] border border-line bg-canvas text-ink text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-surface-hover transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#F25022" d="M2 2h9.5v9.5H2z" />
+                      <path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z" />
+                      <path fill="#00A4EF" d="M2 12.5h9.5V22H2z" />
+                      <path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z" />
+                    </svg>
+                    <span className="truncate">
+                      {signingIn && activeOAuthProvider === 'azure'
+                        ? 'Connecting...'
+                        : 'Microsoft'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOAuthSignIn('apple')}
+                    disabled={signingIn || !authReady || isMinorBlocked}
+                    className="w-full min-h-[46px] px-4 py-3 rounded-[var(--radius-button)] border border-line bg-canvas text-ink text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-surface-hover transition-colors disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"
+                      />
+                    </svg>
+                    <span className="truncate">
+                      {signingIn && activeOAuthProvider === 'apple'
+                        ? 'Connecting...'
+                        : 'Apple'}
+                    </span>
+                  </button>
+                </div>
+              </div>
 
               <div className="mt-6 pt-5 border-t border-line flex items-start gap-2.5 text-xs text-muted leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-accent shrink-0 mt-0.5" />
                 <p>
                   {portalRole === 'admin'
-                    ? 'Sign in with the authorized platform administrator Google or verified email account to open /admin.'
+                    ? 'Sign in with the authorized platform administrator Google, Microsoft, Apple, or verified email account to open /admin.'
                     : portalRole === 'waiter'
                     ? 'Sign in with the verified email added by your restaurant owner under Settings → Waiters & Floor Staff.'
                     : 'Only essential account details are collected (DPDP Act, 2023). You can manage or delete your venue hub anytime from Settings.'}

@@ -20,6 +20,8 @@ interface SignUpCredentialsInput {
   dateOfBirth: string;
 }
 
+export type OAuthProviderKey = 'google' | 'azure' | 'apple';
+
 interface AuthContextValue {
   user: AppAuthUser | null;
   firebaseUser: AppAuthUser | null;
@@ -30,6 +32,8 @@ interface AuthContextValue {
   authError: string | null;
   unverifiedEmail: string | null;
   signInWithGoogle: (dateOfBirth: string) => Promise<void>;
+  signInWithMicrosoft: (dateOfBirth: string) => Promise<void>;
+  signInWithApple: (dateOfBirth: string) => Promise<void>;
   signInWithCredentials: (
     email: string,
     password: string,
@@ -107,9 +111,15 @@ function toAppUser(u: SupabaseUser): AppAuthUser {
   };
 }
 
+const OAUTH_PROVIDER_LABELS: Record<OAuthProviderKey, string> = {
+  google: 'Google',
+  azure: 'Microsoft',
+  apple: 'Apple',
+};
+
 function mapSupabaseAuthError(
   err: unknown,
-  context: 'google' | 'credentials' | 'signup' | 'reset'
+  context: OAuthProviderKey | 'credentials' | 'signup' | 'reset'
 ): string {
   const msg =
     typeof err === 'object' && err !== null && 'message' in err
@@ -118,6 +128,10 @@ function mapSupabaseAuthError(
       ? err.message
       : '';
   const lower = msg.toLowerCase();
+  const providerLabel =
+    context === 'google' || context === 'azure' || context === 'apple'
+      ? OAUTH_PROVIDER_LABELS[context]
+      : null;
 
   if (lower.includes('invalid login credentials')) {
     return 'Invalid email or password. Please check your credentials and try again.';
@@ -129,7 +143,9 @@ function mapSupabaseAuthError(
     return 'An account with this email already exists. Switch to Sign In or reset your password.';
   }
   if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
-    return 'Google Sign-In is not enabled in your Supabase Auth settings yet. Enable Google under Authentication → Providers in your Supabase Dashboard.';
+    const label = providerLabel || 'This sign-in provider';
+    const providerHint = context === 'azure' ? 'Azure (Microsoft)' : label;
+    return `${label} Sign-In is not enabled in your Supabase Auth settings yet. Enable ${providerHint} under Authentication → Providers in your Supabase Dashboard.`;
   }
   if (lower.includes('password') && (lower.includes('6') || lower.includes('8') || lower.includes('weak'))) {
     return 'Password must be at least 8 characters long.';
@@ -145,7 +161,7 @@ function mapSupabaseAuthError(
   if (context === 'signup') return 'Could not create account. Please try again.';
   if (context === 'reset') return 'Could not send password reset email.';
   if (context === 'credentials') return 'Could not sign in with credentials. Please try again.';
-  return 'Could not complete Google Sign-In. Please try again.';
+  return `Could not complete ${providerLabel || 'OAuth'} Sign-In. Please try again.`;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -294,7 +310,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return cleanDob;
   };
 
-  const signInWithGoogle = async (dateOfBirth: string) => {
+  const signInWithOAuthProvider = async (
+    provider: OAuthProviderKey,
+    dateOfBirth: string
+  ) => {
     const cleanDob = validateAndStorePendingDob(dateOfBirth);
     setSigningIn(true);
     setAuthError(null);
@@ -304,22 +323,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const redirectTo =
         typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
+      const options: {
+        redirectTo?: string;
+        scopes?: string;
+        queryParams?: Record<string, string>;
+      } = { redirectTo };
+
+      if (provider === 'google') {
+        options.queryParams = { prompt: 'select_account' };
+      } else if (provider === 'azure') {
+        options.scopes = 'email';
+        options.queryParams = { prompt: 'select_account' };
+      }
+
       const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo,
-          queryParams: { prompt: 'select_account' },
-        },
+        provider,
+        options,
       });
       if (error) throw error;
     } catch (err) {
       pendingBirthDateRef.current = null;
-      setAuthError(mapSupabaseAuthError(err, 'google'));
+      setAuthError(mapSupabaseAuthError(err, provider));
       throw err;
     } finally {
       setSigningIn(false);
     }
   };
+
+  const signInWithGoogle = (dateOfBirth: string) =>
+    signInWithOAuthProvider('google', dateOfBirth);
+
+  const signInWithMicrosoft = (dateOfBirth: string) =>
+    signInWithOAuthProvider('azure', dateOfBirth);
+
+  const signInWithApple = (dateOfBirth: string) =>
+    signInWithOAuthProvider('apple', dateOfBirth);
 
   const signInWithCredentials = async (
     email: string,
@@ -510,6 +548,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         authError,
         unverifiedEmail,
         signInWithGoogle,
+        signInWithMicrosoft,
+        signInWithApple,
         signInWithCredentials,
         signUpWithCredentials,
         sendCredentialsPasswordReset,
